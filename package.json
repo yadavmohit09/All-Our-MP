@@ -1,0 +1,13 @@
+{
+  "name": "apna-madhya-pradesh",
+  "version": "1.0.0",
+  "description": "Apna Madhya Pradesh — 55 districts guide, attractions, stays, dining, education, hospitals, road damage reporting, and Supabase cloud sync.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

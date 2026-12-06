@@ -1,0 +1,303 @@
+window.MP_DATA = window.MP_DATA || {};
+
+window.MP_DATA.hospitals = [
+  // INDORE
+  {
+    id: 'hosp-myh-indore',
+    nameHi: 'महाराजा यशवंतराव अस्पताल (MY हॉस्पिटल)',
+    nameEn: 'Maharaja Yeshwantrao (MY) Hospital & MGM Medical College',
+    cityId: 'indore',
+    districtSlug: 'indore',
+    cityHi: 'इंदौर',
+    rating: 4.2,
+    ratingSource: 'Google (~4.3) व Justdial (~4.0) अनुमानित औसत',
+    category: 'सरकारी टीचिंग अस्पताल (Government)',
+    address: 'ए.बी. रोड (A.B. Road), इंदौर, मध्य प्रदेश – 452001',
+    specialties: ['इमरजेंसी व ट्रॉमा केयर', 'जनरल मेडिसिन', 'सर्जरी', 'पीडियाट्रिक्स', 'स्त्री एवं प्रसूति रोग', 'ऑर्थोपेडिक्स'],
+    facilities: ['24x7 आपातकालीन सेवा', 'सरकारी मेडिकल कॉलेज संबद्ध अस्पताल', 'मल्टी-स्पेशियलिटी विभाग'],
+    phone: '0731-2527301, 0731-2527383',
+    email: 'superintendentmyh@gmail.com',
+    officialUrl: 'https://indore.nic.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=MY+Hospital+AB+Road+Indore',
+    verifiedSource: 'mgmmcindore.in व indore.nic.in से सत्यापित',
+    pendingNote: 'दैनिक ओपीडी पर्ची समय, बेड उपलब्धता व सत्यापित यूज़र रिव्यू आँकड़े लाइव वेरिफाई करना बाकी है।'
+  },
+  {
+    id: 'hosp-bombay-indore',
+    nameHi: 'बॉम्बे हॉस्पिटल, इंदौर',
+    nameEn: 'Bombay Hospital, Indore',
+    cityId: 'indore',
+    districtSlug: 'indore',
+    cityHi: 'इंदौर',
+    rating: 4.2,
+    ratingSource: 'Justdial (~4.2 / 5) अनुमानित औसत',
+    category: 'ट्रस्ट / निजी मल्टी-स्पेशियलिटी (Trust)',
+    address: 'ईस्टर्न रिंग रोड, IDA स्कीम नं. 94/95, तुलसी नगर, विजय नगर, इंदौर – 452010',
+    specialties: ['कार्डियोलॉजी', 'न्यूरोलॉजी व न्यूरोसर्जरी', 'ऑन्कोलॉजी', 'नेफ्रोलॉजी', 'ऑर्थोपेडिक्स', 'क्रिटिकल केयर'],
+    facilities: ['24x7 इमरजेंसी', 'ICU व टर्शियरी केयर', 'डायग्नोस्टिक्स'],
+    phone: '0731-4771111',
+    email: 'msofficebhi@gmail.com / medicaladminind@bombayhospital.com',
+    officialUrl: 'https://www.bombayhospitalindore.com',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Bombay+Hospital+Vijay+Nagar+Indore',
+    verifiedSource: 'bombayhospitalindore.com व indore.nic.in से सत्यापित',
+    pendingNote: 'ताज़ा डॉक्टर परामर्श शुल्क व बीमा पैनल सूची अस्पताल हेल्पडेस्क पर वेरिफाई करना बाकी है।'
+  },
+  {
+    id: 'hosp-choithram-indore',
+    nameHi: 'चोइथराम हॉस्पिटल एंड रिसर्च सेंटर',
+    nameEn: 'Choithram Hospital and Research Centre',
+    cityId: 'indore',
+    districtSlug: 'indore',
+    cityHi: 'इंदौर',
+    rating: 4.2,
+    ratingSource: 'Justdial (~4.2 / 5) अनुमानित औसत',
+    category: 'गैर-लाभकारी ट्रस्ट अस्पताल (Non-Profit Trust)',
+    address: '14, माणिक बाग रोड, इंदौर, मध्य प्रदेश – 452014',
+    specialties: ['मल्टी-स्पेशियलिटी मेडिसिन', 'कार्डियक साइंसेज', 'गैस्ट्रोएंटरोलॉजी', 'डायलिसिस व नेफ्रोलॉजी', 'जनरल सर्जरी'],
+    facilities: ['24x7 आपातकाल व हेल्पलाइन', 'ब्लड बैंक व रिसर्च सेंटर', 'ICU सुविधा'],
+    phone: '0731-2362491, 0731-4206750 (हेल्पलाइन)',
+    email: 'medicine@choithram.org',
+    officialUrl: 'https://www.choithramhospital.com',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Choithram+Hospital+Manik+Bagh+Indore',
+    verifiedSource: 'choithramhospital.com से सत्यापित',
+    pendingNote: 'वर्तमान ओपीडी स्लॉट व विशेषज्ञ उपलब्धता वेरिफाई करना बाकी है।'
+  },
+  {
+    id: 'hosp-medanta-indore',
+    nameHi: 'मेदांता सुपर स्पेशियलिटी हॉस्पिटल, इंदौर',
+    nameEn: 'Medanta Super Speciality Hospital, Indore',
+    cityId: 'indore',
+    districtSlug: 'indore',
+    cityHi: 'इंदौर',
+    rating: 4.7,
+    ratingSource: 'Justdial (~4.7 / 5) अनुमानित औसत',
+    category: 'निजी सुपर-स्पेशियलिटी (Private)',
+    address: 'प्लॉट नं. 8, PU04, कमर्शियल स्कीम 54, रसोमा स्क्वायर, ए.बी. रोड, विजय नगर, इंदौर – 452010',
+    specialties: ['कार्डियक केयर', 'ऑर्गन ट्रांसप्लांट व नेफ्रोलॉजी', 'ऑन्कोलॉजी', 'न्यूरोसाइंसेज', 'गैस्ट्रोइंटेस्टाइनल सर्जरी'],
+    facilities: ['24x7 इमरजेंसी (0731-4756000)', 'एडवांस्ड ICU', 'हेल्पलाइन सपोर्ट'],
+    phone: '0731-4747000 | इमरजेंसी: 0731-4756000 | हेल्पलाइन: +91-8800001068',
+    email: 'info@medanta.org',
+    officialUrl: 'https://www.medanta.org',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Medanta+Hospital+Rasoma+Square+Indore',
+    verifiedSource: 'medanta.org व indore.nic.in से सत्यापित',
+    pendingNote: 'कैशलेस बीमा कवरेज व ताज़ा ओपीडी समय कॉल करके वेरिफाई करना बाकी है।'
+  },
+  {
+    id: 'hosp-care-chl-indore',
+    nameHi: 'केयर सीएचएल हॉस्पिटल्स (CARE CHL)',
+    nameEn: 'CARE CHL Hospitals, Indore',
+    cityId: 'indore',
+    districtSlug: 'indore',
+    cityHi: 'इंदौर',
+    rating: 4.6,
+    ratingSource: 'Justdial (~4.6 / 5) अनुमानित औसत',
+    category: 'निजी मल्टी-स्पेशियलिटी (Private)',
+    address: 'ए.बी. रोड, एल.आई.जी. स्क्वायर के पास, आर.एस.एस. नगर, इंदौर – 452008',
+    specialties: ['कार्डियोलॉजी व कार्डियक सर्जरी', 'जॉइंट रिप्लेसमेंट व ऑर्थोपेडिक्स', 'न्यूरोलॉजी', 'क्रिटिकल केयर', 'मदर एंड चाइल्ड केयर'],
+    facilities: ['24x7 इमरजेंसी व ट्रॉमा', 'आधुनिक लैब व इमेजिंग', 'ICU'],
+    phone: '0731-4774444, 0731-2547676',
+    email: 'info@chlhospitals.com',
+    officialUrl: 'https://www.carehospitals.com',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=CARE+CHL+Hospital+LIG+Square+Indore',
+    verifiedSource: 'carehospitals.com व indore.nic.in से सत्यापित',
+    pendingNote: 'वर्तमान पैनल बीमा व सत्यापित रोगी समीक्षाएं वेरिफाई करना बाकी है।'
+  },
+
+  // BHOPAL
+  {
+    id: 'hosp-aiims-bhopal',
+    nameHi: 'अखिल भारतीय आयुर्विज्ञान संस्थान (AIIMS भोपाल)',
+    nameEn: 'AIIMS Bhopal',
+    cityId: 'bhopal',
+    districtSlug: 'bhopal',
+    cityHi: 'भोपाल',
+    rating: 4.1,
+    ratingSource: 'Justdial (~4.1 / 5) अनुमानित औसत',
+    category: 'केंद्रीय सरकारी संस्थान (Central Govt)',
+    address: 'साकेत नगर, भोपाल, मध्य प्रदेश – 462020',
+    specialties: ['सुपर-स्पेशियलिटी मेडिसिन व सर्जरी', 'इमरजेंसी व ट्रॉमा', 'कार्डियोलॉजी', 'न्यूरोलॉजी', 'ऑन्कोलॉजी', 'पीडियाट्रिक्स'],
+    facilities: ['24x7 इमरजेंसी', 'सेंट्रल लैब व डायग्नोस्टिक्स', 'ऑनलाइन/ऑफलाइन ओपीडी रजिस्ट्रेशन'],
+    phone: '+91-755-2677471, +91-755-2982607',
+    email: 'directoroffice@aiimsbhopal.edu.in',
+    officialUrl: 'https://www.aiimsbhopal.edu.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=AIIMS+Bhopal+Saket+Nagar',
+    verifiedSource: 'aiimsbhopal.edu.in से सत्यापित',
+    pendingNote: 'विभागवार ओपीडी दिन व ऑनलाइन अपॉइंटमेंट स्लॉट आधिकारिक वेबसाइट पर वेरिफाई करना बाकी है।'
+  },
+  {
+    id: 'hosp-hamidia-bhopal',
+    nameHi: 'हमीदिया अस्पताल व गांधी मेडिकल कॉलेज',
+    nameEn: 'Hamidia Hospital & Gandhi Medical College, Bhopal',
+    cityId: 'bhopal',
+    districtSlug: 'bhopal',
+    cityHi: 'भोपाल',
+    rating: 3.6,
+    ratingSource: 'Justdial (~3.6 / 5) अनुमानित औसत',
+    category: 'सरकारी मेडिकल कॉलेज अस्पताल (Government)',
+    address: 'सुल्तानिया रोड, रॉयल मार्केट, कोहेफिज़ा, भोपाल – 462001',
+    specialties: ['इमरजेंसी व ट्रॉमा', 'जनरल मेडिसिन व सर्जरी', 'ऑर्थोपेडिक्स', 'ईएनटी व नेत्र रोग', 'स्त्री एवं प्रसूति रोग'],
+    facilities: ['24x7 आपातकालीन सेवा', 'सरकारी उपचार व आयुष्मान भारत सहायता (पात्रता अनुसार)'],
+    phone: '+91-755-2540590',
+    email: 'deangmc_bpl@yahoo.co.in',
+    officialUrl: 'http://www.gmcbhopal.net',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hamidia+Hospital+Bhopal',
+    verifiedSource: 'gmcbhopal.net से सत्यापित',
+    pendingNote: 'आपातकालीन ब्लॉक व विशिष्ट ओपीडी समय अस्पताल हेल्पडेस्क पर वेरिफाई करना बाकी है।'
+  },
+
+  // GWALIOR
+  {
+    id: 'hosp-jah-gwalior',
+    nameHi: 'जया आरोग्य अस्पताल समूह (गजराराजा मेडिकल कॉलेज)',
+    nameEn: 'Jaya Arogya Hospital (GRMC), Gwalior',
+    cityId: 'gwalior',
+    districtSlug: 'gwalior',
+    cityHi: 'ग्वालियर',
+    rating: 3.7,
+    ratingSource: 'Justdial (~3.7 / 5) अनुमानित औसत',
+    category: 'सरकारी मेडिकल कॉलेज अस्पताल (Government)',
+    address: 'वीर सावरकर मार्ग, ग्वालियर, मध्य प्रदेश – 474009',
+    specialties: ['इमरजेंसी व ट्रॉमा', 'जनरल मेडिसिन', 'सर्जरी', 'ऑर्थोपेडिक्स', 'पीडियाट्रिक्स', 'सुपर-स्पेशियलिटी सेवाएं'],
+    facilities: ['24x7 इमरजेंसी', 'ग्वालियर-चंबल क्षेत्र का प्रमुख रेफरल केंद्र'],
+    phone: '+91-751-2403400',
+    email: 'grmc1946@yahoo.co.in',
+    officialUrl: 'https://www.grmcgwalior.org',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jaya+Arogya+Hospital+GRMC+Gwalior',
+    verifiedSource: 'grmcgwalior.org से सत्यापित',
+    pendingNote: 'विभागवार ओपीडी समय व सुपर-स्पेशियलिटी ब्लॉक विवरण वेरिफाई करना बाकी है।'
+  },
+
+  // JABALPUR
+  {
+    id: 'hosp-nscbmc-jabalpur',
+    nameHi: 'नेताजी सुभाष चंद्र बोस मेडिकल कॉलेज अस्पताल',
+    nameEn: 'NSCB Medical College & Hospital, Jabalpur',
+    cityId: 'jabalpur',
+    districtSlug: 'jabalpur',
+    cityHi: 'जबलपुर',
+    rating: 3.9,
+    ratingSource: 'Justdial (~3.8–4.0 / 5) अनुमानित औसत',
+    category: 'सरकारी मेडिकल कॉलेज अस्पताल (Government)',
+    address: 'तिलवारा रोड, डॉक्टर्स कॉलोनी, मेडिकल कॉलेज कॉलोनी, जबलपुर – 482003',
+    specialties: ['इमरजेंसी व ट्रॉमा', 'जनरल मेडिसिन व सर्जरी', 'न्यूरोसर्जरी', 'कार्डियोलॉजी', 'स्त्री व शिशु रोग'],
+    facilities: ['24x7 आपातकालीन सेवा', 'महाकोशल क्षेत्र का प्रमुख सरकारी टर्शियरी केंद्र'],
+    phone: '+91-761-2673644, +91-761-2370951',
+    email: 'nscbmcjb@gmail.com',
+    officialUrl: 'https://www.nscbmc.ac.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=NSCB+Medical+College+Hospital+Jabalpur',
+    verifiedSource: 'nscbmc.ac.in व jabalpur.nic.in से सत्यापित',
+    pendingNote: 'विशिष्ट ओपीडी समय व ताज़ा वार्ड स्थिति वेरिफाई करना बाकी है।'
+  },
+
+  // UJJAIN
+  {
+    id: 'hosp-rdgmc-ujjain',
+    nameHi: 'आर.डी. गार्डी मेडिकल कॉलेज व अस्पताल, उज्जैन',
+    nameEn: 'Ruxmaniben Deepchand Gardi Medical College (RDGMC)',
+    cityId: 'ujjain',
+    districtSlug: 'ujjain',
+    cityHi: 'उज्जैन',
+    rating: 3.4,
+    ratingSource: 'Justdial (~2.7 अस्पताल / ~4.0 कॉलेज सूची) अनुमानित औसत',
+    category: 'ट्रस्ट / मेडिकल कॉलेज अस्पताल (Trust Medical College)',
+    address: 'आगर रोड, ग्राम सुरासा, उज्जैन, मध्य प्रदेश – 456001',
+    specialties: ['जनरल मेडिसिन', 'सर्जरी', 'ऑर्थोपेडिक्स', 'स्त्री एवं प्रसूति रोग', 'पीडियाट्रिक्स', 'इमरजेंसी सेवाएं'],
+    facilities: ['टीचिंग अस्पताल', '24x7 आपातकालीन व इन-पेशेंट सुविधाएं'],
+    phone: '+91-7368-261235',
+    email: 'rdgmc2001@gmail.com',
+    officialUrl: 'http://www.rdgmc.edu.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=RD+Gardi+Medical+College+Ujjain',
+    verifiedSource: 'rdgmc.edu.in से सत्यापित',
+    pendingNote: 'उज्जैन के अन्य जिला सरकारी अस्पतालों के लाइव नंबर व ओपीडी स्लॉट वेरिफाई करना बाकी है।'
+  },
+
+  // SAGAR
+  {
+    id: 'hosp-bmc-sagar',
+    nameHi: 'बुंदेलखंड मेडिकल कॉलेज अस्पताल, सागर',
+    nameEn: 'Bundelkhand Medical College (BMC) Hospital, Sagar',
+    cityId: 'sagar',
+    districtSlug: 'sagar',
+    cityHi: 'सागर',
+    rating: 3.8,
+    ratingSource: 'Justdial (~3.8 / 5) अनुमानित औसत',
+    category: 'सरकारी मेडिकल कॉलेज अस्पताल (Government)',
+    address: 'शिवाजी वार्ड, तिली रोड, सागर, मध्य प्रदेश – 470001',
+    specialties: ['इमरजेंसी व ट्रॉमा', 'जनरल मेडिसिन', 'सर्जरी', 'पीडियाट्रिक्स', 'ऑर्थोपेडिक्स', 'ईएनटी'],
+    facilities: ['24x7 आपातकालीन सेवा', 'बुंदेलखंड क्षेत्र का प्रमुख सरकारी मेडिकल कॉलेज अस्पताल'],
+    phone: '07582-236270',
+    email: 'bmcsagar@mp.gov.in / deansmc08@yahoo.co.in',
+    officialUrl: 'http://bmcsagar.edu.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Bundelkhand+Medical+College+Sagar',
+    verifiedSource: 'bmcsagar.edu.in व sagardivisionmp.nic.in से सत्यापित',
+    pendingNote: 'विशेषज्ञ ओपीडी समय व अतिरिक्त डायग्नोस्टिक शुल्क वेरिफाई करना बाकी है।'
+  },
+
+  // REWA
+  {
+    id: 'hosp-sgmh-rewa',
+    nameHi: 'संजय गांधी स्मृति अस्पताल (श्याम शाह मेडिकल कॉलेज), रीवा',
+    nameEn: 'Sanjay Gandhi Memorial Hospital (SSMC), Rewa',
+    cityId: 'rewa',
+    districtSlug: 'rewa',
+    cityHi: 'रीवा',
+    rating: 3.3,
+    ratingSource: 'Justdial (~3.1–3.4 / 5) अनुमानित औसत',
+    category: 'सरकारी मेडिकल कॉलेज अस्पताल (Government)',
+    address: 'संजय गांधी अस्पताल के पास, रीवा, मध्य प्रदेश – 486001',
+    specialties: ['इमरजेंसी व ट्रॉमा', 'जनरल मेडिसिन व सर्जरी', 'ऑर्थोपेडिक्स', 'पीडियाट्रिक्स', 'प्रसूति व स्त्री रोग'],
+    facilities: ['24x7 आपातकालीन सेवा', 'विंध्य क्षेत्र का सबसे बड़ा सरकारी रेफरल मेडिकल सेंटर'],
+    phone: '07662-241655',
+    email: 'ssmc-rewa@mp.gov.in / deanmcrewa@rediffmail.com',
+    officialUrl: 'https://ssmcrewa.ac.in',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sanjay+Gandhi+Memorial+Hospital+Rewa',
+    verifiedSource: 'ssmcrewa.ac.in व rewa.nic.in से सत्यापित',
+    pendingNote: 'ताज़ा सुपर-स्पेशियलिटी ब्लॉक ओपीडी समय वेरिफाई करना बाकी है।'
+  }
+];
+
+window.MP_DATA.essentialServices = [
+  {
+    id: 'srv-112',
+    nameHi: 'एकीकृत आपातकालीन सहायता (ERSS)',
+    nameEn: 'Police / Fire / Emergency Response',
+    number: '112',
+    desc: 'पुलिस, आग, दुर्घटना या किसी भी तात्कालिक संकट में पूरे मध्य प्रदेश में 24x7 टोल-फ्री नंबर।'
+  },
+  {
+    id: 'srv-108',
+    nameHi: '108 एम्बुलेंस सेवा (मेडिकल इमरजेंसी)',
+    nameEn: 'MP 108 Ambulance Service',
+    number: '108',
+    desc: 'सड़क दुर्घटना, हृदय आघात या गंभीर चिकित्सा आपातकाल में तुरंत एम्बुलेंस बुलाने हेतु टोल-फ्री सेवा।'
+  },
+  {
+    id: 'srv-104',
+    nameHi: '104 स्वास्थ्य हेल्पलाइन',
+    nameEn: 'MP Health Advice Helpline',
+    number: '104',
+    desc: 'राज्य स्वास्थ्य विभाग द्वारा संचालित चिकित्सा परामर्श और स्वास्थ्य जानकारी हेल्पलाइन।'
+  },
+  {
+    id: 'srv-181',
+    nameHi: 'सीएम हेल्पलाइन (181)',
+    nameEn: 'Chief Minister Public Grievance Helpline',
+    number: '181',
+    desc: 'सार्वजनिक सेवाओं, प्रशासनिक शिकायतों या सहायता संबंधी मार्गदर्शन के लिए मध्य प्रदेश की प्रमुख हेल्पलाइन।'
+  },
+  {
+    id: 'srv-tourism',
+    nameHi: 'मध्य प्रदेश पर्यटन हेल्पलाइन',
+    nameEn: 'MP Tourism Support',
+    number: '1800-233-7777',
+    desc: 'टोल-फ्री पर्यटन सहायता (सोमवार–शनिवार); राष्ट्रीय पर्यटक हेल्पलाइन 1363 / 1800-11-1363 पर भी संपर्क कर सकते हैं।'
+  },
+  {
+    id: 'srv-women-rail',
+    nameHi: 'रेल मदद (139) व महिला हेल्पलाइन (1091)',
+    nameEn: 'Railway (139) & Women Helpline (1091)',
+    number: '139 / 1091',
+    desc: 'यात्रा के दौरान रेल संबंधी सहायता हेतु 139 और महिला सुरक्षा सहायता हेतु 1091 (या 112) उपलब्ध हैं। (स्थानीय क्षेत्रीय ब्लड बैंक सूची आगे वेरिफाई करना बाकी है।)'
+  }
+];
+
