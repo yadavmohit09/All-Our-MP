@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apna Madhya Pradesh — अपना मध्य प्रदेश | शहर, खाना, पर्यटन और ज़रूरी सेवाएं</title>
+  <meta name="description" content="अपना मध्य प्रदेश: मध्य प्रदेश के प्रमुख शहरों, इंदौर के मशहूर खाने, घूमने की जगहों, अस्पतालों और ज़रूरी सेवाओं की सरल, विश्वसनीय और मोबाइल-फ्रेंडली हिंदी गाइड।" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएं (Skip to content)</a>
+
+  <!-- Top Emergency & Trust Strip -->
+  <div class="top-alert-bar" role="region" aria-label="आपातकालीन हेल्पलाइन">
+    <div class="container top-alert-inner">
+      <div class="alert-numbers">
+        <span class="badge-live">आपातकाल (Emergency):</span>
+        <a href="tel:112"><strong>112</strong> पुलिस/सहायता</a>
+        <span class="dot-sep">•</span>
+        <a href="tel:108"><strong>108</strong> एम्बुलेंस</a>
+        <span class="dot-sep">•</span>
+        <a href="tel:104"><strong>104</strong> स्वास्थ्य हेल्पलाइन</a>
+        <span class="dot-sep hide-sm">•</span>
+        <a href="tel:18002337777" class="hide-sm"><strong>1800-233-7777</strong> MP टूरिज़्म</a>
+      </div>
+      <div class="alert-meta">
+        <span>अंतिम अपडेट: 6 दिसंबर 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="अपना मध्य प्रदेश होम">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="10" fill="url(#mpGrad)"/>
+            <path d="M10 27L16 14L21 22L25 16L31 27H10Z" fill="#FFF8EE" opacity="0.95"/>
+            <circle cx="27" cy="12" r="3" fill="#FFD166"/>
+            <defs>
+              <linearGradient id="mpGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#D95D24"/>
+                <stop offset="1" stop-color="#0E7C66"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">अपना मध्य प्रदेश</span>
+          <span class="brand-sub">Apna Madhya Pradesh</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="मुख्य नेविगेशन">
+        <a href="#home" class="nav-link" data-route="home">होम</a>
+        <a href="#indore" class="nav-link" data-route="indore">इंदौर</a>
+        <a href="#places" class="nav-link" data-route="places">पर्यटन</a>
+        <a href="#hospitals" class="nav-link" data-route="hospitals">अस्पताल</a>
+        <a href="#education" class="nav-link" data-route="education">🎓 शिक्षा</a>
+        <a href="#districts" class="nav-link" data-route="districts">ज़िले</a>
+        <a href="#road-report" class="nav-link" data-route="road-report">🛣️ सड़क</a>
+        <a href="#feedback" class="nav-link" data-route="feedback">💬 सुझाव</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-pill notranslate" id="theme-cycle-btn" translate="no" title="रंग थीम बदलें (Change Color Theme)" aria-label="वेबसाइट का रंग थीम बदलें">
+          <span aria-hidden="true">🎨</span>
+          <span class="hide-sm" id="current-theme-label">रंग</span>
+        </button>
+        <button type="button" class="lang-pill notranslate" id="lang-picker-btn" translate="no" aria-haspopup="dialog" aria-expanded="false" aria-label="भाषा चुनें (Choose Indian Language)">
+          <span aria-hidden="true">🌐</span>
+          <span id="current-lang-label">हिन्दी</span>
+          <span class="lang-caret" aria-hidden="true">▾</span>
+        </button>
+        <a href="#favorites" class="fav-pill" id="header-fav-btn" aria-label="पसंदीदा सूची देखें">
+          <span class="heart-icon" aria-hidden="true">♥</span>
+          <span class="fav-label" id="nav-fav-label">पसंदीदा</span>
+          <span class="fav-count" id="fav-count-badge">0</span>
+        </a>
+        <button class="menu-toggle" id="mobile-menu-btn" aria-label="मेनू खोलें" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Unique MP Gond/Bagh Folk-Art Color Ribbon -->
+    <div class="heritage-ribbon" aria-hidden="true"></div>
+
+    <!-- Mobile Slide-down Menu -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#home" class="mobile-nav-link" data-route="home">🏠 होम (Home)</a>
+      <a href="#indore" class="mobile-nav-link" data-route="indore">🍲 इंदौर (Indore)</a>
+      <a href="#places" class="mobile-nav-link" data-route="places">🏞️ घूमने की जगहें (Places)</a>
+      <a href="#hospitals" class="mobile-nav-link" data-route="hospitals">🏥 अस्पताल और सेवाएं (Hospitals)</a>
+      <a href="#education" class="mobile-nav-link" data-route="education">🎓 स्कूल, कॉलेज व शिक्षा (Education)</a>
+      <a href="#districts" class="mobile-nav-link" data-route="districts">🗺️ ज़िले व नक्शा (Districts)</a>
+      <a href="#road-report" class="mobile-nav-link" data-route="road-report">🛣️ टूटी सड़क रिपोर्ट (Road Report)</a>
+      <a href="#feedback" class="mobile-nav-link" data-route="feedback">💬 सुझाव / फ़ीडबैक (Feedback)</a>
+      <a href="#favorites" class="mobile-nav-link" data-route="favorites">❤️ पसंदीदा (Favorites)</a>
+      <button type="button" class="mobile-nav-link mobile-lang-trigger notranslate" id="mobile-lang-btn" translate="no">🌐 भाषा चुनें (All Indian Languages)</button>
+      <button type="button" class="mobile-nav-link mobile-theme-trigger notranslate" id="mobile-theme-btn" translate="no">🎨 रंग थीम बदलें (Unique MP Colors)</button>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Content -->
+  <main id="main-content" class="main-content" tabindex="-1"></main>
+
+  <!-- Mobile Bottom Quick Navigation -->
+  <nav class="bottom-nav" aria-label="मोबाइल त्वरित नेविगेशन">
+    <a href="#home" class="bottom-nav-item" data-route="home">
+      <span class="bnav-icon">🏠</span>
+      <span>होम</span>
+    </a>
+    <a href="#indore" class="bottom-nav-item" data-route="indore">
+      <span class="bnav-icon">🍲</span>
+      <span>इंदौर</span>
+    </a>
+    <a href="#places" class="bottom-nav-item" data-route="places">
+      <span class="bnav-icon">🏞️</span>
+      <span>पर्यटन</span>
+    </a>
+    <a href="#hospitals" class="bottom-nav-item" data-route="hospitals">
+      <span class="bnav-icon">🏥</span>
+      <span>अस्पताल</span>
+    </a>
+    <a href="#feedback" class="bottom-nav-item" data-route="feedback">
+      <span class="bnav-icon">💬</span>
+      <span>सुझाव</span>
+    </a>
+  </nav>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">अपना मध्य प्रदेश (Apna Madhya Pradesh)</div>
+        <p class="footer-desc">
+          मध्य प्रदेश के निवासियों और पर्यटकों के लिए सरल, भरोसेमंद और उपयोगी हिंदी मार्गदर्शिका।
+          यहाँ दी गई जानकारी आधिकारिक सरकारी पोर्टल्स, संस्थानों की वेबसाइट और प्रमाणित स्रोतों पर आधारित है।
+        </p>
+        <p class="footer-note">
+          <strong>पारदर्शिता नीति:</strong> जो जानकारी (जैसे ताज़ा टिकट दरें, बस समय या ओपीडी स्लॉट) लाइव बदलती है या पुष्टि के अधीन है,
+          उसे पक्के तथ्य की तरह न दिखाकर <em>“वेरिफाई करना बाकी है (Verify karna baaki hai)”</em> के रूप में चिह्नित किया गया है।
+        </p>
+      </div>
+      <div>
+        <h3>मुख्य अनुभाग</h3>
+        <ul class="footer-links">
+          <li><a href="#home">होम पेज</a></li>
+          <li><a href="#indore">इंदौर ज़िला गाइड</a></li>
+          <li><a href="#places">घूमने की जगहें</a></li>
+          <li><a href="#hospitals">अस्पताल व ज़रूरी सेवाएं</a></li>
+          <li><a href="#education">स्कूल, कॉलेज व शिक्षण संस्थान</a></li>
+          <li><a href="#districts">55 ज़िले व संभाग</a></li>
+          <li><a href="#road-report">टूटी सड़क की रिपोर्ट (Road Report)</a></li>
+          <li><a href="#feedback">सुझाव व फ़ीडबैक (Feedback)</a></li>
+          <li><a href="#favorites">सेव की गई पसंदीदा सूची</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>आधिकारिक स्रोत</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.mptourism.com" target="_blank" rel="noopener noreferrer">MP Tourism (mptourism.com)</a></li>
+          <li><a href="https://mp.gov.in" target="_blank" rel="noopener noreferrer">MP Government Portal (mp.gov.in)</a></li>
+          <li><a href="https://indore.nic.in" target="_blank" rel="noopener noreferrer">Indore District (indore.nic.in)</a></li>
+          <li><a href="https://mptribalmuseum.com" target="_blank" rel="noopener noreferrer">MP Tribal Museum</a></li>
+          <li><a href="https://mparchaeology.com" target="_blank" rel="noopener noreferrer">MP Directorate of Archaeology</a></li>
+        </ul>
+        <p class="footer-updated">वेबसाइट अंतिम समीक्षा: <strong>6 दिसंबर 2026</strong></p>
+        <button type="button" id="share-site-btn" class="btn btn-outline btn-sm mt-2" style="background:rgba(255,255,255,0.1);color:#FFE082;border-color:rgba(255,255,255,0.28);">🔗 वेबसाइट शेयर करें / लिंक कॉपी करें</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2026 अपना मध्य प्रदेश (Apna Madhya Pradesh) — भारत का हृदय स्थल</span>
+        <span>आपातकालीन स्थिति में तुरंत 112 या 108 पर कॉल करें।</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top Floating Button -->
+  <button type="button" id="back-to-top-btn" class="back-to-top-btn" aria-label="ऊपर जाएं (Back to top)" hidden>↑ ऊपर</button>
+
+  <!-- Language Selector Modal (All World Languages + Indian & MP Regional Languages) -->
+  <div id="lang-modal-backdrop" class="lang-modal-backdrop notranslate" translate="no" hidden>
+    <div class="lang-modal" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+      <div class="lang-modal-head">
+        <div>
+          <h2 id="lang-modal-title">🌐 अपनी भाषा चुनें (All World &amp; Indian Languages)</h2>
+          <p class="lang-modal-sub">भारत की सभी 22 अनुसूचित भाषाएं, म.प्र. की 8 क्षेत्रीय बोलियाँ व विश्व की 110+ प्रमुख भाषाएं (कुल 144)</p>
+        </div>
+        <button type="button" id="lang-modal-close" class="lang-close-btn" aria-label="बंद करें">✕</button>
+      </div>
+      <div class="lang-search-wrap">
+        <input type="search" id="lang-search-input" class="input-control lang-search-input" placeholder="कोई भी विश्व या भारतीय भाषा खोजें... (जैसे: English, Spanish, Arabic, 日本語, Français, मराठी, मालवी)" autocomplete="off" />
+      </div>
+      <div class="lang-filter-tabs" role="tablist" aria-label="भाषा श्रेणी चुनें">
+        <button type="button" class="pill-btn active" data-lang-group="all">🌐 सभी भाषाएं</button>
+        <button type="button" class="pill-btn" data-lang-group="indian">🇮🇳 भारतीय (23)</button>
+        <button type="button" class="pill-btn" data-lang-group="mp">🗺️ म.प्र. क्षेत्रीय (8)</button>
+        <button type="button" class="pill-btn" data-lang-group="world">🌍 विश्व भाषाएं (World)</button>
+      </div>
+      <div id="lang-options-grid" class="lang-grid"></div>
+      <div class="lang-modal-foot">
+        <span>💡 ऑनलाइन होने पर पूरा पेज चुनी हुई विश्व/भारतीय भाषा में अनुवादित हो सकता है; ऑफ़लाइन होने पर प्रमुख भाषाओं में मुख्य मेन्यू व बटन बदलते हैं।</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Google Translate container for full-page progressive translation -->
+  <div id="google_translate_element" class="gt-hidden" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Classic defer scripts so it works seamlessly both via file:// and http:// -->
+  <script defer src="data/languages.js"></script>
+  <script defer src="data/districts.js"></script>
+  <script defer src="data/mp-map-geometry.js"></script>
+  <script defer src="data/cities.js"></script>
+  <script defer src="data/indore.js"></script>
+  <script defer src="data/places.js"></script>
+  <script defer src="data/hospitals.js"></script>
+  <script defer src="data/education.js"></script>
+  <script defer src="data/stays-dining.js"></script>
+  <script defer src="app.js"></script>
+  <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    function googleTranslateElementInit() {
+      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        new window.google.translate.TranslateElement({
+          pageLanguage: 'hi',
+          autoDisplay: false
+        }, 'google_translate_element');
+        if (typeof window.onGoogleTranslateReady === 'function') {
+          window.onGoogleTranslateReady();
+        }
+      }
+    }
+  </script>
+  <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
+
