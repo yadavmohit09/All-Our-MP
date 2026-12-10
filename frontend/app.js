@@ -2564,6 +2564,34 @@
     return rows;
   }
 
+  function renderSingleDistrictInstitutionalCard(districtSlug) {
+    const rec = getDistrictInstitutionalRecords().find(function (item) {
+      return item.slug === districtSlug;
+    });
+    if (!rec) return '';
+    return (
+      '<div class="card mt-3" id="district-inst-summary">' +
+      '<div class="card-header">' +
+      '<div>' +
+      '<span class="badge badge-indigo">District Directory Profile • Updated ' + escapeHtml(LAST_UPDATED_GLOBAL) + '</span>' +
+      '<h2 class="card-title mt-1">📊 Education &amp; Healthcare Counts — ' + escapeHtml(rec.district) + ' District (HQ: ' + escapeHtml(rec.headquarters) + ')</h2>' +
+      '</div>' +
+      '<a href="#districts" class="btn btn-outline btn-sm">Open Full 55-District Table &amp; CSV ↗</a>' +
+      '</div>' +
+      '<div class="guide-table-wrap mt-2">' +
+      '<table class="guide-table">' +
+      '<thead><tr><th>Category</th><th>Government</th><th>Private / Non-Govt</th><th>Reporting Source, Year &amp; Definition</th></tr></thead>' +
+      '<tbody>' +
+      '<tr><td><strong>Schools (K–12)</strong></td><td>' + escapeHtml(rec.schoolsGovt) + '</td><td>' + escapeHtml(rec.schoolsPrivate) + '</td><td>UDISE+ (2024–25) • Pre-Primary to Class 12</td></tr>' +
+      '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(rec.collegesGovt) + '</td><td>' + escapeHtml(rec.collegesPrivate) + '</td><td>AISHE (2021–23) • Excludes Universities</td></tr>' +
+      '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(rec.universitiesGovt) + '</td><td>' + escapeHtml(rec.universitiesPrivate) + '</td><td>AISHE (2022–23) / UGC / MPPURC</td></tr>' +
+      '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(rec.engineeringGovt) + '</td><td>' + escapeHtml(rec.engineeringPrivate) + '</td><td>AICTE / DTE MP (2025–26)</td></tr>' +
+      '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(rec.medicalGovt) + '</td><td>' + escapeHtml(rec.medicalPrivate) + '</td><td>NMC / DME MP (2025–26) • MBBS institutions</td></tr>' +
+      '<tr><td><strong>Hospitals</strong></td><td>' + escapeHtml(rec.hospitalsGovt) + '</td><td>' + escapeHtml(rec.hospitalsPrivate) + '</td><td>MoHFW RHS (2022–23) / Public directories</td></tr>' +
+      '</tbody></table></div></div>'
+    );
+  }
+
   function triggerDataDownload(filename, content, mimeType) {
     if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
       showToast('Download is supported in desktop and mobile browsers');
@@ -3113,8 +3141,6 @@
       '</div>' +
       '</section>' +
 
-      renderStateOverviewSection() +
-
       '<!-- Interactive Map & Regional Highlights -->' +
       '<section class="section">' +
       '<div class="container">' +
@@ -3359,6 +3385,8 @@
         '</div></div>'
         : '') +
 
+      renderSingleDistrictInstitutionalCard(city.id) +
+
       renderSourcesBox(city.sources, city.lastUpdated, city.verifyNotes) +
       '</div>' +
       '</section>'
@@ -3565,6 +3593,10 @@
 
       '<section class="section">' +
       '<div class="container">' +
+      (function () {
+        const meta = getDistrictMetaBySlugOrCity('indore');
+        return meta && meta.dist ? renderDistrictDailyEnvCard(meta.dist, meta.div) : '';
+      })() +
       '<div class="section-head">' +
       '<div>' +
       '<h2 class="section-title">📍 Location &amp; Distances to Nearby Cities</h2>' +
@@ -4234,30 +4266,7 @@
       route: '#district/' + foundDist.slug
     };
 
-    const districtInstRec = getDistrictInstitutionalRecords().find(function (rec) {
-      return rec.slug === foundDist.slug;
-    });
-    const instSummaryCardHtml = districtInstRec
-      ? '<div class="card mt-3" id="district-inst-summary">' +
-        '<div class="card-header">' +
-        '<div>' +
-        '<span class="badge badge-indigo">District Directory Profile • Updated ' + escapeHtml(LAST_UPDATED_GLOBAL) + '</span>' +
-        '<h2 class="card-title mt-1">📊 Education &amp; Healthcare Counts — ' + escapeHtml(foundDist.en) + ' District (HQ: ' + escapeHtml(districtInstRec.headquarters) + ')</h2>' +
-        '</div>' +
-        '<a href="#districts" class="btn btn-outline btn-sm">Open Full 55-District Table &amp; CSV ↗</a>' +
-        '</div>' +
-        '<div class="guide-table-wrap mt-2">' +
-        '<table class="guide-table">' +
-        '<thead><tr><th>Category</th><th>Government</th><th>Private / Non-Govt</th><th>Reporting Source, Year &amp; Definition</th></tr></thead>' +
-        '<tbody>' +
-        '<tr><td><strong>Schools (K–12)</strong></td><td>' + escapeHtml(districtInstRec.schoolsGovt) + '</td><td>' + escapeHtml(districtInstRec.schoolsPrivate) + '</td><td>UDISE+ (2024–25) • Pre-Primary to Class 12</td></tr>' +
-        '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(districtInstRec.collegesGovt) + '</td><td>' + escapeHtml(districtInstRec.collegesPrivate) + '</td><td>AISHE (2021–23) • Excludes Universities</td></tr>' +
-        '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(districtInstRec.universitiesGovt) + '</td><td>' + escapeHtml(districtInstRec.universitiesPrivate) + '</td><td>AISHE (2022–23) / UGC / MPPURC</td></tr>' +
-        '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(districtInstRec.engineeringGovt) + '</td><td>' + escapeHtml(districtInstRec.engineeringPrivate) + '</td><td>AICTE / DTE MP (2025–26)</td></tr>' +
-        '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(districtInstRec.medicalGovt) + '</td><td>' + escapeHtml(districtInstRec.medicalPrivate) + '</td><td>NMC / DME MP (2025–26) • MBBS institutions</td></tr>' +
-        '<tr><td><strong>Hospitals</strong></td><td>' + escapeHtml(districtInstRec.hospitalsGovt) + '</td><td>' + escapeHtml(districtInstRec.hospitalsPrivate) + '</td><td>MoHFW RHS (2022–23) / Public directories</td></tr>' +
-        '</tbody></table></div></div>'
-      : '';
+    const instSummaryCardHtml = renderSingleDistrictInstitutionalCard(foundDist.slug);
 
     return (
       '<section class="page-hero">' +
@@ -4496,17 +4505,42 @@
         .join('')
       : '<div class="empty-state"><h3>No Districts Found</h3><p>Try searching another district name.</p></div>';
 
+    const selectedSlug = state.selectedMapDistrictSlug || 'indore';
+    const selectedMeta = getDistrictMetaBySlugOrCity(selectedSlug);
+    const activeDist = selectedMeta && selectedMeta.dist ? selectedMeta.dist : null;
+    const activeDiv = selectedMeta && selectedMeta.div ? selectedMeta.div : null;
+    const selectedDistrictCardHtml = activeDist && activeDiv
+      ? renderDistrictSwitcherBar(activeDist.slug) +
+        renderDistrictDailyEnvCard(activeDist, activeDiv) +
+        '<div class="card mt-2 mb-3">' +
+        '<div class="card-header">' +
+        '<div>' +
+        '<span class="badge badge-primary">' + escapeHtml(activeDiv.nameEn || activeDiv.nameHi) + ' • ' + escapeHtml(activeDiv.regionHi) + '</span>' +
+        '<h2 class="card-title mt-1">📍 Selected District Info: ' + escapeHtml(activeDist.en) + ' (HQ: ' + escapeHtml(getDistrictHeadquarters(activeDist)) + ')</h2>' +
+        '</div>' +
+        '<a href="#district/' + escapeHtml(activeDist.slug) + '" class="btn btn-primary btn-sm">Open Full ' + escapeHtml(activeDist.en) + ' Page →</a>' +
+        '</div>' +
+        '<p style="margin:6px 0 10px;">' + escapeHtml(activeDist.highlights) + '</p>' +
+        '<div class="info-block-list">' +
+        '<div class="info-row"><span class="info-row-icon">🏞️</span><div><strong>Famous Places:</strong> ' + escapeHtml((activeDist.famousPlaces || []).join(' • ')) + '</div></div>' +
+        '<div class="info-row"><span class="info-row-icon">🍲</span><div><strong>Local Food &amp; Culture:</strong> ' + escapeHtml(activeDist.foodAndCulture) + '</div></div>' +
+        '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Transport:</strong> ' + escapeHtml([activeDist.train, activeDist.road, activeDist.airport].filter(Boolean).join(' • ')) + '</div></div>' +
+        '</div>' +
+        '</div>'
+      : '';
+
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
       '<div class="breadcrumb"><a href="#home">Home</a> / <span>Districts &amp; Map</span></div>' +
       '<h1>🗺️ 10 Divisions &amp; 55 Districts of Madhya Pradesh</h1>' +
-      '<p>Explore your region via the interactive map and division-wise district directory (including Maihar, Mauganj &amp; Pandhurna).</p>' +
+      '<p>View live Weather, Humidity, Rainfall, US AQI, District Overview, Interactive Map, and Institutional Data for all 55 districts.</p>' +
       '</div>' +
       '</section>' +
 
       '<section class="section">' +
       '<div class="container">' +
+      selectedDistrictCardHtml +
       renderMpMapSection() +
       '</div>' +
       '</section>' +
@@ -4539,7 +4573,8 @@
       '</div>' +
       '</section>' +
 
-      renderDistrictDirectoryTableSection()
+      renderDistrictDirectoryTableSection() +
+      renderStateOverviewSection()
     );
   }
 
@@ -6002,13 +6037,20 @@
         }
       });
     }
-    if (route.page === 'city' || route.page === 'district') {
-      const targetKey = route.page === 'city' ? route.cityId : route.slug;
+    if (route.page === 'city' || route.page === 'district' || route.page === 'districts' || route.page === 'indore') {
+      const targetKey =
+        route.page === 'city'
+          ? route.cityId
+          : route.page === 'district'
+            ? route.slug
+            : route.page === 'indore'
+              ? 'indore'
+              : (state.selectedMapDistrictSlug || 'indore');
       const meta = getDistrictMetaBySlugOrCity(targetKey);
       if (meta && meta.dist) {
         fetchDistrictDailyEnv(meta.dist, meta.div, false);
       }
-      if (state.gmapsApiKey) {
+      if (state.gmapsApiKey && (route.page === 'city' || route.page === 'district')) {
         const items = getDistrictDirectoryItems(targetKey, route.page === 'city' ? route.cityId : '');
         fetchGoogleMapsPhotosForItems(items);
       }

@@ -438,17 +438,24 @@ function checkFrontendRoutesInSimulatedDom() {
   const authHtml = getEl('auth-modal-body').innerHTML;
   assert(authHtml.includes('Sign In') && authHtml.includes('Create Account'), 'Auth modal should render Sign In and Create Account forms');
 
-  // Verify new State Guide, 55-district table, CSV/JSON downloads, HQ resolution & travel guide render cleanly
+  // Verify Home remains clean without State Overview, while Districts shows Weather/AQI/Humidity, State Overview & CSV/JSON downloads
   context.window.location.hash = '#home';
   listeners.win_hashchange.forEach((fn) => fn());
   const homeHtml = getEl('main-content').innerHTML;
-  assert(homeHtml.includes('id="state-overview"') && homeHtml.includes('55 Stated = 55 Listed Districts'), 'Home must render State Overview and verify 55 = 55 district count');
+  assert(!homeHtml.includes('id="state-overview"'), 'Home page should NOT display the full State Overview / alphabetical 55-district card');
 
   context.window.location.hash = '#districts';
   listeners.win_hashchange.forEach((fn) => fn());
   const distPageHtml = getEl('main-content').innerHTML;
+  assert(distPageHtml.includes('id="district-daily-env-card"'), 'Districts page must display live Weather, Humidity & AQI card');
+  assert(distPageHtml.includes('id="state-overview"') && distPageHtml.includes('55 Stated = 55 Listed Districts'), 'Districts page must render State Overview and verify 55 = 55 district count');
   assert(distPageHtml.includes('id="district-institutional-table"') && distPageHtml.includes('download-dir-csv') && distPageHtml.includes('download-dir-json'), 'Districts page must include searchable table and CSV/JSON downloads');
   assert(distPageHtml.includes('Waidhan') && distPageHtml.includes('Agar'), 'District table must display exact HQs (Singrauli->Waidhan, Agar Malwa->Agar)');
+
+  context.window.location.hash = '#city/bhopal';
+  listeners.win_hashchange.forEach((fn) => fn());
+  const bhopalHtml = getEl('main-content').innerHTML;
+  assert(bhopalHtml.includes('id="district-daily-env-card"') && bhopalHtml.includes('id="district-inst-summary"'), 'Major city page must also display Weather/AQI and District Institutional Profile');
 
   context.window.location.hash = '#district/singrauli';
   listeners.win_hashchange.forEach((fn) => fn());
