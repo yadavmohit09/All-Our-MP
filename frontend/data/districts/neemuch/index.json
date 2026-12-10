@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "neemuch",
+    "name": "Neemuch",
+    "nameHi": "नीमच",
+    "headquarters": "Neemuch",
+    "division": "Ujjain Division",
+    "region": "Western Malwa",
+    "highlights": "Bhadwa Mata Temple, Kileshwar Mahadev, Sukhanand Ashram & Waterfall, and historic birthplace of the CRPF.",
+    "famousPlaces": [
+      "Bhadwa Mata Temple",
+      "Sukhanand Ashram & Waterfall",
+      "Kileshwar Mahadev Temple",
+      "CRPF Heritage Campus"
+    ],
+    "foodAndCulture": "Medicinal & spice mandi heritage, Malwi-Mewadi culture & Bhadwa Mata Navratri fair.",
+    "transport": {
+      "rail": "Neemuch Railway Station (NMH — Ajmer–Ratlam Western Railway line).",
+      "road": "Linked via NH-56 & state highways to Mandsaur (~55 km), Chittorgarh & Udaipur.",
+      "airport": "Nearest airport: Maharana Pratap Airport, Udaipur (~130 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://neemuch.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1308,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Neemuch%2C%20Madhya%20Pradesh"
+  }
+}

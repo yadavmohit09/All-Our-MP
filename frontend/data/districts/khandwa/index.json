@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "khandwa",
+    "name": "Khandwa",
+    "nameHi": "खंडवा",
+    "headquarters": "Khandwa",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "Sacred Omkareshwar Jyotirlinga (Narmada Island), Hanuwantiya Island (Jal Mahotsav), Dada Dhuniwale Darbar & Kishore Kumar’s birthplace.",
+    "famousPlaces": [
+      "Omkareshwar Jyotirlinga",
+      "Hanuwantiya Island (Indira Sagar Reservoir)",
+      "Dada Dhuniwale Darbar",
+      "Tulja Bhavani Temple"
+    ],
+    "foodAndCulture": "Nimadi folk music, Sant Singaji Fair, and Hanuwantiya Jal Mahotsav.",
+    "transport": {
+      "rail": "Khandwa Junction (KNW) is a major hub on the Mumbai–Itarsi–Delhi/Howrah trunk route.",
+      "road": "Connected via NH-47 & NH-347C to Indore (~130 km), Burhanpur, and Harda.",
+      "airport": "Nearest major airport: Indore (IDR — ~130 km)."
+    },
+    "bestTime": "October to March (Jal Mahotsav usually held in winter)",
+    "officialPortal": "https://khandwa.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1728,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Khandwa%2C%20Madhya%20Pradesh"
+  }
+}

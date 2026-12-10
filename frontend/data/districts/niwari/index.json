@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "niwari",
+    "name": "Niwari",
+    "nameHi": "निवाड़ी",
+    "headquarters": "Niwari",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "World-renowned heritage town of Orchha (Ram Raja Temple, Jehangir Mahal, Chaturbhuj Temple, Betwa Chhatris) & Garhkundar Fort.",
+    "famousPlaces": [
+      "Orchha Shri Ram Raja Temple",
+      "Orchha Fort & Jehangir Mahal",
+      "Kanchan Ghat (Betwa Royal Chhatris)",
+      "Garhkundar Fort"
+    ],
+    "foodAndCulture": "Unique police guard-of-honour to Lord Ram as King, Orchha Utsav, Betwa rafting & Bundeli fare.",
+    "transport": {
+      "rail": "Niwari (NEW) & Orchha (ORC); largest major rail hub is Jhansi Junction (~18 km from Orchha).",
+      "road": "Close to NH-39 & NH-44 with easy access from Jhansi, Tikamgarh & Khajuraho.",
+      "airport": "Nearest airports: Gwalior (~120 km) & Khajuraho (~170 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://niwari.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 649,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Niwari%2C%20Madhya%20Pradesh"
+  }
+}

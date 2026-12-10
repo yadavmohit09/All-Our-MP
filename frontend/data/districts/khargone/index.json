@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "khargone",
+    "name": "Khargone",
+    "nameHi": "खरगोन",
+    "headquarters": "Khargone",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "Grand Maheshwar Narmada ghats, Ahilya Fort, Mandleshwar, and world-famous handwoven Maheshwari sarees.",
+    "famousPlaces": [
+      "Maheshwar & Ahilya Fort",
+      "Ahilya Ghat (Narmada Bank)",
+      "Mandleshwar & Sahasradhara"
+    ],
+    "foodAndCulture": "Maheshwari handloom weaving, Nimadi cuisine (Dal-Bati, spiced chillies) & Nimar Utsav.",
+    "transport": {
+      "rail": "Nearby Sanawad / Barwaha stations; major junctions are Indore (~140 km) and Khandwa.",
+      "road": "NH-52 crosses the district with regular buses from Indore and Khandwa.",
+      "airport": "Nearest airport: Indore (IDR — ~95 km to Maheshwar / ~140 km to Khargone)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://khargone.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3412,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Khargone%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "umaria",
+    "name": "Umaria",
+    "nameHi": "उमरिया",
+    "headquarters": "Umaria",
+    "division": "Shahdol Division",
+    "region": "Eastern MP (Vindhya–Maikal)",
+    "highlights": "World-renowned Bandhavgarh National Park (Bengal tigers & ancient Bandhavgarh Fort), Tala & Magadhi safari zones.",
+    "famousPlaces": [
+      "Bandhavgarh National Park (Tala, Magadhi, Khitauli Zones)",
+      "Bandhavgarh Fort & Shesh Shaiya Statue",
+      "Jwalamukhi Temple (Manpur)"
+    ],
+    "foodAndCulture": "Wildlife eco-tourism, Bagheli rural hospitality & traditional handicrafts.",
+    "transport": {
+      "rail": "Umaria Railway Station (UMR — ~35 km from Bandhavgarh Tala Gate) & Katni Junction.",
+      "road": "Connected via NH-43 to Katni (~60 km), Shahdol & Jabalpur.",
+      "airport": "Nearest airport: Jabalpur Dumna Airport (JLR — ~165 km)."
+    },
+    "bestTime": "October to June (core zones closed in monsoon)",
+    "officialPortal": "https://umaria.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1090,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Umaria%2C%20Madhya%20Pradesh"
+  }
+}

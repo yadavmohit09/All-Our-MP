@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "singrauli",
+    "name": "Singrauli",
+    "nameHi": "सिंगरौली",
+    "headquarters": "Waidhan",
+    "division": "Rewa Division",
+    "region": "Baghelkhand / Vindhya (North-Eastern MP)",
+    "highlights": "“Energy Capital of India” — major coal mines & thermal power plants alongside Gupta-era Mada Rock Caves & Rihand Reservoir.",
+    "famousPlaces": [
+      "Mada Rock-Cut Caves (Gupta Era)",
+      "Rihand Dam / Govind Ballabh Pant Sagar",
+      "Waidhan & NTPC Power Corridors"
+    ],
+    "foodAndCulture": "Blend of industrial modernity and Bagheli heritage, Chhath Puja & Makar Sankranti celebrations.",
+    "transport": {
+      "rail": "Singrauli Railway Station (SGRL) connects with Jabalpur, Bhopal, Patna, Kolkata & Delhi.",
+      "road": "Connected via NH-39 to Sidhi, Rewa, and Uttar Pradesh (Renukoot / Varanasi).",
+      "airport": "Nearest major airport: Lal Bahadur Shastri Airport, Varanasi (~210 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://singrauli.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1990,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Singrauli%2C%20Madhya%20Pradesh"
+  }
+}

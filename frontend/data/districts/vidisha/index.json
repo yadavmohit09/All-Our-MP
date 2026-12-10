@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "vidisha",
+    "name": "Vidisha",
+    "nameHi": "विदिशा",
+    "headquarters": "Vidisha",
+    "division": "Bhopal Division",
+    "region": "Central MP / Malwa Plateau",
+    "highlights": "Gupta-era Udayagiri Caves (Varaha sculpture), Heliodorus Pillar (Kham Baba), and Gyaraspur medieval ruins.",
+    "famousPlaces": [
+      "Udayagiri Caves (5th Century CE)",
+      "Heliodorus Pillar (Kham Baba)",
+      "Bijamandal & Maladevi Temple",
+      "Gyaraspur Athakhamba"
+    ],
+    "foodAndCulture": "Ancient Besnagar heritage, Bundeli-Malwi cuisine & Makar Sankranti fairs.",
+    "transport": {
+      "rail": "Vidisha Railway Station (BHS) sits on the Delhi–Bhopal–Chennai main rail line.",
+      "road": "Connected via NH-146 to Bhopal (~55 km), Sagar, and Guna.",
+      "airport": "Nearest airport: Raja Bhoj Airport, Bhopal (BHO — ~65 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://vidisha.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2541,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Vidisha%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "anuppur",
+    "name": "Anuppur",
+    "nameHi": "अनूपपुर",
+    "headquarters": "Anuppur",
+    "division": "Shahdol Division",
+    "region": "Eastern MP (Vindhya–Maikal)",
+    "highlights": "Sacred pilgrimage Amarkantak (origin of Narmada & Son rivers, Narmada Kund, Kapildhara & Dugdhdhara falls).",
+    "famousPlaces": [
+      "Amarkantak Narmada Kund & Temples",
+      "Kapildhara & Dugdhdhara Falls",
+      "Mai ki Bagiya & Sonmuda",
+      "Kalachuri Ancient Temples"
+    ],
+    "foodAndCulture": "Teertharaj spiritual heritage, Narmada Jayanti, Mahashivratri & forest Ayurveda herbs.",
+    "transport": {
+      "rail": "Anuppur Junction (APR); nearest station to Amarkantak is Pendra Road (PND — ~40 km).",
+      "road": "Paved highway and buses from Jabalpur (~225 km), Shahdol & Bilaspur.",
+      "airport": "Nearest major airports: Jabalpur (JLR — ~225 km) & Bilaspur / Raipur."
+    },
+    "bestTime": "October to March (waterfalls are fullest post-monsoon)",
+    "officialPortal": "https://anuppur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1415,
+    "colleges": 1,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Anuppur%2C%20Madhya%20Pradesh"
+  }
+}

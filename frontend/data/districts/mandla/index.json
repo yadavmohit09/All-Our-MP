@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "mandla",
+    "name": "Mandla",
+    "nameHi": "मंडला",
+    "headquarters": "Mandla",
+    "division": "Jabalpur Division",
+    "region": "Mahakoshal (South-Eastern MP)",
+    "highlights": "Kanha National Park (Khatia & Sarhi gates), Narmada Sahasradhara rapids & Gond dynasty Ramnagar Fort / Moti Mahal.",
+    "famousPlaces": [
+      "Kanha National Park (Khatia Entry)",
+      "Sahasradhara (Narmada Rapids)",
+      "Ramnagar Fort & Moti Mahal",
+      "Mandla Ghats"
+    ],
+    "foodAndCulture": "Rani Durgavati & Gond kingdom heritage, tribal dances & evening Narmada Aarti.",
+    "transport": {
+      "rail": "Mandla Fort Railway Station (MFR — broad-gauge link via Nainpur/Jabalpur).",
+      "road": "Direct road links via NH-30 to Jabalpur (~95 km), Dindori & Balaghat.",
+      "airport": "Nearest airport: Jabalpur Dumna Airport (JLR — ~105 km)."
+    },
+    "bestTime": "October to June (Kanha safari season)",
+    "officialPortal": "https://mandla.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2318,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Mandla%2C%20Madhya%20Pradesh"
+  }
+}

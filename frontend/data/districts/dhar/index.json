@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "dhar",
+    "name": "Dhar",
+    "nameHi": "धार",
+    "headquarters": "Dhar",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "World-famous Mandu (Jahaz Mahal, Roopmati Pavilion), Bagh Caves, Dhar Fort, and traditional Bagh hand-block printing.",
+    "famousPlaces": [
+      "Mandu / Mandavgadh (Jahaz Mahal, Hindola Mahal)",
+      "Bagh Caves (Buddhist Murals)",
+      "Dhar Fort & Bhojshala"
+    ],
+    "foodAndCulture": "Bagh hand-block printed textiles, Malwi Dal-Bafla, and Mandu Utsav.",
+    "transport": {
+      "rail": "Nearest major railheads: Indore Junction (~60–65 km) & Ratlam Junction.",
+      "road": "Direct access via NH-52 and NH-47 to Indore, Ujjain, Jhabua, and Mandu.",
+      "airport": "Nearest airport: Devi Ahilyabai Holkar Airport, Indore (IDR — ~60 km)."
+    },
+    "bestTime": "July to March (monsoon & winter are especially scenic in Mandu)",
+    "officialPortal": "https://dhar.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 4174,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Dhar%2C%20Madhya%20Pradesh"
+  }
+}

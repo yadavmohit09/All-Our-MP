@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "betul",
+    "name": "Betul",
+    "nameHi": "बैतूल",
+    "headquarters": "Betul",
+    "division": "Narmadapuram Division",
+    "region": "Satpura & Narmada Valley",
+    "highlights": "Multai (origin of the Tapti River), Muktagiri Jain Teerth (52 hill temples & falls), Kukru Khamla coffee hills & Saptadhara.",
+    "famousPlaces": [
+      "Muktagiri Jain Teerth (Hill & Falls)",
+      "Multai (Tapti Origin & Balajipuram Temple)",
+      "Kukru Khamla (Coffee Estate & Viewpoint)",
+      "Saptadhara"
+    ],
+    "foodAndCulture": "Gond & Korku tribal traditions, Kukru hill coffee estates & regional fairs.",
+    "transport": {
+      "rail": "Betul Railway Station (BZU) & Amla Junction (AMLA) on the Bhopal–Itarsi–Nagpur route.",
+      "road": "Connected via NH-46 & NH-47 to Bhopal (~180 km) and Nagpur (~170 km).",
+      "airport": "Nearest airports: Nagpur (~170 km) & Bhopal (BHO — ~190 km)."
+    },
+    "bestTime": "October to March (Kukru is lush from monsoon through winter)",
+    "officialPortal": "https://betul.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2625,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Betul%2C%20Madhya%20Pradesh"
+  }
+}

@@ -148,6 +148,7 @@ const server = http.createServer((req, res) => {
         governmentSchools2024_25: 92250,
         higherEducationInstitutions2021_22: 3220,
         medicalColleges2024_25: { total: 31, government: 18, private: 13 },
+        medicalColleges2026_27: { total: 34, government: 20, private: 14, excludesInstitutesOfNationalImportance: true },
         publicHealthFacilities2024_25: { total: 12259, districtHospitals: 52, civilHospitals: 161, chcs: 348, phcs: 1442, subHealthCentres: 10256 }
       },
       lastUpdated: '10 December 2026',

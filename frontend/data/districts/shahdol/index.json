@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "shahdol",
+    "name": "Shahdol",
+    "nameHi": "शहडोल",
+    "headquarters": "Shahdol",
+    "division": "Shahdol Division",
+    "region": "Eastern MP (Vindhya–Maikal)",
+    "highlights": "10th-century Virateshwar Shiva Temple at Sohagpur (Kalachuri architecture), Bansagar Dam (Son River) & coal belt.",
+    "famousPlaces": [
+      "Virateshwar Temple, Sohagpur (10th Century)",
+      "Bansagar Dam (Son River)",
+      "Budhi Mata & Kankali Devi Temple (Antara)"
+    ],
+    "foodAndCulture": "Baghelkhand & Maikal tribal heritage, folk dances & Makar Sankranti Banganga Fair.",
+    "transport": {
+      "rail": "Shahdol Railway Station (SDL — Katni–Bilaspur South East Central Railway line).",
+      "road": "Connected via NH-43 and state highways to Katni, Umaria, Anuppur & Rewa.",
+      "airport": "Nearest major airports: Jabalpur Dumna (JLR — ~195 km) & Bilaspur."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://shahdol.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2109,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Shahdol%2C%20Madhya%20Pradesh"
+  }
+}

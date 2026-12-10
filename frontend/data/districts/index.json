@@ -1,0 +1,778 @@
+{
+  "state": "Madhya Pradesh",
+  "builtAt": "2026-12-10",
+  "districtCount": 55,
+  "districts": [
+    {
+      "slug": "agar-malwa",
+      "name": "Agar Malwa",
+      "headquarters": "Agar Malwa",
+      "counts": {
+        "schools": 1122,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "alirajpur",
+      "name": "Alirajpur",
+      "headquarters": "Alirajpur",
+      "counts": {
+        "schools": 2148,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "anuppur",
+      "name": "Anuppur",
+      "headquarters": "Anuppur",
+      "counts": {
+        "schools": 1415,
+        "colleges": 1,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "ashoknagar",
+      "name": "Ashoknagar",
+      "headquarters": "Ashoknagar",
+      "counts": {
+        "schools": 1590,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "balaghat",
+      "name": "Balaghat",
+      "headquarters": "Balaghat",
+      "counts": {
+        "schools": 2761,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "barwani",
+      "name": "Barwani",
+      "headquarters": "Barwani",
+      "counts": {
+        "schools": 2939,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "betul",
+      "name": "Betul",
+      "headquarters": "Betul",
+      "counts": {
+        "schools": 2625,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "bhind",
+      "name": "Bhind",
+      "headquarters": "Bhind",
+      "counts": {
+        "schools": 2410,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "bhopal",
+      "name": "Bhopal",
+      "headquarters": "Bhopal",
+      "counts": {
+        "schools": 2491,
+        "colleges": 8,
+        "medicalColleges": 7,
+        "hospitals": 2,
+        "hotels": 4,
+        "restaurants": 2,
+        "attractions": 8
+      }
+    },
+    {
+      "slug": "burhanpur",
+      "name": "Burhanpur",
+      "headquarters": "Burhanpur",
+      "counts": {
+        "schools": 813,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "chhatarpur",
+      "name": "Chhatarpur",
+      "headquarters": "Chhatarpur",
+      "counts": {
+        "schools": 3000,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "chhindwara",
+      "name": "Chhindwara",
+      "headquarters": "Chhindwara",
+      "counts": {
+        "schools": 3087,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "damoh",
+      "name": "Damoh",
+      "headquarters": "Damoh",
+      "counts": {
+        "schools": 2088,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "datia",
+      "name": "Datia",
+      "headquarters": "Datia",
+      "counts": {
+        "schools": 1320,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "dewas",
+      "name": "Dewas",
+      "headquarters": "Dewas",
+      "counts": {
+        "schools": 2518,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "dhar",
+      "name": "Dhar",
+      "headquarters": "Dhar",
+      "counts": {
+        "schools": 4174,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "dindori",
+      "name": "Dindori",
+      "headquarters": "Dindori",
+      "counts": {
+        "schools": 1624,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "guna",
+      "name": "Guna",
+      "headquarters": "Guna",
+      "counts": {
+        "schools": 2367,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "gwalior",
+      "name": "Gwalior",
+      "headquarters": "Gwalior",
+      "counts": {
+        "schools": 2850,
+        "colleges": 4,
+        "medicalColleges": 1,
+        "hospitals": 1,
+        "hotels": 3,
+        "restaurants": 1,
+        "attractions": 6
+      }
+    },
+    {
+      "slug": "harda",
+      "name": "Harda",
+      "headquarters": "Harda",
+      "counts": {
+        "schools": 877,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "indore",
+      "name": "Indore",
+      "headquarters": "Indore",
+      "counts": {
+        "schools": 3110,
+        "colleges": 7,
+        "medicalColleges": 5,
+        "hospitals": 5,
+        "hotels": 5,
+        "restaurants": 9,
+        "attractions": 6
+      }
+    },
+    {
+      "slug": "jabalpur",
+      "name": "Jabalpur",
+      "headquarters": "Jabalpur",
+      "counts": {
+        "schools": 2726,
+        "colleges": 3,
+        "medicalColleges": 2,
+        "hospitals": 1,
+        "hotels": 3,
+        "restaurants": 1,
+        "attractions": 6
+      }
+    },
+    {
+      "slug": "jhabua",
+      "name": "Jhabua",
+      "headquarters": "Jhabua",
+      "counts": {
+        "schools": 2399,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "katni",
+      "name": "Katni",
+      "headquarters": "Katni",
+      "counts": {
+        "schools": 1929,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "khandwa",
+      "name": "Khandwa",
+      "headquarters": "Khandwa",
+      "counts": {
+        "schools": 1728,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "khargone",
+      "name": "Khargone",
+      "headquarters": "Khargone",
+      "counts": {
+        "schools": 3412,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "maihar",
+      "name": "Maihar",
+      "headquarters": "Maihar",
+      "counts": {
+        "schools": 1227,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "mandla",
+      "name": "Mandla",
+      "headquarters": "Mandla",
+      "counts": {
+        "schools": 2318,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "mandsaur",
+      "name": "Mandsaur",
+      "headquarters": "Mandsaur",
+      "counts": {
+        "schools": 2141,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "mauganj",
+      "name": "Mauganj",
+      "headquarters": "Mauganj",
+      "counts": {
+        "schools": 1129,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "morena",
+      "name": "Morena",
+      "headquarters": "Morena",
+      "counts": {
+        "schools": 3074,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "narmadapuram",
+      "name": "Narmadapuram",
+      "headquarters": "Narmadapuram",
+      "counts": {
+        "schools": 1790,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "narsinghpur",
+      "name": "Narsinghpur",
+      "headquarters": "Narsinghpur",
+      "counts": {
+        "schools": 1787,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "neemuch",
+      "name": "Neemuch",
+      "headquarters": "Neemuch",
+      "counts": {
+        "schools": 1308,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "niwari",
+      "name": "Niwari",
+      "headquarters": "Niwari",
+      "counts": {
+        "schools": 649,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "pandhurna",
+      "name": "Pandhurna",
+      "headquarters": "Pandhurna",
+      "counts": {
+        "schools": 534,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "panna",
+      "name": "Panna",
+      "headquarters": "Panna",
+      "counts": {
+        "schools": 2142,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "raisen",
+      "name": "Raisen",
+      "headquarters": "Raisen",
+      "counts": {
+        "schools": 2480,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "rajgarh",
+      "name": "Rajgarh",
+      "headquarters": "Rajgarh",
+      "counts": {
+        "schools": 2793,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "ratlam",
+      "name": "Ratlam",
+      "headquarters": "Ratlam",
+      "counts": {
+        "schools": 2422,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "rewa",
+      "name": "Rewa",
+      "headquarters": "Rewa",
+      "counts": {
+        "schools": 3035,
+        "colleges": 2,
+        "medicalColleges": 1,
+        "hospitals": 1,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 2
+      }
+    },
+    {
+      "slug": "sagar",
+      "name": "Sagar",
+      "headquarters": "Sagar",
+      "counts": {
+        "schools": 3360,
+        "colleges": 1,
+        "medicalColleges": 1,
+        "hospitals": 1,
+        "hotels": 1,
+        "restaurants": 1,
+        "attractions": 6
+      }
+    },
+    {
+      "slug": "satna",
+      "name": "Satna",
+      "headquarters": "Satna",
+      "counts": {
+        "schools": 2492,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "sehore",
+      "name": "Sehore",
+      "headquarters": "Sehore",
+      "counts": {
+        "schools": 2195,
+        "colleges": 0,
+        "medicalColleges": 2,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "seoni",
+      "name": "Seoni",
+      "headquarters": "Seoni",
+      "counts": {
+        "schools": 2720,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "shahdol",
+      "name": "Shahdol",
+      "headquarters": "Shahdol",
+      "counts": {
+        "schools": 2109,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "shajapur",
+      "name": "Shajapur",
+      "headquarters": "Shajapur",
+      "counts": {
+        "schools": 1417,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "sheopur",
+      "name": "Sheopur",
+      "headquarters": "Sheopur",
+      "counts": {
+        "schools": 1212,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "shivpuri",
+      "name": "Shivpuri",
+      "headquarters": "Shivpuri",
+      "counts": {
+        "schools": 3293,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "sidhi",
+      "name": "Sidhi",
+      "headquarters": "Sidhi",
+      "counts": {
+        "schools": 2243,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "singrauli",
+      "name": "Singrauli",
+      "headquarters": "Waidhan",
+      "counts": {
+        "schools": 1990,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "tikamgarh",
+      "name": "Tikamgarh",
+      "headquarters": "Tikamgarh",
+      "counts": {
+        "schools": 1667,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "ujjain",
+      "name": "Ujjain",
+      "headquarters": "Ujjain",
+      "counts": {
+        "schools": 2668,
+        "colleges": 2,
+        "medicalColleges": 1,
+        "hospitals": 1,
+        "hotels": 4,
+        "restaurants": 2,
+        "attractions": 2
+      }
+    },
+    {
+      "slug": "umaria",
+      "name": "Umaria",
+      "headquarters": "Umaria",
+      "counts": {
+        "schools": 1090,
+        "colleges": 0,
+        "medicalColleges": 0,
+        "hospitals": 0,
+        "hotels": 1,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    },
+    {
+      "slug": "vidisha",
+      "name": "Vidisha",
+      "headquarters": "Vidisha",
+      "counts": {
+        "schools": 2541,
+        "colleges": 0,
+        "medicalColleges": 1,
+        "hospitals": 0,
+        "hotels": 0,
+        "restaurants": 0,
+        "attractions": 0
+      }
+    }
+  ],
+  "dataNotice": "Directory counts are the number of records in each folder, not the total number of all institutions or businesses in the district. See each category index for source and coverage notes."
+}

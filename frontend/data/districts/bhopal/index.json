@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "bhopal",
+    "name": "Bhopal",
+    "nameHi": "भोपाल",
+    "headquarters": "Bhopal",
+    "division": "Bhopal Division",
+    "region": "Central MP / Malwa Plateau",
+    "highlights": "State capital of MP, Upper Lake (Bhojtal), MP Tribal Museum, State Museum, and Van Vihar National Park.",
+    "famousPlaces": [
+      "Upper Lake / Bhojtal",
+      "MP Tribal Museum",
+      "Van Vihar National Park",
+      "Taj-ul-Masajid"
+    ],
+    "foodAndCulture": "Bhopali Poha-Jalebi, Sulemani Chai, Kebabs & Korma; Lokrang & Bharat Bhavan cultural festivals.",
+    "transport": {
+      "rail": "Bhopal Junction (BPL) & Rani Kamalapati (RKMP) are major national rail terminals.",
+      "road": "National highways connect directly to Indore, Sagar, Narmadapuram & Vidisha.",
+      "airport": "Raja Bhoj Airport (BHO) serves the capital."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://bhopal.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2491,
+    "colleges": 8,
+    "medicalColleges": 7,
+    "hospitals": 2,
+    "hotels": 4,
+    "restaurants": 2,
+    "attractions": 8
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Bhopal%2C%20Madhya%20Pradesh"
+  }
+}

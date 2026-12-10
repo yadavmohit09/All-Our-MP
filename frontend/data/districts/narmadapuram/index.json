@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "narmadapuram",
+    "name": "Narmadapuram",
+    "nameHi": "नर्मदापुरम",
+    "headquarters": "Narmadapuram",
+    "division": "Narmadapuram Division",
+    "region": "Satpura & Narmada Valley",
+    "highlights": "MP’s only hill station Pachmarhi, Satpura National Park (Madhai), Sethani Ghat, Dhupgarh Peak & Itarsi Junction.",
+    "famousPlaces": [
+      "Pachmarhi Hill Station (Dhupgarh, Bee Falls, Pandav Caves)",
+      "Satpura Tiger Reserve (Madhai)",
+      "Sethani Ghat (Narmada Aarti)",
+      "Adamgarh Rock Shelters"
+    ],
+    "foodAndCulture": "Grand Narmada Jayanti Maha-Aarti at Sethani Ghat, Satpura–Nimar cuisine & Pachmarhi hill culture.",
+    "transport": {
+      "rail": "Narmadapuram (NDPM) & Itarsi Junction (ET — MP’s largest rail junction); Pipariya (PPI) for Pachmarhi.",
+      "road": "Direct access via NH-46 & state highways from Bhopal (~75 km) and Chhindwara / Betul.",
+      "airport": "Nearest airport: Raja Bhoj Airport, Bhopal (BHO — ~85 km)."
+    },
+    "bestTime": "October to June (Pachmarhi stays pleasant even in summer)",
+    "officialPortal": "https://narmadapuram.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1790,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Narmadapuram%2C%20Madhya%20Pradesh"
+  }
+}

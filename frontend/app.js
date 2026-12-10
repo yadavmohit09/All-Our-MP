@@ -42,6 +42,7 @@
     gmapsApiKey: loadGmapsKey(),
     gmapsKeyPanelOpen: false,
     gmapsPhotoCache: {},
+    gmapsPhotoRequested: {},
     supabaseUrlOverride: loadSupabaseUrlOverride(),
     supabaseStatus: 'idle',
     supabaseError: '',
@@ -1556,16 +1557,8 @@
   };
 
   function getCachedGmapsPhoto(id) {
-    if (state.gmapsPhotoCache[id]) return state.gmapsPhotoCache[id];
-    try {
-      const raw = sessionStorage.getItem('apna_mp_gphoto_' + id);
-      if (raw) {
-        state.gmapsPhotoCache[id] = raw;
-        return raw;
-      }
-    } catch (e) {
-      // ignore
-    }
+    // Google Places photo media URLs and content must be fetched fresh; only
+    // Place IDs are exempt from Google's storage restrictions.
     return null;
   }
 
@@ -1632,6 +1625,7 @@
       '<div class="card-media-side">' +
       '<img data-gmaps-photo-id="' + escapeHtml(item.id) + '" src="' + escapeHtml(photoInfo.src) + '" alt="' + escapeHtml(item.nameEn || item.nameHi) + '" class="card-photo" loading="lazy" />' +
       '<span class="card-photo-caption" data-gmaps-cap-id="' + escapeHtml(item.id) + '">' + escapeHtml(photoInfo.caption) + '</span>' +
+      '<span class="card-photo-attribution" data-gmaps-attr-id="' + escapeHtml(item.id) + '"></span>' +
       '</div>'
     );
   }
@@ -1672,18 +1666,19 @@
         it &&
         it.id &&
         (it.kind === 'hotels' || it.kind === 'education' || it.kind === 'places' || it.category) &&
-        !getCachedGmapsPhoto(it.id)
+        !state.gmapsPhotoRequested[it.id]
       );
     }).slice(0, 12);
 
     candidates.forEach(function (it) {
+      state.gmapsPhotoRequested[it.id] = true;
       const queryText = (it.nameEn || it.nameHi) + ', ' + (it.cityHi || it.area || 'Madhya Pradesh') + ', India';
       fetch('https://places.googleapis.com/v1/places:searchText', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Goog-Api-Key': apiKey,
-          'X-Goog-FieldMask': 'places.id,places.displayName,places.photos'
+          'X-Goog-FieldMask': 'places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.photos,places.photos.authorAttributions,places.photos.googleMapsUri'
         },
         body: JSON.stringify({ textQuery: queryText, maxResultCount: 1 })
       })
@@ -1693,26 +1688,55 @@
         })
         .then(function (data) {
           const place = data && data.places && data.places[0];
+          const ratingEl = document.querySelector('[data-gmaps-rating-id="' + it.id + '"]');
+          if (ratingEl) {
+            if (place && typeof place.rating === 'number') {
+              ratingEl.classList.remove('is-unrated');
+              ratingEl.textContent = '⭐ ' + place.rating.toFixed(1) + ' / 5 on Google Maps' + (place.userRatingCount ? ' · ' + place.userRatingCount.toLocaleString() + ' reviews' : '') + ' · checked today';
+            } else {
+              ratingEl.textContent = 'No Google Maps rating returned';
+            }
+          }
           const photo = place && place.photos && place.photos[0];
-          if (!photo || !photo.name) return;
+          if (!photo || !photo.name) {
+            state.gmapsPhotoRequested[it.id] = false;
+            const placeholder = document.querySelector('[data-photo-placeholder="' + it.id + '"]');
+            if (placeholder) placeholder.textContent = 'No Google Maps photo available';
+            return;
+          }
           const mediaUrl =
             'https://places.googleapis.com/v1/' +
             photo.name +
             '/media?maxWidthPx=700&key=' +
             encodeURIComponent(apiKey);
-          state.gmapsPhotoCache[it.id] = mediaUrl;
-          try {
-            sessionStorage.setItem('apna_mp_gphoto_' + it.id, mediaUrl);
-          } catch (e) {
-            // ignore
-          }
           const img = document.querySelector('[data-gmaps-photo-id="' + it.id + '"]');
           const cap = document.querySelector('[data-gmaps-cap-id="' + it.id + '"]');
+          const attribution = document.querySelector('[data-gmaps-attr-id="' + it.id + '"]');
           if (img) img.src = mediaUrl;
-          if (cap) cap.textContent = '📸 Google Maps Live Photo';
+          if (cap) cap.textContent = 'Google Maps photo';
+          if (attribution) {
+            attribution.textContent = '';
+            (photo.authorAttributions || []).forEach(function (author, index) {
+              if (index) attribution.appendChild(document.createTextNode(' · '));
+              const link = document.createElement('a');
+              link.href = author.uri || photo.googleMapsUri || place.googleMapsUri || it.mapUrl || '#';
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = author.displayName || 'Photo contributor';
+              attribution.appendChild(link);
+            });
+            const sourceLink = document.createElement('a');
+            sourceLink.href = photo.googleMapsUri || place.googleMapsUri || it.mapUrl || '#';
+            sourceLink.target = '_blank';
+            sourceLink.rel = 'noopener noreferrer';
+            sourceLink.textContent = attribution.childNodes.length ? ' · View photo on Google Maps' : 'View photo on Google Maps';
+            attribution.appendChild(sourceLink);
+          }
         })
         .catch(function () {
-          // keep fallback silently on individual lookup miss or invalid key
+          state.gmapsPhotoRequested[it.id] = false;
+          const placeholder = document.querySelector('[data-photo-placeholder="' + it.id + '"]');
+          if (placeholder) placeholder.textContent = 'Google Maps lookup unavailable';
         });
     });
   }
@@ -2537,10 +2561,10 @@
 
         const medGovtVal = medEntry && typeof medEntry.govt === 'number'
           ? String(medEntry.govt) + (medEntry.govtNames && medEntry.govtNames.length ? ' (' + medEntry.govtNames.join('; ') + ')' : '')
-          : '0 Govt MBBS (NMC 2025-26 list)';
+          : '0 colleges in NMC AY 2026–27 list (INIs excluded)';
         const medPrivVal = medEntry && typeof medEntry.private === 'number'
           ? String(medEntry.private) + (medEntry.privateNames && medEntry.privateNames.length ? ' (' + medEntry.privateNames.join('; ') + ')' : '')
-          : 'Not available (verify Private MBBS status on nmc.org.in; state total: ~14 private)';
+          : '0 colleges in NMC AY 2026–27 list (INIs excluded)';
 
         const briefHighlights = guide.districtBriefHighlights || {};
         rows.push({
@@ -2600,10 +2624,125 @@
       '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(rec.collegesGovt) + '</td><td>' + escapeHtml(rec.collegesPrivate) + '</td><td>AISHE (2021–22 HEI register &amp; parliamentary tables)</td></tr>' +
       '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(rec.universitiesGovt) + '</td><td>' + escapeHtml(rec.universitiesPrivate) + '</td><td>AISHE / UGC / MPPURC</td></tr>' +
       '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(rec.engineeringGovt) + '</td><td>' + escapeHtml(rec.engineeringPrivate) + '</td><td>AICTE Live Portal (aicte-india.org)</td></tr>' +
-      '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(rec.medicalGovt) + '</td><td>' + escapeHtml(rec.medicalPrivate) + '</td><td>Lok Sabha 2024–25 Table (31: 18 Govt, 13 Pvt) &amp; NMC (2025–26)</td></tr>' +
+      '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(rec.medicalGovt) + '</td><td>' + escapeHtml(rec.medicalPrivate) + '</td><td>NMC AY 2026–27 seat matrix (34: 20 Govt, 14 Private; INIs excluded)</td></tr>' +
       '<tr><td><strong>Hospitals / Public Health</strong></td><td>' + escapeHtml(rec.hospitalsGovt) + '</td><td>' + escapeHtml(rec.hospitalsPrivate) + '</td><td>MP Economic Survey 2024–25 (12,259 public facilities)</td></tr>' +
       '</tbody></table></div></div>'
     );
+  }
+
+  function renderDistrictFolderDirectorySection(slug) {
+    const categories = [
+      ['schools', 'Schools (UDISE+ snapshot)'], ['colleges', 'Colleges & universities'], ['medicalColleges', 'MBBS medical colleges'],
+      ['hospitals', 'Hospitals'], ['hotels', 'Hotels & stays'],
+      ['restaurants', 'Restaurants'], ['attractions', 'Food & attractions']
+    ];
+    return (
+      '<section class="card mt-3 district-folder-directory" id="district-folder-directory" data-district-slug="' + escapeHtml(slug) + '">' +
+      '<div class="card-header"><div><span class="badge badge-indigo">District data folder</span><h2 class="card-title mt-1">Schools, Colleges, Hospitals, Hotels &amp; Restaurants</h2><p class="text-muted">Search named records by category. Counts below mean records indexed in this directory, not the total number of businesses or institutions in the district.</p></div></div>' +
+      renderGmapsPhotoBarHtml() +
+      '<div class="directory-controls mt-2"><label for="district-folder-category"><strong>Category</strong></label><select id="district-folder-category" class="select-control">' +
+      categories.map(function (item) { return '<option value="' + item[0] + '">' + item[1] + '</option>'; }).join('') +
+      '</select><input id="district-folder-search" class="input-control" type="search" placeholder="Search names, address, UDISE code…" aria-label="Search this district directory"><select id="district-folder-ownership" class="select-control" aria-label="Filter by ownership"><option value="all">All ownership</option><option value="Government">Government</option><option value="Private / Non-government">Private / Non-government</option><option value="Not stated in source">Not stated in source</option></select><button type="button" id="district-folder-download" class="btn btn-outline">Download CSV</button></div>' +
+      '<p id="district-folder-status" class="text-muted mt-2" role="status">Loading district directory…</p>' +
+      '<div id="district-folder-results" class="district-folder-results" aria-live="polite"></div>' +
+      '<div class="card-actions"><a id="district-folder-more-maps" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">Search this category on Google Maps ↗</a><a id="district-folder-data-link" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">Open source data ↗</a></div>' +
+      '</section>'
+    );
+  }
+
+  function districtDirectoryCsv(records) {
+    const columns = ['name', 'udiseCode', 'gradeFrom', 'gradeTo', 'ownership', 'address', 'pinCode', 'contact', 'officialUrl', 'mapUrl'];
+    const quote = function (value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'; };
+    return [columns.join(','), ...records.map(function (record) { return columns.map(function (key) { return quote(record[key]); }).join(','); })].join('\r\n');
+  }
+
+  function loadDistrictFolderDirectory(slug) {
+    const root = document.getElementById('district-folder-directory');
+    if (!root || typeof fetch !== 'function') return;
+    const select = document.getElementById('district-folder-category');
+    const search = document.getElementById('district-folder-search');
+    const ownership = document.getElementById('district-folder-ownership');
+    const status = document.getElementById('district-folder-status');
+    const results = document.getElementById('district-folder-results');
+    const download = document.getElementById('district-folder-download');
+    const mapsLink = document.getElementById('district-folder-more-maps');
+    const sourceLink = document.getElementById('district-folder-data-link');
+    if (!select || !search || !ownership || !status || !results || !download || !mapsLink || !sourceLink) return;
+    let currentRecords = [];
+    let currentCategory = '';
+    let displayed = 50;
+    const names = { schools: 'schools', colleges: 'colleges and universities', medicalColleges: 'MBBS medical colleges', hospitals: 'hospitals', hotels: 'hotels and stays', restaurants: 'restaurants', attractions: 'food and attractions' };
+    const showRecords = function () {
+      const query = (search.value || '').trim().toLocaleLowerCase();
+      const matched = currentRecords.filter(function (record) {
+        const ownerMatch = ownership.value === 'all' || record.ownership === ownership.value;
+        return ownerMatch && (!query || [record.name, record.localName, record.address, record.ownership, record.udiseCode, record.pinCode, record.contact].join(' ').toLocaleLowerCase().includes(query));
+      });
+      status.textContent = matched.length + ' matching ' + names[currentCategory] + ' • ' + currentRecords.length + ' indexed in this district folder.';
+      const slice = matched.slice(0, displayed);
+      results.innerHTML = slice.length ? slice.map(function (record) {
+        const mapUrl = record.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(record.name + ', ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh'));
+        const id = 'directory-' + String(record.id || record.udiseCode || record.name).replace(/[^a-zA-Z0-9_-]/g, '-');
+        const details = [record.udiseCode ? 'UDISE: ' + record.udiseCode : '', record.gradeFrom ? 'Grades ' + record.gradeFrom + '–' + record.gradeTo : '', record.ownership || '', record.address || '', record.pinCode ? 'PIN ' + record.pinCode : '', record.contact || ''].filter(Boolean).join(' · ');
+        const photo = '<div class="district-list-photo"><img data-gmaps-photo-id="' + escapeHtml(id) + '" alt="Photo of ' + escapeHtml(record.name) + '" loading="lazy" hidden><span data-photo-placeholder="' + escapeHtml(id) + '">📍</span><span class="card-photo-caption" data-gmaps-cap-id="' + escapeHtml(id) + '">Photo not loaded</span><span class="card-photo-attribution" data-gmaps-attr-id="' + escapeHtml(id) + '"></span></div>';
+        return '<article class="district-directory-record" data-directory-record="' + escapeHtml(id) + '">' + photo + '<div class="district-directory-record-body"><h3>' + escapeHtml(record.name) + '</h3><span class="rating-pill is-unrated" data-gmaps-rating-id="' + escapeHtml(id) + '">Live Google Maps rating not loaded</span><p>' + escapeHtml(details || 'Details not included in source record.') + '</p>' +
+          (record.sourceNote ? '<small class="text-muted">Source note: ' + escapeHtml(record.sourceNote) + '</small>' : '') +
+          '<div class="card-actions"><a class="btn btn-outline btn-sm" href="' + escapeHtml(mapUrl) + '" target="_blank" rel="noopener noreferrer">Open on Google Maps ↗</a>' +
+          (record.officialUrl ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(record.officialUrl) + '" target="_blank" rel="noopener noreferrer">Official website ↗</a>' : '') +
+          (state.gmapsApiKey ? '<button type="button" class="btn btn-outline btn-sm" data-load-directory-photo="' + escapeHtml(id) + '">Load Google Maps photo</button>' : '') + '</div></div></article>';
+      }).join('') : '<div class="empty-state"><p>No matching records are indexed in this category yet. Use the Google Maps search or official register links to see current external listings.</p></div>';
+      if (matched.length > slice.length) results.insertAdjacentHTML('beforeend', '<div class="card-actions"><button type="button" id="district-folder-show-more" class="btn btn-secondary">Show next 50</button></div>');
+      results.querySelectorAll('[data-load-directory-photo]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const record = currentRecords.find(function (item) { return 'directory-' + String(item.id || item.udiseCode || item.name).replace(/[^a-zA-Z0-9_-]/g, '-') === button.getAttribute('data-load-directory-photo'); });
+          if (!record) return;
+          const queryItem = Object.assign({}, record, { id: button.getAttribute('data-load-directory-photo'), nameEn: record.name, cityHi: slug.replace(/-/g, ' '), category: currentCategory, kind: currentCategory === 'hotels' ? 'hotels' : currentCategory === 'restaurants' ? 'restaurants' : currentCategory === 'attractions' ? 'places' : 'education' });
+          fetchGoogleMapsPhotosForItems([queryItem]);
+          const placeholder = results.querySelector('[data-photo-placeholder="' + queryItem.id + '"]');
+          if (placeholder) placeholder.textContent = 'Loading…';
+          const image = results.querySelector('[data-gmaps-photo-id="' + queryItem.id + '"]');
+          if (image) image.addEventListener('load', function () { image.hidden = false; if (placeholder) placeholder.hidden = true; }, { once: true });
+        });
+      });
+      const more = document.getElementById('district-folder-show-more');
+      if (more) more.addEventListener('click', function () { displayed += 50; showRecords(); });
+    };
+    const loadCategory = function () {
+      currentCategory = select.value || 'schools';
+      displayed = 50;
+      const base = 'data/districts/' + encodeURIComponent(slug) + '/' + encodeURIComponent(currentCategory) + '/index.json';
+      status.textContent = 'Loading ' + names[currentCategory] + '…';
+      results.innerHTML = '';
+        sourceLink.href = currentCategory === 'schools' ? 'https://github.com/learnram/ads-schools-data/releases/tag/schools-v10' : currentCategory === 'colleges' ? 'https://aishe.gov.in/' : currentCategory === 'medicalColleges' ? 'https://nmc.org.in/whats-new/download/1870' : currentCategory === 'hospitals' ? 'https://ayushmanbharat.mp.gov.in/' : currentCategory === 'attractions' ? 'https://www.mptourism.com/' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(names[currentCategory] + ' in ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh');
+      mapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(names[currentCategory] + ' in ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh');
+      fetch(base).then(function (response) { if (!response.ok) throw new Error('Directory file not found'); return response.json(); }).then(function (payload) {
+        currentRecords = payload && Array.isArray(payload.records) ? payload.records : [];
+        const totalCount = payload && typeof payload.recordCount === 'number' ? payload.recordCount : currentRecords.length;
+        if (currentCategory === 'schools') status.textContent = totalCount.toLocaleString() + ' schools indexed in this UDISE+ snapshot. Ownership is not in the source extract; see source notes.';
+        else if (currentCategory === 'medicalColleges') status.textContent = totalCount.toLocaleString() + ' MBBS colleges in the NMC AY 2026–27 seat matrix for this district.';
+        else status.textContent = totalCount.toLocaleString() + ' ' + names[currentCategory] + ' indexed here. This curated list is not a district-wide total.';
+        showRecords();
+        if (state.gmapsApiKey) {
+          const trigger = results.querySelector('[data-load-directory-photo]');
+          if (trigger) trigger.title = 'Photos are requested from Google Places when you choose a listing.';
+        }
+      }).catch(function () { status.textContent = 'No indexed records are available for this category in this district. Use the source and Google Maps links to search current listings.'; results.innerHTML = ''; });
+    };
+    fetch('data/districts/' + encodeURIComponent(slug) + '/index.json')
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (summary) {
+        if (summary && summary.district && summary.district.name) {
+          root.setAttribute('aria-label', 'District data directory for ' + summary.district.name);
+        }
+        loadCategory();
+      })
+      .catch(function () { loadCategory(); });
+    select.addEventListener('change', loadCategory);
+    search.addEventListener('input', function () { displayed = 50; showRecords(); });
+    ownership.addEventListener('change', function () { displayed = 50; showRecords(); });
+    download.addEventListener('click', function () {
+      triggerDataDownload(slug + '-' + currentCategory + '-directory.csv', districtDirectoryCsv(currentRecords), 'text/csv;charset=utf-8;');
+    });
   }
 
   function triggerDataDownload(filename, content, mimeType) {
@@ -3571,6 +3710,8 @@
         : '') +
 
       renderSingleDistrictInstitutionalCard(city.id) +
+
+      renderDistrictFolderDirectorySection(city.id) +
 
       renderSourcesBox(city.sources, city.lastUpdated, city.verifyNotes) +
       '</div>' +
@@ -4584,6 +4725,8 @@
       '</div>' +
 
       instSummaryCardHtml +
+
+      renderDistrictFolderDirectorySection(foundDist.slug) +
 
       renderSourcesBox(
         [
@@ -6809,6 +6952,8 @@
 
     main.innerHTML = html;
     bindEvents(route);
+    if (route.page === 'district') loadDistrictFolderDirectory(route.slug);
+    if (route.page === 'city') loadDistrictFolderDirectory(route.cityId);
     updateFavBadge();
 
     if (activeId) {

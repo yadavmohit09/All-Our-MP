@@ -141,13 +141,13 @@ window.MP_DATA.stateGuide = {
       },
       {
         category: 'Medical Colleges (MBBS)',
-        reportingYear: '2024–25 (Lok Sabha Annexure)',
-        totalState: '31 MBBS medical colleges',
-        government: '18 government MBBS colleges',
-        private: '13 private MBBS colleges',
-        definition: 'Dated 2024–25 MBBS college table only (excludes nursing, dental, AYUSH, and newer 2025–26 approvals — check live NMC portal for current seats).',
-        sourceName: 'Lok Sabha Parliamentary Annexure (PDF)',
-        sourceUrl: 'https://sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AS189_EIyW8g.pdf?source=lsapps'
+        reportingYear: '2026–27 NMC Seat Matrix (as at 18 September 2026)',
+        totalState: '34 MBBS colleges (excluding Institutes of National Importance)',
+        government: '20 government MBBS colleges',
+        private: '14 private MBBS colleges',
+        definition: 'NMC seat matrix college count for AY 2026–27, excluding INIs such as AIIMS Bhopal. Earlier Lok Sabha 2024–25 count was 31 (18 government, 13 private); check the live NMC register for later changes.',
+        sourceName: 'National Medical Commission (NMC) Seat Matrix PDF',
+        sourceUrl: 'https://nmc.org.in/whats-new/download/1870'
       },
       {
         category: 'Public Health Facilities',
@@ -190,7 +190,7 @@ window.MP_DATA.stateGuide = {
       },
       {
         title: '3. MBBS Colleges vs. All Health Training',
-        text: 'The 2024–25 Lok Sabha annexure (31 medical colleges: 18 government, 13 private) counts MBBS colleges only, excluding dental, nursing, AYUSH, or newer post-cutoff NMC approvals.'
+        text: 'The NMC seat matrix for AY 2026–27 (34 colleges: 20 government, 14 private) excludes Institutes of National Importance such as AIIMS Bhopal and covers MBBS only. The earlier 2024–25 Lok Sabha count was 31 (18 government, 13 private).'
       },
       {
         title: '4. Public Facilities vs. Private Healthcare Registers',
@@ -200,32 +200,32 @@ window.MP_DATA.stateGuide = {
   },
 
   districtMedicalDirectory: {
-    reportingYear: '2024–25 Lok Sabha MBBS Table (31 total: 18 Govt, 13 Private) + 2025–26 NMC rollouts',
-    sourceName: 'Lok Sabha Annexure & NMC (nmc.org.in)',
-    sourceUrl: 'https://www.nmc.org.in/',
+    reportingYear: 'NMC MBBS Seat Matrix AY 2026–27 (as at 18 September 2026; 34 colleges, excludes INIs)',
+    sourceName: 'National Medical Commission Seat Matrix',
+    sourceUrl: 'https://nmc.org.in/whats-new/download/1870',
     byDistrict: {
-      'bhopal': { govt: 2, private: 6, govtNames: ['AIIMS Bhopal', 'Gandhi Medical College (GMC), Bhopal'], privateNames: ['Chirayu Medical College', 'LN Medical College', 'People’s College of Medical Sciences', 'Mahaveer Institute of Medical Sciences', 'Ram Krishna Medical College', 'RKDF Medical College'] },
+      'bhopal': { govt: 1, private: 6, govtNames: ['Gandhi Medical College (GMC), Bhopal'], privateNames: ['Chirayu Medical College', 'LN Medical College', 'People’s College of Medical Sciences', 'Mahaveer Institute of Medical Sciences', 'Ram Krishna Medical College', 'RKDF Medical College'] },
       'indore': { govt: 2, private: 3, govtNames: ['MGM Medical College, Indore', 'ESIC Medical College & Hospital, Indore'], privateNames: ['Sri Aurobindo Institute of Medical Sciences (SAIMS)', 'Index Medical College', 'LNCT Medical College'] },
       'jabalpur': { govt: 1, private: 1, govtNames: ['NSCB Medical College, Jabalpur'], privateNames: ['Sukh Sagar Medical College & Hospital'] },
-      'gwalior': { govt: 1, private: null, govtNames: ['Gajra Raja Medical College, Gwalior'], privateNames: [] },
-      'rewa': { govt: 1, private: null, govtNames: ['Shyam Shah Medical College, Rewa'], privateNames: [] },
-      'sagar': { govt: 1, private: null, govtNames: ['Bundelkhand Medical College, Sagar'], privateNames: [] },
+      'gwalior': { govt: 1, private: 0, govtNames: ['Gajra Raja Medical College, Gwalior'], privateNames: [] },
+      'rewa': { govt: 1, private: 0, govtNames: ['Shyam Shah Medical College, Rewa'], privateNames: [] },
+      'sagar': { govt: 1, private: 0, govtNames: ['Bundelkhand Medical College, Sagar'], privateNames: [] },
       'ujjain': { govt: 0, private: 1, govtNames: [], privateNames: ['R.D. Gardi Medical College (RDGMC), Ujjain'] },
       'dewas': { govt: 0, private: 1, govtNames: [], privateNames: ['Amaltas Institute of Medical Sciences, Dewas'] },
-      'sehore': { govt: 0, private: 1, govtNames: [], privateNames: ['Mansarovar / SSSUTMS Medical School, Sehore'] },
-      'ratlam': { govt: 1, private: null, govtNames: ['Dr. Laxminarayan Pandey Govt Medical College, Ratlam'], privateNames: [] },
-      'khandwa': { govt: 1, private: null, govtNames: ['Govt Medical College, Khandwa'], privateNames: [] },
-      'shahdol': { govt: 1, private: null, govtNames: ['Govt Medical College, Shahdol'], privateNames: [] },
-      'shivpuri': { govt: 1, private: null, govtNames: ['Govt Medical College, Shivpuri'], privateNames: [] },
-      'datia': { govt: 1, private: null, govtNames: ['Govt Medical College, Datia'], privateNames: [] },
-      'vidisha': { govt: 1, private: null, govtNames: ['Atal Bihari Vajpayee Govt Medical College, Vidisha'], privateNames: [] },
-      'chhindwara': { govt: 1, private: null, govtNames: ['Govt Medical College, Chhindwara'], privateNames: [] },
-      'satna': { govt: 1, private: null, govtNames: ['Govt Medical College, Satna'], privateNames: [] },
-      'neemuch': { govt: 1, private: null, govtNames: ['Virendra Kumar Sakhlecha Govt Medical College, Neemuch'], privateNames: [] },
-      'mandsaur': { govt: 1, private: null, govtNames: ['Sundarlal Patwa Govt Medical College, Mandsaur'], privateNames: [] },
-      'seoni': { govt: 1, private: null, govtNames: ['Govt Medical College, Seoni'], privateNames: [] },
-      'sheopur': { govt: 1, private: null, govtNames: ['Govt Medical College, Sheopur'], privateNames: [] },
-      'singrauli': { govt: 1, private: null, govtNames: ['Govt Medical College, Singrauli'], privateNames: [] }
+      'sehore': { govt: 0, private: 2, govtNames: [], privateNames: ['Mansarovar Medical College and MGU Hospital', 'School of Medical Sciences, Sri Satya Sai University of Technology and Medical Sciences'] },
+      'ratlam': { govt: 1, private: 0, govtNames: ['Dr. Laxminarayan Pandey Govt Medical College, Ratlam'], privateNames: [] },
+      'khandwa': { govt: 1, private: 0, govtNames: ['Govt Medical College, Khandwa'], privateNames: [] },
+      'shahdol': { govt: 1, private: 0, govtNames: ['Govt Medical College, Shahdol'], privateNames: [] },
+      'shivpuri': { govt: 1, private: 0, govtNames: ['Govt Medical College, Shivpuri'], privateNames: [] },
+      'datia': { govt: 1, private: 0, govtNames: ['Govt Medical College, Datia'], privateNames: [] },
+      'vidisha': { govt: 1, private: 0, govtNames: ['Atal Bihari Vajpayee Govt Medical College, Vidisha'], privateNames: [] },
+      'chhindwara': { govt: 1, private: 0, govtNames: ['Govt Medical College, Chhindwara'], privateNames: [] },
+      'satna': { govt: 1, private: 0, govtNames: ['Govt Medical College, Satna'], privateNames: [] },
+      'neemuch': { govt: 1, private: 0, govtNames: ['Virendra Kumar Sakhlecha Govt Medical College, Neemuch'], privateNames: [] },
+      'mandsaur': { govt: 1, private: 0, govtNames: ['Sundarlal Patwa Govt Medical College, Mandsaur'], privateNames: [] },
+      'seoni': { govt: 1, private: 0, govtNames: ['Govt Medical College, Seoni'], privateNames: [] },
+      'sheopur': { govt: 1, private: 0, govtNames: ['Govt Medical College, Sheopur'], privateNames: [] },
+      'singrauli': { govt: 1, private: 0, govtNames: ['Govt Medical College, Singrauli'], privateNames: [] }
     }
   },
 

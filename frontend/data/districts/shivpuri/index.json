@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "shivpuri",
+    "name": "Shivpuri",
+    "nameHi": "शिवपुरी",
+    "headquarters": "Shivpuri",
+    "division": "Gwalior Division",
+    "region": "Northern MP (Gird Region)",
+    "highlights": "Madhav National Park, George Castle, Scindia Chhatris, Sakhya Sagar Lake & former summer capital of the Scindias.",
+    "famousPlaces": [
+      "Madhav National Park",
+      "George Castle & Sakhya Sagar Lake",
+      "Royal Scindia Chhatris",
+      "Madhav Vilas Palace & Bhadaiya Kund"
+    ],
+    "foodAndCulture": "Freedom struggle heritage at Tatya Tope Memorial, local fairs & North Indian cuisine.",
+    "transport": {
+      "rail": "Shivpuri Railway Station (SVPI — Gwalior–Guna rail route).",
+      "road": "Direct access via NH-46 and NH-27 (East–West Corridor) from Gwalior, Jhansi & Kota.",
+      "airport": "Nearest airport: Gwalior Airport (GWL — ~115 km)."
+    },
+    "bestTime": "October to March (Bhadaiya Kund is also lush in monsoon)",
+    "officialPortal": "https://shivpuri.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3293,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Shivpuri%2C%20Madhya%20Pradesh"
+  }
+}

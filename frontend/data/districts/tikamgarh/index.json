@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "tikamgarh",
+    "name": "Tikamgarh",
+    "nameHi": "टीकमगढ़",
+    "headquarters": "Tikamgarh",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "Kundeshwar Mahadev Temple on the Jamuni River, Tikamgarh Fort, Baldeogarh Fort & historic Bundela lakes.",
+    "famousPlaces": [
+      "Kundeshwar Mahadev Temple",
+      "Tikamgarh Fort & Usha Bundela Palace",
+      "Baldeogarh Fort",
+      "Papora Ji Jain Teerth"
+    ],
+    "foodAndCulture": "Bundeli folk music & dance, traditional rural grains & Makar Sankranti fairs.",
+    "transport": {
+      "rail": "Tikamgarh Railway Station (TKMG — Lalitpur–Khajuraho line).",
+      "road": "Connected via state highways to Lalitpur, Jhansi, Chhatarpur & Sagar.",
+      "airport": "Nearest airports: Khajuraho (HJR — ~125 km) & Gwalior (GWL — ~195 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://tikamgarh.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1667,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Tikamgarh%2C%20Madhya%20Pradesh"
+  }
+}

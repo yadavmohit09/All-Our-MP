@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "sehore",
+    "name": "Sehore",
+    "nameHi": "सीहोर",
+    "headquarters": "Sehore",
+    "division": "Bhopal Division",
+    "region": "Central MP / Malwa Plateau",
+    "highlights": "Hilltop Salkanpur Maa Vindhyavasini Bijasan Dham, ancient Chintaman Ganesh Temple, and famed Sharbati wheat belt.",
+    "famousPlaces": [
+      "Salkanpur Devi Temple (Maa Bijasan Dham)",
+      "Ancient Chintaman Ganesh Temple",
+      "Sararu Waterfall & Eco Sites"
+    ],
+    "foodAndCulture": "Sharbati wheat rotis/bati, Malwi sweets & huge Navratri fair at Salkanpur.",
+    "transport": {
+      "rail": "Sehore Railway Station (SEH — Bhopal–Ujjain–Indore line).",
+      "road": "Direct access via NH-46 & NH-752G from Bhopal (~38 km) and Indore.",
+      "airport": "Nearest airport: Raja Bhoj Airport, Bhopal (BHO — ~35 km)."
+    },
+    "bestTime": "October to March (peak crowds in Navratri)",
+    "officialPortal": "https://sehore.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2195,
+    "colleges": 0,
+    "medicalColleges": 2,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Sehore%2C%20Madhya%20Pradesh"
+  }
+}

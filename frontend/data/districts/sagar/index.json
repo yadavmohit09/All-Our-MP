@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "sagar",
+    "name": "Sagar",
+    "nameHi": "सागर",
+    "headquarters": "Sagar",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "Lakh Sagar Lake, Garhpehra Fort, Gupta-era Eran ruins, Nauradehi Sanctuary & Dr. Hari Singh Gour University.",
+    "famousPlaces": [
+      "Lakh Sagar Lake",
+      "Garhpehra Fort",
+      "Nauradehi Wildlife Sanctuary",
+      "Eran Archaeological Site"
+    ],
+    "foodAndCulture": "Bundelkhandi cuisine, Poha-Jalebi, Mawa sweets & traditional cultural fairs.",
+    "transport": {
+      "rail": "Saugor Railway Station (SGO — Bina–Katni rail line).",
+      "road": "Connected via NH-44 & NH-934 to Bhopal, Jabalpur & Jhansi.",
+      "airport": "Nearest airports: Jabalpur (~175 km) & Bhopal (~200 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://sagar.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3360,
+    "colleges": 1,
+    "medicalColleges": 1,
+    "hospitals": 1,
+    "hotels": 1,
+    "restaurants": 1,
+    "attractions": 6
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Sagar%2C%20Madhya%20Pradesh"
+  }
+}

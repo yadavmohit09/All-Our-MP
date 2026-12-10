@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "narsinghpur",
+    "name": "Narsinghpur",
+    "nameHi": "नरसिंहपुर",
+    "headquarters": "Narsinghpur",
+    "division": "Jabalpur Division",
+    "region": "Mahakoshal (South-Eastern MP)",
+    "highlights": "Barman Ghat (Makar Sankranti Narmada Fair), Paramhansi Ganga Ashram (Jhoteshwar), Chauragarh Fort & Damroo Valley.",
+    "famousPlaces": [
+      "Barman Ghat (Saptadhara Narmada Bank)",
+      "Paramhansi Ganga Ashram, Jhoteshwar",
+      "Chauragarh Fort (Gond King Sangram Shah)",
+      "Damroo Ghati"
+    ],
+    "foodAndCulture": "Famous tuar dal & sugarcane belt, annual Barman Fair & Narmada Parikrama traditions.",
+    "transport": {
+      "rail": "Narsinghpur Railway Station (NU) sits on the Itarsi–Jabalpur main rail corridor.",
+      "road": "NH-44 (North–South Highway) and NH-547 pass through the district.",
+      "airport": "Nearest airport: Jabalpur Dumna Airport (JLR — ~100 km)."
+    },
+    "bestTime": "October to March (Barman Fair in January)",
+    "officialPortal": "https://narsinghpur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1787,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Narsinghpur%2C%20Madhya%20Pradesh"
+  }
+}

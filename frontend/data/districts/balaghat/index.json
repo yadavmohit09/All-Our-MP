@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "balaghat",
+    "name": "Balaghat",
+    "nameHi": "बालाघाट",
+    "headquarters": "Balaghat",
+    "division": "Jabalpur Division",
+    "region": "Mahakoshal (South-Eastern MP)",
+    "highlights": "Kanha National Park (Mukki Gate), Gangulpara Dam & Waterfall, Lanji Fort, Rampayli Temple & Malanjkhand copper belt.",
+    "famousPlaces": [
+      "Kanha National Park (Mukki Gate)",
+      "Gangulpara Dam & Waterfall",
+      "Lanji Fort",
+      "Rampayli Ancient Rama Temple"
+    ],
+    "foodAndCulture": "“Rice Bowl of MP”, bamboo crafts, and Baiga & Gond folk traditions.",
+    "transport": {
+      "rail": "Balaghat Junction (BTC — South East Central Railway Gondia–Jabalpur route).",
+      "road": "Connected to Gondia, Seoni, Mandla & Nagpur via state and national highways.",
+      "airport": "Nearest airports: Gondia (~45 km) & Nagpur (~155 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://balaghat.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2761,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Balaghat%2C%20Madhya%20Pradesh"
+  }
+}

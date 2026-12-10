@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "jabalpur",
+    "name": "Jabalpur",
+    "nameHi": "जबलपुर",
+    "headquarters": "Jabalpur",
+    "division": "Jabalpur Division",
+    "region": "Mahakoshal (South-Eastern MP)",
+    "highlights": "Bhedaghat Marble Rocks, Dhuandhar Falls, Madan Mahal Fort, Sanskardhani cultural capital & MP High Court.",
+    "famousPlaces": [
+      "Bhedaghat Marble Rocks",
+      "Dhuandhar Falls",
+      "Madan Mahal Fort",
+      "Gwarighat & Chausath Yogini Temple"
+    ],
+    "foodAndCulture": "Khoya Rabri, Dal-Bafla; Narmada Jayanti Maha-Aarti & grand Dussehra festival.",
+    "transport": {
+      "rail": "Jabalpur Junction (JBP) is the headquarters of West Central Railway.",
+      "road": "Connected via NH-30 & NH-34 to Nagpur, Bhopal, Rewa & Katni.",
+      "airport": "Dumna Airport, Jabalpur (JLR) is ~15–20 km from the city."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://jabalpur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2726,
+    "colleges": 3,
+    "medicalColleges": 2,
+    "hospitals": 1,
+    "hotels": 3,
+    "restaurants": 1,
+    "attractions": 6
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Jabalpur%2C%20Madhya%20Pradesh"
+  }
+}

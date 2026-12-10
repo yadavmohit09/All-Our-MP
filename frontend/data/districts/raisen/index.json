@@ -1,0 +1,52 @@
+{
+  "district": {
+    "slug": "raisen",
+    "name": "Raisen",
+    "nameHi": "रायसेन",
+    "headquarters": "Raisen",
+    "division": "Bhopal Division",
+    "region": "Central MP / Malwa Plateau",
+    "highlights": "Two UNESCO World Heritage Sites — Sanchi Buddhist Stupa & Bhimbetka Rock Shelters — plus Raisen Fort & Bhojpur Shiva Temple.",
+    "famousPlaces": [
+      "Sanchi Buddhist Stupa (UNESCO)",
+      "Bhimbetka Rock Shelters (UNESCO)",
+      "Raisen Fort",
+      "Bhojeshwar Temple, Bhojpur",
+      "Ginnorgarh Fort"
+    ],
+    "foodAndCulture": "Ancient Buddhist & rock-art heritage, Sanchi Chetiyagiri Vihara Fair & Mahashivratri at Bhojpur.",
+    "transport": {
+      "rail": "Raisen & Sanchi stations (Bina–Itarsi section); major hub is Bhopal (~45 km).",
+      "road": "Located along NH-146 & NH-46 with frequent buses/cabs from Bhopal & Vidisha.",
+      "airport": "Nearest airport: Raja Bhoj Airport, Bhopal (BHO — ~55 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://raisen.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2480,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Raisen%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "ujjain",
+    "name": "Ujjain",
+    "nameHi": "उज्जैन",
+    "headquarters": "Ujjain",
+    "division": "Ujjain Division",
+    "region": "Western Malwa",
+    "highlights": "Shri Mahakaleshwar Jyotirlinga, Mahakal Lok, Ram Ghat (Shipra River), Kal Bhairav Temple & sacred Simhastha Kumbh city.",
+    "famousPlaces": [
+      "Shri Mahakaleshwar & Mahakal Lok",
+      "Ram Ghat (Shipra Aarti)",
+      "Kal Bhairav & Harsiddhi Temples",
+      "Jantar Mantar Observatory"
+    ],
+    "foodAndCulture": "Malpua, Basundi, Poha-Jalebi, Dal-Bafla; Mahashivratri, Shravan Sawari & Simhastha Kumbh.",
+    "transport": {
+      "rail": "Ujjain Junction (UJN) has direct rail links across India.",
+      "road": "Four-lane highway links to Indore (~55 km) and Dewas (~35–40 km).",
+      "airport": "Nearest airport: Indore (IDR — ~55 km)."
+    },
+    "bestTime": "October to February",
+    "officialPortal": "https://ujjain.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2668,
+    "colleges": 2,
+    "medicalColleges": 1,
+    "hospitals": 1,
+    "hotels": 4,
+    "restaurants": 2,
+    "attractions": 2
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Ujjain%2C%20Madhya%20Pradesh"
+  }
+}

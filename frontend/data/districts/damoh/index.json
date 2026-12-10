@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "damoh",
+    "name": "Damoh",
+    "nameHi": "दमोह",
+    "headquarters": "Damoh",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "Kundalpur Jain Teerth (Bade Baba Temple), Bandakpur Jageshwarnath Dham, Singorgarh Fort & Nauradehi forests.",
+    "famousPlaces": [
+      "Kundalpur Jain Teerth",
+      "Bandakpur (Shri Jageshwarnath Mahadev)",
+      "Singorgarh Fort & Nohta Temple",
+      "Nidan Kund Waterfall"
+    ],
+    "foodAndCulture": "Bundelkhandi heritage, Mahashivratri Bandakpur Fair & Jain pilgrimage traditions.",
+    "transport": {
+      "rail": "Damoh Railway Station (DMO — Bina–Katni trunk rail line).",
+      "road": "Linked by highway to Sagar (~75 km), Jabalpur (~105 km) & Chhatarpur.",
+      "airport": "Nearest airport: Jabalpur Dumna Airport (JLR — ~115 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://damoh.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2088,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Damoh%2C%20Madhya%20Pradesh"
+  }
+}

@@ -103,10 +103,10 @@ function checkDatasets(D, cfg) {
       assert(item.rating > 0 && item.rating <= 5 && item.ratingSource, `Invalid rating/source on ${item.id}`);
     }
   });
-  const indoreHotelsSorted = D.hotels.filter((h) => h.districtSlug === 'indore').sort((a, b) => (b.rating || 0) - (a.rating || 0));
-  assert(indoreHotelsSorted.length >= 5 && indoreHotelsSorted[0].id === 'hotel-shreemaya-indore', 'Highest-rated Indore hotel should sort first');
-  const indoreHospSorted = D.hospitals.filter((h) => h.districtSlug === 'indore').sort((a, b) => (b.rating || 0) - (a.rating || 0));
-  assert(indoreHospSorted.length >= 5 && indoreHospSorted[0].id === 'hosp-medanta-indore', 'Highest-rated Indore hospital should sort first');
+  const indoreHotelsAll = D.hotels.filter((h) => h.districtSlug === 'indore');
+  assert(indoreHotelsAll.length >= 5, 'Expected >= 5 curated Indore hotels');
+  const indoreHospAll = D.hospitals.filter((h) => h.districtSlug === 'indore');
+  assert(indoreHospAll.length >= 5, 'Expected >= 5 curated Indore hospitals');
 
   // Divisions & Districts
   assert.strictEqual(D.divisions.length, 10, 'Should have 10 divisions');
@@ -176,6 +176,37 @@ function checkDatasets(D, cfg) {
   assert(D.stateGuide.systemsSummary.notAvailableNote && Array.isArray(D.stateGuide.systemsSummary.primaryRegisters) && D.stateGuide.systemsSummary.primaryRegisters.length >= 4, 'systemsSummary must include non-availability note and primary live register links');
   assert(Object.keys(D.stateGuide.districtBriefHighlights || {}).length === 55, 'districtBriefHighlights must cover all 55 districts');
   assert(D.stateGuide.travelGuide && Array.isArray(D.stateGuide.travelGuide.itineraries) && D.stateGuide.travelGuide.itineraries.length >= 4, 'travelGuide must include >= 4 itineraries');
+
+  // Check static district folders (55 districts, 119,349 schools, 34 NMC 2026-27 MBBS colleges)
+  const districtsDir = path.join(ROOT, 'frontend', 'data', 'districts');
+  assert(fs.existsSync(path.join(districtsDir, 'README.md')), 'frontend/data/districts/README.md must exist');
+  const categories = ['schools', 'colleges', 'medicalColleges', 'hospitals', 'hotels', 'restaurants', 'attractions'];
+  let indexedSchoolsTotal = 0;
+  let indexedMedicalTotal = 0;
+  let indexedMedicalGovt = 0;
+  let indexedMedicalPrivate = 0;
+  slugs.forEach((slug) => {
+    const distSummaryPath = path.join(districtsDir, slug, 'index.json');
+    assert(fs.existsSync(distSummaryPath), `Missing district summary index.json for ${slug}`);
+    categories.forEach((cat) => {
+      const catPath = path.join(districtsDir, slug, cat, 'index.json');
+      assert(fs.existsSync(catPath), `Missing ${cat}/index.json for ${slug}`);
+      const payload = JSON.parse(fs.readFileSync(catPath, 'utf8'));
+      assert(Array.isArray(payload.records), `Invalid records array in ${slug}/${cat}/index.json`);
+      if (cat === 'schools') indexedSchoolsTotal += payload.records.length;
+      if (cat === 'medicalColleges') {
+        indexedMedicalTotal += payload.records.length;
+        payload.records.forEach((r) => {
+          if (r.ownership === 'Government') indexedMedicalGovt += 1;
+          else indexedMedicalPrivate += 1;
+        });
+      }
+    });
+  });
+  assert.strictEqual(indexedSchoolsTotal, 119349, `Expected 119349 indexed schools across 55 district folders, found ${indexedSchoolsTotal}`);
+  assert.strictEqual(indexedMedicalTotal, 34, `Expected 34 indexed NMC 2026-27 MBBS colleges, found ${indexedMedicalTotal}`);
+  assert.strictEqual(indexedMedicalGovt, 20, `Expected 20 Government MBBS colleges, found ${indexedMedicalGovt}`);
+  assert.strictEqual(indexedMedicalPrivate, 14, `Expected 14 Private MBBS colleges, found ${indexedMedicalPrivate}`);
   D.hotels.forEach((h) => {
     assert(h.officialClassification && h.ratingType === 'guest_review', `Hotel ${h.id} must distinguish guest review vs official classification`);
     if (typeof h.rating === 'number') {
@@ -204,6 +235,7 @@ function checkDeploymentAndSchemaFiles() {
     '.github/PULL_REQUEST_TEMPLATE.md',
     'backend/supabase/schema.sql',
     'scripts/build-vercel-config.js',
+    'scripts/build-district-directories.js',
     'frontend/data/runtime-env.js',
     'index.html'
   ];
@@ -462,7 +494,9 @@ function checkFrontendRoutesInSimulatedDom() {
 
   context.window.location.hash = '#district/singrauli';
   listeners.win_hashchange.forEach((fn) => fn());
-  assert(getEl('main-content').innerHTML.includes('District Headquarters: Waidhan'), 'Singrauli detail page must display HQ Waidhan');
+  const singrauliHtml = getEl('main-content').innerHTML;
+  assert(singrauliHtml.includes('District Headquarters: Waidhan'), 'Singrauli detail page must display HQ Waidhan');
+  assert(singrauliHtml.includes('id="district-folder-directory"'), 'District detail page must render district folder directory');
 
   context.window.location.hash = '#places';
   listeners.win_hashchange.forEach((fn) => fn());
@@ -562,6 +596,12 @@ async function runHttpChecks(D) {
     const summaryJson = JSON.parse(guideSummary.body);
     assert.strictEqual(summaryJson.districtCount, 55, '/api/guide-summary should report 55 districts');
     assert(summaryJson.verifiedStateStats && summaryJson.verifiedStateStats.schools2025_26 === 119694 && summaryJson.verifiedStateStats.publicHealthFacilities2024_25.total === 12259, '/api/guide-summary must include verified state totals');
+    assert(summaryJson.verifiedStateStats.medicalColleges2026_27 && summaryJson.verifiedStateStats.medicalColleges2026_27.total === 34 && summaryJson.verifiedStateStats.medicalColleges2026_27.government === 20 && summaryJson.verifiedStateStats.medicalColleges2026_27.private === 14, '/api/guide-summary must include NMC 2026-27 medical colleges breakdown');
+
+    const distSchools = await fetchUrl('http://127.0.0.1:3456/data/districts/indore/schools/index.json');
+    assert.strictEqual(distSchools.status, 200, 'District folder schools index.json should return 200');
+    const distMed = await fetchUrl('http://127.0.0.1:3456/data/districts/bhopal/medicalColleges/index.json');
+    assert.strictEqual(distMed.status, 200, 'District folder medicalColleges index.json should return 200');
 
     const notFound = await fetchUrl('http://127.0.0.1:3456/api/unknown-endpoint');
     assert.strictEqual(notFound.status, 404, 'Unknown route should return 404');

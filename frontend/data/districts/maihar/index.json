@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "maihar",
+    "name": "Maihar",
+    "nameHi": "मैहर",
+    "headquarters": "Maihar",
+    "division": "Rewa Division",
+    "region": "Baghelkhand / Vindhya (North-Eastern MP)",
+    "highlights": "Hilltop Maa Sharda Devi Shaktipeeth on Trikut Hill (ropeway & 1,063 steps) and Ustad Allauddin Khan’s Maihar Gharana music heritage.",
+    "famousPlaces": [
+      "Maa Sharda Devi Temple (Trikut Hill)",
+      "Alha Akhada & Gola Math Temple",
+      "Badi Mai Temple & Maihar Music Academy"
+    ],
+    "foodAndCulture": "Classical music Maihar Gharana (Pt. Ravi Shankar tradition), massive Navratri fairs & Bagheli cuisine.",
+    "transport": {
+      "rail": "Maihar Railway Station (MYR — major Satna–Katni–Jabalpur trunk route stop).",
+      "road": "Located on NH-30 (Rewa–Katni–Jabalpur route) connecting Satna (~40 km) & Katni (~65 km).",
+      "airport": "Nearest airports: Jabalpur Dumna (JLR — ~150 km) & Khajuraho."
+    },
+    "bestTime": "October to March (peak crowds in Chaitra & Sharad Navratri)",
+    "officialPortal": "https://mp.gov.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1227,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Maihar%2C%20Madhya%20Pradesh"
+  }
+}

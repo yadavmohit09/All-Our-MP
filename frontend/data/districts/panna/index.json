@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "panna",
+    "name": "Panna",
+    "nameHi": "पन्ना",
+    "headquarters": "Panna",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "Panna National Park, India’s famous diamond mines (“City of Diamonds”), Pandav Falls & Shri Prannathji Temple.",
+    "famousPlaces": [
+      "Panna National Park (Tiger Reserve)",
+      "Pandav Falls & Caves",
+      "Shri Prannathji Temple (Pranami Teerth)",
+      "Brihaspati Kund & Ajaigarh Fort"
+    ],
+    "foodAndCulture": "Diamond-mining heritage, Sharad Purnima Prannathji Fair & Bundelkhandi folk traditions.",
+    "transport": {
+      "rail": "No major junction in Panna; nearest stations are Khajuraho (~45 km) & Satna Junction (~75 km).",
+      "road": "Regular buses & cabs along NH-39 from Khajuraho, Chhatarpur & Satna.",
+      "airport": "Nearest airport: Khajuraho Airport (HJR — ~45 km)."
+    },
+    "bestTime": "October to June (Oct–Mar best for safaris & falls)",
+    "officialPortal": "https://panna.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2142,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Panna%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "alirajpur",
+    "name": "Alirajpur",
+    "nameHi": "अलीराजपुर",
+    "headquarters": "Alirajpur",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "Chandrashekhar Azad Nagar (Bhabra), Kakaji Fort, Mathwad forests, and Bhil-Bhilala tribal heritage.",
+    "famousPlaces": [
+      "Bhabra / Chandrashekhar Azad Nagar (Freedom Fighter Birthplace)",
+      "Kakaji Fort",
+      "Mathwad & Kathiwada Forest Belts"
+    ],
+    "foodAndCulture": "Pithora wall painting, traditional maize & jowar cuisine, and the pre-Holi Bhagoria Haat festival.",
+    "transport": {
+      "rail": "Alirajpur Railway Station (ARPR on Pratapnagar–Alirajpur line); major links via Dahod or Indore.",
+      "road": "Connected via state highways to Jhabua, Barwani, and the Gujarat border.",
+      "airport": "Nearest major airports: Vadodara (~155 km) & Indore (IDR — ~215 km)."
+    },
+    "bestTime": "October to March (Bhagoria Festival: Feb–Mar)",
+    "officialPortal": "https://alirajpur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2148,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Alirajpur%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "guna",
+    "name": "Guna",
+    "nameHi": "गुना",
+    "headquarters": "Guna",
+    "division": "Gwalior Division",
+    "region": "Northern MP (Gird Region)",
+    "highlights": "Hanuman Tekri hilltop temple, Bajrangarh Fort, Gopi Krishna Sagar Dam, and major regional rail junction.",
+    "famousPlaces": [
+      "Hanuman Tekri Hilltop Temple",
+      "Bajrangarh Fort (1775 CE)",
+      "Gopi Krishna Sagar Dam"
+    ],
+    "foodAndCulture": "Coriander spice trade hub, Malwi-Bundeli mixed cuisine & Hanuman Jayanti festivities.",
+    "transport": {
+      "rail": "Guna Junction (GUNA) connects Gwalior, Indore, Kota, and Bina lines.",
+      "road": "Positioned on NH-46 (Gwalior–Biaora–Bhopal Highway).",
+      "airport": "Nearest airports: Gwalior (GWL — ~210 km) & Bhopal (BHO — ~190 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://guna.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2367,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Guna%2C%20Madhya%20Pradesh"
+  }
+}

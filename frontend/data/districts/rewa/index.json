@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "rewa",
+    "name": "Rewa",
+    "nameHi": "रीवा",
+    "headquarters": "Rewa",
+    "division": "Rewa Division",
+    "region": "Baghelkhand / Vindhya (North-Eastern MP)",
+    "highlights": "Birthplace of the White Tiger, Mukundpur White Tiger Safari region, Keoti-Chachai-Purwa waterfalls, Rewa Fort & Deur Kothar.",
+    "famousPlaces": [
+      "Keoti, Chachai & Purwa Waterfalls",
+      "Deur Kothar Buddhist Stupas",
+      "Rewa Fort & Venkat Bhawan",
+      "Bhairav Baba Temple"
+    ],
+    "foodAndCulture": "Baghelkhandi Dal-Bati, jaggery sweets; Dadra & Birha folk songs and Lokranjan.",
+    "transport": {
+      "rail": "Rewa Railway Station (REWA) connects via Satna to major Indian cities.",
+      "road": "Linked via NH-30 & NH-135 to Prayagraj, Varanasi & Jabalpur.",
+      "airport": "Rewa Airport (Chorhata — active commercial flights pending verification); nearest hubs are Prayagraj (~130 km) & Khajuraho."
+    },
+    "bestTime": "July to March",
+    "officialPortal": "https://rewa.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3035,
+    "colleges": 2,
+    "medicalColleges": 1,
+    "hospitals": 1,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 2
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Rewa%2C%20Madhya%20Pradesh"
+  }
+}

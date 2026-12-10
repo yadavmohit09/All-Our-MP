@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "ashoknagar",
+    "name": "Ashoknagar",
+    "nameHi": "अशोकनगर",
+    "headquarters": "Ashoknagar",
+    "division": "Gwalior Division",
+    "region": "Northern MP (Gird Region)",
+    "highlights": "Historic Chanderi (handloom Chanderi sarees, Chanderi Fort, Koshak Mahal, Badal Mahal) and Anandpur Dham.",
+    "famousPlaces": [
+      "Chanderi Fort & Badal Mahal Gate",
+      "Koshak Mahal & Jain Temples",
+      "Anandpur Trust Dham",
+      "Kadwaya Pratihara Temples"
+    ],
+    "foodAndCulture": "Chanderi silk-cotton weaving, Bundelkhandi folk music & Chanderi Mahotsav.",
+    "transport": {
+      "rail": "Ashoknagar Station (ASKN — Kota–Bina line); Lalitpur (~36 km) or Ashoknagar serves Chanderi.",
+      "road": "Linked by state highways to Guna, Vidisha, Sagar & Jhansi.",
+      "airport": "Nearest major airports: Gwalior (GWL — ~210 km) & Bhopal (BHO — ~195 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://ashoknagar.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1590,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Ashoknagar%2C%20Madhya%20Pradesh"
+  }
+}

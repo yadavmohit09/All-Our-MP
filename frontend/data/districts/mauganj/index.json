@@ -1,0 +1,49 @@
+{
+  "district": {
+    "slug": "mauganj",
+    "name": "Mauganj",
+    "nameHi": "मऊगंज",
+    "headquarters": "Mauganj",
+    "division": "Rewa Division",
+    "region": "Baghelkhand / Vindhya (North-Eastern MP)",
+    "highlights": "Newly formed district carved from Rewa; home to Bahuti Waterfall (among MP’s tallest, on the Sellar River) and Vindhya heritage.",
+    "famousPlaces": [
+      "Bahuti Waterfall (Sellar River)",
+      "Local Fort & Vindhya Hill Shrines"
+    ],
+    "foodAndCulture": "Bagheli folk heritage, traditional grain-lentil dishes & Shravan-Navratri festivals.",
+    "transport": {
+      "rail": "No major station in Mauganj; nearest main railhead is Rewa (REWA — ~60 km).",
+      "road": "NH-135 (Rewa–Mirzapur/Varanasi highway) runs directly through the district.",
+      "airport": "Nearest major airports: Prayagraj (IXD — ~115 km) & Varanasi."
+    },
+    "bestTime": "July to March (post-monsoon is best for Bahuti Falls)",
+    "officialPortal": "https://mauganj.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1129,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Mauganj%2C%20Madhya%20Pradesh"
+  }
+}

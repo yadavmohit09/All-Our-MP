@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "rajgarh",
+    "name": "Rajgarh",
+    "nameHi": "राजगढ़",
+    "headquarters": "Rajgarh",
+    "division": "Bhopal Division",
+    "region": "Central MP / Malwa Plateau",
+    "highlights": "Narsinghgarh Fort & Chidikho Wildlife Sanctuary (“Kashmir of Malwa”) and Mohanpura Dam.",
+    "famousPlaces": [
+      "Narsinghgarh Fort & Chidikho Sanctuary",
+      "Mohanpura Dam & Kunda Reservoir",
+      "Jalpa Mata Temple"
+    ],
+    "foodAndCulture": "Malwi folk traditions, Dal-Bafla, and seasonal village fairs.",
+    "transport": {
+      "rail": "Rajgarh / Biaora Rajgarh Railway Station (BRRG — Guna–Maksi rail section).",
+      "road": "NH-52 (Agra–Mumbai highway) runs through the district with buses to Bhopal & Indore.",
+      "airport": "Nearest airport: Raja Bhoj Airport, Bhopal (BHO — ~130 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://rajgarh.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2793,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Rajgarh%2C%20Madhya%20Pradesh"
+  }
+}

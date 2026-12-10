@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "gwalior",
+    "name": "Gwalior",
+    "nameHi": "ग्वालियर",
+    "headquarters": "Gwalior",
+    "division": "Gwalior Division",
+    "region": "Northern MP (Gird Region)",
+    "highlights": "Monumental Gwalior Fort, Jai Vilas Palace, Gujari Mahal Museum, Tomb of Tansen, and the Gwalior Gharana music legacy.",
+    "famousPlaces": [
+      "Gwalior Fort",
+      "Jai Vilas Palace",
+      "Gujari Mahal Museum",
+      "Tomb of Tansen"
+    ],
+    "foodAndCulture": "Bedai-Kachori, Mawa Jalebi, Gajak; December Tansen Samaroh & Gwalior Trade Fair.",
+    "transport": {
+      "rail": "Gwalior Junction (GWL) lies on the primary North–South rail trunk line.",
+      "road": "Connected via NH-44 to Agra, Delhi, Jhansi & Shivpuri.",
+      "airport": "Gwalior Airport (GWL) is close to the city."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://gwalior.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2850,
+    "colleges": 4,
+    "medicalColleges": 1,
+    "hospitals": 1,
+    "hotels": 3,
+    "restaurants": 1,
+    "attractions": 6
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Gwalior%2C%20Madhya%20Pradesh"
+  }
+}

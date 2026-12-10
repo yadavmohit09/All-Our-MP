@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "jhabua",
+    "name": "Jhabua",
+    "nameHi": "झाबुआ",
+    "headquarters": "Jhabua",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "Kathiwada (GI-tagged Noorjahan mango & forest belt), Deojhiri Temple, Bhagoria Haat & GI-tagged Kadaknath.",
+    "famousPlaces": [
+      "Kathiwada Forests & Mango Orchards",
+      "Deojhiri (Shiva Temple & Spring)",
+      "Bhagoria Haat Fair Grounds"
+    ],
+    "foodAndCulture": "Bhil tribal heritage, traditional Bhagoria folk fair, maize flatbread, and GI-tagged Kadaknath.",
+    "transport": {
+      "rail": "Meghnagar Railway Station (MGN on the Delhi–Mumbai Western trunk line).",
+      "road": "NH-59 (Indore–Ahmedabad Highway) passes through the district.",
+      "airport": "Nearest airports: Indore (IDR — ~150 km) & Vadodara."
+    },
+    "bestTime": "October to March (Bhagoria Festival before Holi)",
+    "officialPortal": "https://jhabua.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2399,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Jhabua%2C%20Madhya%20Pradesh"
+  }
+}

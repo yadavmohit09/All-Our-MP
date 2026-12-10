@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "seoni",
+    "name": "Seoni",
+    "nameHi": "सिवनी",
+    "headquarters": "Seoni",
+    "division": "Jabalpur Division",
+    "region": "Mahakoshal (South-Eastern MP)",
+    "highlights": "Pench National Park (“Mowgli Land”), Bhimgarh Sanjay Sarovar Dam (among Asia’s largest earthen dams) & Amodagarh.",
+    "famousPlaces": [
+      "Pench National Park (Turia & Karmajhiri Gates)",
+      "Bhimgarh Sanjay Sarovar Dam (Wainganga)",
+      "Amodagarh (Mowgli Land)"
+    ],
+    "foodAndCulture": "Mowgli Bal Utsav, Mahakoshal folk traditions, famous Seoni Jeera Shankar rice & Mawa Bati.",
+    "transport": {
+      "rail": "Seoni Railway Station (SEY — Nainpur–Chhindwara–Nagpur broad-gauge network).",
+      "road": "On NH-44 with direct buses to Jabalpur (~145 km) & Nagpur (~130 km).",
+      "airport": "Nearest airports: Nagpur (~130 km) & Jabalpur (JLR — ~155 km)."
+    },
+    "bestTime": "October to June",
+    "officialPortal": "https://seoni.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2720,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Seoni%2C%20Madhya%20Pradesh"
+  }
+}

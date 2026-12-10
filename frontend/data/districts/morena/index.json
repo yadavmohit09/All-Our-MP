@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "morena",
+    "name": "Morena",
+    "nameHi": "मुरैना",
+    "headquarters": "Morena",
+    "division": "Chambal Division",
+    "region": "Far Northern MP (Chambal)",
+    "highlights": "200+ ancient Bateshwar temples, Mitawali Chausath Yogini Temple, Kakanmath Temple, National Chambal Sanctuary & Morena Gajak.",
+    "famousPlaces": [
+      "Bateshwar Temple Complex",
+      "Chausath Yogini Temple (Mitawali)",
+      "Garhi Padavali & Kakanmath Temple",
+      "National Chambal Gharial Sanctuary"
+    ],
+    "foodAndCulture": "World-famous winter Morena Gajak (sesame-jaggery crisp), Bedai-Kachori & Chambal folk traditions.",
+    "transport": {
+      "rail": "Morena Railway Station (MRA — Agra–Gwalior–Delhi trunk line).",
+      "road": "Located on NH-44 with frequent buses from Gwalior (~38 km) and Agra (~80 km).",
+      "airport": "Nearest airport: Gwalior Airport (GWL — ~40 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://morena.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3074,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Morena%2C%20Madhya%20Pradesh"
+  }
+}

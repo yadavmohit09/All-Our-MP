@@ -1,0 +1,50 @@
+{
+  "district": {
+    "slug": "sheopur",
+    "name": "Sheopur",
+    "nameHi": "श्योपुर",
+    "headquarters": "Sheopur",
+    "division": "Chambal Division",
+    "region": "Far Northern MP (Chambal)",
+    "highlights": "Kuno National Park (India’s Project Cheetah reintroduction home), Sheopur Fort, Rameshwar Triveni Sangam & woodcraft.",
+    "famousPlaces": [
+      "Kuno National Park (Cheetah Safari Zone)",
+      "Sheopur Fort & Museum",
+      "Rameshwar Triveni Sangam"
+    ],
+    "foodAndCulture": "Sahariya tribal art, traditional Sheopur wood carving & Kuno eco-tourism.",
+    "transport": {
+      "rail": "Sheopur Kalan (SOE); nearest major broad-gauge stations are Sawai Madhopur (~60 km) & Shivpuri (gauge conversion status pending verification).",
+      "road": "Connected by road to Shivpuri, Gwalior & Kota / Sawai Madhopur.",
+      "airport": "Nearest major airports: Gwalior (GWL — ~210 km) & Jaipur."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://sheopur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 1212,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Sheopur%2C%20Madhya%20Pradesh"
+  }
+}

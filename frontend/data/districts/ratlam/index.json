@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "ratlam",
+    "name": "Ratlam",
+    "nameHi": "रतलाम",
+    "headquarters": "Ratlam",
+    "division": "Ujjain Division",
+    "region": "Western Malwa",
+    "highlights": "GI-tagged Ratlami Sev, major Delhi–Mumbai rail junction, Diwali-famous Mahalakshmi Temple & Sailana Cactus Garden.",
+    "famousPlaces": [
+      "Mahalakshmi Temple (Manak Chowk)",
+      "Sailana Palace & Cactus Garden",
+      "Kedareshwar Mahadev Temple",
+      "Dholawad Dam"
+    ],
+    "foodAndCulture": "World-famous GI-tagged Ratlami Sev, bullion market & lavish Diwali temple decorations.",
+    "transport": {
+      "rail": "Ratlam Junction (RTM) is a key hub on the Delhi–Mumbai and Indore–Ahmedabad rail lines.",
+      "road": "Highway connectivity to Indore (~140 km), Ujjain (~105 km) & Mandsaur.",
+      "airport": "Nearest airport: Indore (IDR — ~135 km)."
+    },
+    "bestTime": "October to March (especially vibrant at Diwali)",
+    "officialPortal": "https://ratlam.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2422,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Ratlam%2C%20Madhya%20Pradesh"
+  }
+}

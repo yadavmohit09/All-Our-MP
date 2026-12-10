@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "burhanpur",
+    "name": "Burhanpur",
+    "nameHi": "बुरहानपुर",
+    "headquarters": "Burhanpur",
+    "division": "Indore Division",
+    "region": "Malwa & Nimar (Western MP)",
+    "highlights": "Historic Asirgarh Fort (“Key to the Deccan”), Shahi Qila, ancient underground Kundi Bhandara aqueducts & banana orchards.",
+    "famousPlaces": [
+      "Asirgarh Fort",
+      "Shahi Qila (Tapti Riverbank)",
+      "Kundi Bhandara (Mughal Water System)",
+      "Ichha Devi Temple & Gurudwara Bari Sangat"
+    ],
+    "foodAndCulture": "Mughal-Maratha heritage along the Tapti, banana-based delicacies & Mawa Jalebi (local shops pending verification).",
+    "transport": {
+      "rail": "Burhanpur Railway Station (BAU) sits on the Delhi–Mumbai / Itarsi–Bhusawal main line.",
+      "road": "Highway connectivity to Khandwa, Indore, and Maharashtra (Jalgaon / Amravati).",
+      "airport": "Nearest airports: Jalgaon (~95 km) & Indore (IDR — ~180 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://burhanpur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 813,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 0,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Burhanpur%2C%20Madhya%20Pradesh"
+  }
+}

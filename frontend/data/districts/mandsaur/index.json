@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "mandsaur",
+    "name": "Mandsaur",
+    "nameHi": "मंदसौर",
+    "headquarters": "Mandsaur",
+    "division": "Ujjain Division",
+    "region": "Western Malwa",
+    "highlights": "Unique eight-faced Pashupatinath Temple on the Shivna River, Mandsaur Fort, Gandhi Sagar Dam/Sanctuary & Hinglajgarh.",
+    "famousPlaces": [
+      "Shri Pashupatinath Temple (8-Faced Linga)",
+      "Gandhi Sagar Dam & Sanctuary",
+      "Mandsaur Fort",
+      "Dharmarajeshwar Caves"
+    ],
+    "foodAndCulture": "Ancient Dashpur heritage, garlic/agro spice belt, Malwi-Mewadi cuisine & Pashupatinath Fair.",
+    "transport": {
+      "rail": "Mandsaur Railway Station (MDS — Ajmer–Ratlam rail section).",
+      "road": "Connected by highway to Neemuch, Ratlam, Ujjain & Kota.",
+      "airport": "Nearest major airports: Udaipur (~180 km) & Indore (IDR — ~210 km)."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://mandsaur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 2141,
+    "colleges": 0,
+    "medicalColleges": 1,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Mandsaur%2C%20Madhya%20Pradesh"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "district": {
+    "slug": "chhatarpur",
+    "name": "Chhatarpur",
+    "nameHi": "छतरपुर",
+    "headquarters": "Chhatarpur",
+    "division": "Sagar Division",
+    "region": "Bundelkhand (North-Central MP)",
+    "highlights": "UNESCO Khajuraho Group of Monuments, Raneh Falls canyon, Ken Gharial Sanctuary, Jatashankar & Bhimkund.",
+    "famousPlaces": [
+      "Khajuraho Temples (UNESCO)",
+      "Raneh Falls & Ken Canyon",
+      "Jatashankar Dham",
+      "Bhimkund & Dhubela Museum"
+    ],
+    "foodAndCulture": "February Khajuraho Dance Festival, Bundeli folk arts (Rai, Alha) & traditional Bundeli fare.",
+    "transport": {
+      "rail": "Khajuraho Railway Station (KURJ) & Harpalpur / Chhatarpur (MCSC) stations.",
+      "road": "Connected via NH-39 & NH-34 to Jhansi, Satna, Sagar & Panna.",
+      "airport": "Khajuraho Airport (HJR) is located right in Chhatarpur district."
+    },
+    "bestTime": "October to March",
+    "officialPortal": "https://chhatarpur.nic.in"
+  },
+  "lastBuilt": "2026-12-10",
+  "coverage": {
+    "schools": "partial snapshot; school names indexed, ownership omitted by source",
+    "colleges": "partial curated listings",
+    "hospitals": "partial curated listings",
+    "hotels": "partial curated listings",
+    "restaurants": "partial curated listings",
+    "attractions": "curated highlights"
+  },
+  "counts": {
+    "schools": 3000,
+    "colleges": 0,
+    "medicalColleges": 0,
+    "hospitals": 0,
+    "hotels": 1,
+    "restaurants": 0,
+    "attractions": 0
+  },
+  "sourceLinks": {
+    "schools": "https://github.com/learnram/ads-schools-data/releases/tag/schools-v10",
+    "colleges": "https://aishe.gov.in/",
+    "engineering": "https://www.aicte-india.org/",
+    "medical": "https://nmc.org.in/whats-new/download/1870",
+    "hospitals": "https://ayushmanbharat.mp.gov.in/",
+    "hotelsAndRestaurants": "https://www.google.com/maps/search/?api=1&query=Hotels%20and%20restaurants%20in%20Chhatarpur%2C%20Madhya%20Pradesh"
+  }
+}
