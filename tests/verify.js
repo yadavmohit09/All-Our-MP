@@ -172,7 +172,9 @@ function checkDatasets(D, cfg) {
   // State Guide & verified ratings checks
   assert(D.stateGuide && D.stateGuide.overview, 'MP_DATA.stateGuide.overview must exist');
   assert.strictEqual(D.stateGuide.overview.districtCount, totalDistricts, 'State overview districtCount must match actual listed districts (55)');
-  assert(D.stateGuide.systemsSummary && Array.isArray(D.stateGuide.systemsSummary.rows) && D.stateGuide.systemsSummary.rows.length === 6, 'systemsSummary must document Schools, Universities, Colleges, Engineering, Medical & Hospitals');
+  assert(D.stateGuide.systemsSummary && Array.isArray(D.stateGuide.systemsSummary.rows) && D.stateGuide.systemsSummary.rows.length === 6, 'systemsSummary must document Schools, Govt Schools, HEIs, Medical, Public Health & District Transparency');
+  assert(D.stateGuide.systemsSummary.notAvailableNote && Array.isArray(D.stateGuide.systemsSummary.primaryRegisters) && D.stateGuide.systemsSummary.primaryRegisters.length >= 4, 'systemsSummary must include non-availability note and primary live register links');
+  assert(Object.keys(D.stateGuide.districtBriefHighlights || {}).length === 55, 'districtBriefHighlights must cover all 55 districts');
   assert(D.stateGuide.travelGuide && Array.isArray(D.stateGuide.travelGuide.itineraries) && D.stateGuide.travelGuide.itineraries.length >= 4, 'travelGuide must include >= 4 itineraries');
   D.hotels.forEach((h) => {
     assert(h.officialClassification && h.ratingType === 'guest_review', `Hotel ${h.id} must distinguish guest review vs official classification`);
@@ -559,6 +561,7 @@ async function runHttpChecks(D) {
     assert.strictEqual(guideSummary.status, 200, '/api/guide-summary should return 200');
     const summaryJson = JSON.parse(guideSummary.body);
     assert.strictEqual(summaryJson.districtCount, 55, '/api/guide-summary should report 55 districts');
+    assert(summaryJson.verifiedStateStats && summaryJson.verifiedStateStats.schools2025_26 === 119694 && summaryJson.verifiedStateStats.publicHealthFacilities2024_25.total === 12259, '/api/guide-summary must include verified state totals');
 
     const notFound = await fetchUrl('http://127.0.0.1:3456/api/unknown-endpoint');
     assert.strictEqual(notFound.status, 404, 'Unknown route should return 404');

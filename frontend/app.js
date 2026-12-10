@@ -2542,34 +2542,35 @@
           ? String(medEntry.private) + (medEntry.privateNames && medEntry.privateNames.length ? ' (' + medEntry.privateNames.join('; ') + ')' : '')
           : 'Not available (verify Private MBBS status on nmc.org.in; state total: ~14 private)';
 
+        const briefHighlights = guide.districtBriefHighlights || {};
         rows.push({
           slug: dist.slug,
           district: dist.en,
           headquarters: getDistrictHeadquarters(dist),
           division: div.nameEn || div.nameHi,
           region: div.regionHi,
-          description: dist.highlights,
+          description: (briefHighlights[dist.slug] ? briefHighlights[dist.slug] + ' — ' : '') + dist.highlights,
           localFoods: dist.foodAndCulture,
           attractions: (dist.famousPlaces || []).join('; '),
           transport: [dist.train, dist.road, dist.airport].filter(Boolean).join(' '),
-          schoolsGovt: 'Not available at district level (Nearest state figure: 92,250 Govt schools out of 122,120 total recognized schools — UDISE+ 2024-25)',
-          schoolsPrivate: 'Not available at district level (Nearest state figure: ~40.6% enrolment in Private Unaided schools out of 122,120 total — UDISE+ 2024-25)',
-          collegesGovt: 'Not available at district level (Nearest state figure: 2,742 total colleges in AISHE 2021-22; ~2,582-2,744 in 2022-23)',
-          collegesPrivate: 'Not available at district level (Nearest state figure: AISHE 2021-22 total 2,742 colleges; check unit data on aishe.gov.in)',
+          schoolsGovt: 'Not published cleanly by district (State Govt-managed total: 92,250 in 2024-25; All-MP UDISE+ 2025-26 total: 119,694)',
+          schoolsPrivate: 'Not available at district level (Do not subtract across mismatched 2025-26 vs 2024-25 series; check live UDISE+)',
+          collegesGovt: 'Not available at district level (AISHE 2021-22 registered 3,220 total HEIs statewide; check live AISHE portal)',
+          collegesPrivate: 'Not available at district level (Parliamentary AISHE series lists 2,260 registered colleges; check live AISHE portal)',
           universitiesGovt: listedUnis.length
-            ? listedUnis.length + ' verified major campus(es): ' + listedUnis.map(function (u) { return u.nameEn || u.nameHi; }).join('; ')
-            : 'District total not available (State total: 78 Universities across MP — AISHE 2022-23)',
-          universitiesPrivate: 'District private-university total not separately verified here (Verify MPPURC list / 78 MP universities total in AISHE 2022-23)',
+            ? listedUnis.length + ' listed major campus(es): ' + listedUnis.map(function (u) { return u.nameEn || u.nameHi; }).join('; ')
+            : 'District total not available (AISHE 2021-22 total: 3,220 HEIs; check live AISHE / UGC registers)',
+          universitiesPrivate: 'District private-university total not separately available here (Verify MPPURC / live AISHE register)',
           engineeringGovt: listedEng.length
-            ? listedEng.length + ' listed campus(es): ' + listedEng.map(function (u) { return u.nameEn || u.nameHi; }).join('; ') + ' (State total: ~170 AICTE institutes, 2025-26)'
-            : 'Not available at district level (State total: ~170 AICTE-approved institutes / ~77,568 seats, 2025-26)',
-          engineeringPrivate: 'Not available at district level (State total: ~170 AICTE institutes / ~140+ DTE MP counseling institutes, 2025-26)',
+            ? listedEng.length + ' listed campus(es): ' + listedEng.map(function (u) { return u.nameEn || u.nameHi; }).join('; ')
+            : 'Not available (No complete current district/state engineering total established here — check live AICTE portal)',
+          engineeringPrivate: 'Not available at district level (Check live AICTE / DTE MP registers)',
           medicalGovt: medGovtVal,
           medicalPrivate: medPrivVal,
           hospitalsGovt: (listedHosp.length ? 'Curated listed: ' + listedHosp.map(function (h) { return h.nameEn || h.nameHi; }).join('; ') + ' • ' : '') +
-            'Full district facility total not published cleanly per 55 boundaries (State Govt tier: 52 DH, 119 SDH, 332 CHC, 1,266 PHC — MoHFW RHS 2022-23)',
-          hospitalsPrivate: 'Not available (no single consolidated state census of all private hospitals & nursing homes; verify NABH / Ayushman MP)',
-          sourcesAndDefinition: 'Primary sources: mpdistricts.nic.in, UDISE+ (2024-25), AISHE (2021-23), AICTE (2025-26), NMC/DME (2025-26), MoHFW RHS (2022-23). Categories exclude affiliated colleges from parent universities and keep MBBS medical colleges separate from general degree colleges to avoid double-counting.'
+            'District total not available (2024-25 MP Economic Survey state public total: 12,259 = 52 DH, 161 Civil Hospitals, 348 CHC, 1,442 PHC, 10,256 Sub-Health Centres)',
+          hospitalsPrivate: 'Not available (public survey excludes private hospitals & clinics; register definitions vary)',
+          sourcesAndDefinition: 'Checked 10 December 2026. Primary sources: mpdistricts.nic.in, CAG 2024-25 Audit Report, UDISE+ (2025-26 / 2024-25 series), AISHE (2021-22), Lok Sabha MBBS Table (2024-25: 31 total = 18 Govt, 13 Private) & NMC, MP Economic Survey (2024-25). Live district totals require checking official statutory registers.'
         });
       });
     });
@@ -2595,12 +2596,12 @@
       '<table class="guide-table">' +
       '<thead><tr><th>Category</th><th>Government</th><th>Private / Non-Govt</th><th>Reporting Source, Year &amp; Definition</th></tr></thead>' +
       '<tbody>' +
-      '<tr><td><strong>Schools (K–12)</strong></td><td>' + escapeHtml(rec.schoolsGovt) + '</td><td>' + escapeHtml(rec.schoolsPrivate) + '</td><td>UDISE+ (2024–25) • Pre-Primary to Class 12</td></tr>' +
-      '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(rec.collegesGovt) + '</td><td>' + escapeHtml(rec.collegesPrivate) + '</td><td>AISHE (2021–23) • Excludes Universities</td></tr>' +
-      '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(rec.universitiesGovt) + '</td><td>' + escapeHtml(rec.universitiesPrivate) + '</td><td>AISHE (2022–23) / UGC / MPPURC</td></tr>' +
-      '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(rec.engineeringGovt) + '</td><td>' + escapeHtml(rec.engineeringPrivate) + '</td><td>AICTE / DTE MP (2025–26)</td></tr>' +
-      '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(rec.medicalGovt) + '</td><td>' + escapeHtml(rec.medicalPrivate) + '</td><td>NMC / DME MP (2025–26) • MBBS institutions</td></tr>' +
-      '<tr><td><strong>Hospitals</strong></td><td>' + escapeHtml(rec.hospitalsGovt) + '</td><td>' + escapeHtml(rec.hospitalsPrivate) + '</td><td>MoHFW RHS (2022–23) / Public directories</td></tr>' +
+      '<tr><td><strong>Schools (All Management)</strong></td><td>' + escapeHtml(rec.schoolsGovt) + '</td><td>' + escapeHtml(rec.schoolsPrivate) + '</td><td>UDISE+ 2025–26 (119,694) &amp; 2024–25 Govt series (92,250)</td></tr>' +
+      '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(rec.collegesGovt) + '</td><td>' + escapeHtml(rec.collegesPrivate) + '</td><td>AISHE (2021–22 HEI register &amp; parliamentary tables)</td></tr>' +
+      '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(rec.universitiesGovt) + '</td><td>' + escapeHtml(rec.universitiesPrivate) + '</td><td>AISHE / UGC / MPPURC</td></tr>' +
+      '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(rec.engineeringGovt) + '</td><td>' + escapeHtml(rec.engineeringPrivate) + '</td><td>AICTE Live Portal (aicte-india.org)</td></tr>' +
+      '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(rec.medicalGovt) + '</td><td>' + escapeHtml(rec.medicalPrivate) + '</td><td>Lok Sabha 2024–25 Table (31: 18 Govt, 13 Pvt) &amp; NMC (2025–26)</td></tr>' +
+      '<tr><td><strong>Hospitals / Public Health</strong></td><td>' + escapeHtml(rec.hospitalsGovt) + '</td><td>' + escapeHtml(rec.hospitalsPrivate) + '</td><td>MP Economic Survey 2024–25 (12,259 public facilities)</td></tr>' +
       '</tbody></table></div></div>'
     );
   }
@@ -2666,9 +2667,9 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<span class="badge badge-primary">State Fact Sheet • Updated ' + escapeHtml(guide.lastUpdated) + '</span>' +
-      '<h2 class="section-title mt-1">Madhya Pradesh Overview (Facts, Regions, History &amp; Complete ' + allDistricts.length + '-District List)</h2>' +
-      '<p class="section-subtitle">Verified state profile compiled from primary Madhya Pradesh Government, Census of India, and Ministry portals — unverified post-2011 district splits are never guessed.</p>' +
+      '<span class="badge badge-primary">Information checked: ' + escapeHtml(guide.lastUpdated) + '</span>' +
+      '<h2 class="section-title mt-1">Madhya Pradesh: State and District Guide (' + allDistricts.length + ' Districts)</h2>' +
+      '<p class="section-subtitle">' + escapeHtml(guide.transparencyDisclaimer || '') + '</p>' +
       '</div>' +
       '<span class="badge ' + (listMatchesCount ? 'badge-verified' : 'badge-verify-pending') + '">' +
       (listMatchesCount ? '✅ Count Verified: ' + ov.districtCount + ' Stated = ' + allDistricts.length + ' Listed Districts' : 'District count mismatch') +
@@ -2682,7 +2683,7 @@
       '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>Capital:</strong> ' + escapeHtml(ov.capital) + '</div></div>' +
       '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>Location:</strong> ' + escapeHtml(ov.location) + '</div></div>' +
       '<div class="info-row"><span class="info-row-icon">📐</span><div><strong>Area:</strong> ' + escapeHtml(ov.areaSqKm) + '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">👥</span><div><strong>Population (Census 2011):</strong> ' + escapeHtml(ov.population) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">👥</span><div><strong>Population (Estimate vs. Census):</strong> ' + escapeHtml(ov.population) + '</div></div>' +
       '<div class="info-row"><span class="info-row-icon">🗣️</span><div><strong>Languages:</strong> ' + escapeHtml(ov.languages) + '</div></div>' +
       '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>Climate:</strong> ' + escapeHtml(ov.climate) + '</div></div>' +
       '</div>' +
@@ -2712,6 +2713,7 @@
       '<a href="#districts" class="btn btn-primary btn-sm">Open Searchable Institutional Table &amp; CSV/JSON Download →</a>' +
       '</div>' +
       '<div class="tag-row mt-2">' + districtBadgesHtml + '</div>' +
+      (ov.principalDestinationsNote ? '<div class="notice-box notice-guide mt-2"><span>🏞️</span><div><strong>Principal Tourism &amp; Wildlife Experiences:</strong> ' + escapeHtml(ov.principalDestinationsNote) + '</div></div>' : '') +
       '<div class="rating-meta-row mt-2">Primary sources: ' +
       (ov.sources || []).map(function (s) {
         return '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.label) + '</a>';
@@ -2777,8 +2779,18 @@
       '</table>' +
       '</div>' +
 
-      '<h3 class="card-title mt-3">Why Institutional Counts Differ Across Official Statistics, Directories &amp; Accreditation Records</h3>' +
+      '<h3 class="card-title mt-3">Why Institutional Counts Differ Across Registries</h3>' +
       '<div class="grid-cards mt-1">' + diffCardsHtml + '</div>' +
+      (sys.notAvailableNote
+        ? '<div class="notice-box notice-warn mt-3"><span>⚠️</span><div><strong>What Is Not Reliably Available Here:</strong> ' + escapeHtml(sys.notAvailableNote) + '</div></div>'
+        : '') +
+      (sys.primaryRegisters && sys.primaryRegisters.length
+        ? '<div class="card mt-3"><h3 class="card-title">🔗 Live Official Registers &amp; Statutory Tables</h3><div class="tag-row mt-1">' +
+          sys.primaryRegisters.map(function (reg) {
+            return '<a href="' + escapeHtml(reg.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">' + escapeHtml(reg.label) + ' ↗</a>';
+          }).join('') +
+          '</div></div>'
+        : '') +
       '</div>' +
       '</section>'
     );
@@ -2828,10 +2840,12 @@
 
     const tableRowsHtml = filtered.length
       ? filtered
-        .map(function (r) {
+        .slice()
+        .sort(function (a, b) { return a.district.localeCompare(b.district, 'en'); })
+        .map(function (r, idx) {
           return (
             '<tr>' +
-            '<td><a href="#district/' + escapeHtml(r.slug) + '" style="font-weight:700;">' + escapeHtml(r.district) + '</a><br><span class="text-muted" style="font-size:0.78rem;">HQ: <strong>' + escapeHtml(r.headquarters) + '</strong><br>' + escapeHtml(r.division) + '</span></td>' +
+            '<td><span class="text-muted" style="font-size:0.78rem;">' + (idx + 1) + '.</span> <a href="#district/' + escapeHtml(r.slug) + '" style="font-weight:700;">' + escapeHtml(r.district) + '</a><br><span class="text-muted" style="font-size:0.78rem;">HQ: <strong>' + escapeHtml(r.headquarters) + '</strong><br>' + escapeHtml(r.division) + '</span></td>' +
             '<td style="min-width:220px;"><div>' + escapeHtml(r.description) + '</div><div class="text-muted mt-1" style="font-size:0.78rem;"><strong>Attractions:</strong> ' + escapeHtml(r.attractions) + '<br><strong>Food:</strong> ' + escapeHtml(r.localFoods) + '<br><strong>Transport:</strong> ' + escapeHtml(r.transport) + '</div></td>' +
             (showCol('schools') ? formatCell(r.schoolsGovt, r.schoolsPrivate) : '') +
             (showCol('colleges') ? formatCell(r.collegesGovt, r.collegesPrivate) : '') +
@@ -2891,12 +2905,12 @@
       '<thead><tr>' +
       '<th>District &amp; HQ</th>' +
       '<th>Summary, Food, Attractions &amp; Transport</th>' +
-      (showCol('schools') ? '<th>Schools (UDISE+ 2024–25)</th>' : '') +
-      (showCol('colleges') ? '<th>Colleges (AISHE 2021–23)</th>' : '') +
-      (showCol('universities') ? '<th>Universities (AISHE 2022–23)</th>' : '') +
-      (showCol('engineering') ? '<th>Engineering (AICTE 2025–26)</th>' : '') +
-      (showCol('medical') ? '<th>Medical MBBS (NMC 2025–26)</th>' : '') +
-      (showCol('hospitals') ? '<th>Hospitals (MoHFW RHS 2022–23)</th>' : '') +
+      (showCol('schools') ? '<th>Schools (UDISE+ 2025–26 / 24–25)</th>' : '') +
+      (showCol('colleges') ? '<th>Colleges (AISHE 2021–22)</th>' : '') +
+      (showCol('universities') ? '<th>Universities (AISHE / UGC)</th>' : '') +
+      (showCol('engineering') ? '<th>Engineering (AICTE)</th>' : '') +
+      (showCol('medical') ? '<th>Medical MBBS (2024–25 / NMC)</th>' : '') +
+      (showCol('hospitals') ? '<th>Public Health (2024–25 Survey)</th>' : '') +
       '</tr></thead>' +
       '<tbody>' + tableRowsHtml + '</tbody>' +
       '</table>' +
@@ -2913,8 +2927,8 @@
     return allIts.filter(function (it) {
       const txt = (it.title + ' ' + it.route + ' ' + it.highlights).toLowerCase();
       if (pf.duration === 'short' && !txt.includes('3–4')) return false;
-      if (pf.duration === 'medium' && !txt.includes('4 days') && !txt.includes('3–4')) return false;
-      if (pf.duration === 'extended' && !txt.includes('4–5')) return false;
+      if (pf.duration === 'medium' && !txt.includes('4–5') && !txt.includes('3–4')) return false;
+      if (pf.duration === 'extended' && !txt.includes('7–9') && !txt.includes('7–10')) return false;
       if (pf.interest === 'heritage' && !/heritage|unesco|sanchi|khajuraho|fort|mandu/.test(txt)) return false;
       if (pf.interest === 'wildlife' && !/kanha|bandhavgarh|panna|tiger|safari|satpura/.test(txt)) return false;
       if (pf.interest === 'temples' && !/mahakal|omkareshwar|temple/.test(txt)) return false;
@@ -2945,10 +2959,10 @@
       '</div>' +
       '<div class="filter-bar mt-2">' +
       '<select id="planner-duration" class="select-control" aria-label="Trip duration">' +
-      '<option value="all" ' + (pf.duration === 'all' ? 'selected' : '') + '>Any Duration (3–5 Days)</option>' +
-      '<option value="short" ' + (pf.duration === 'short' ? 'selected' : '') + '>3–4 Days (Quick Circuit)</option>' +
-      '<option value="medium" ' + (pf.duration === 'medium' ? 'selected' : '') + '>4 Days (Balanced)</option>' +
-      '<option value="extended" ' + (pf.duration === 'extended' ? 'selected' : '') + '>4–5 Days (Extended Trail)</option>' +
+      '<option value="all" ' + (pf.duration === 'all' ? 'selected' : '') + '>Any Duration (3–10 Days)</option>' +
+      '<option value="short" ' + (pf.duration === 'short' ? 'selected' : '') + '>3–4 Days (Quick Loop)</option>' +
+      '<option value="medium" ' + (pf.duration === 'medium' ? 'selected' : '') + '>4–5 Days (Medium Trail)</option>' +
+      '<option value="extended" ' + (pf.duration === 'extended' ? 'selected' : '') + '>7–10 Days (Heritage or Wildlife)</option>' +
       '</select>' +
       '<select id="planner-interest" class="select-control" aria-label="Trip interest">' +
       '<option value="all" ' + (pf.interest === 'all' ? 'selected' : '') + '>All Interests</option>' +
@@ -3141,8 +3155,14 @@
       '</div>' +
       '</div>' +
 
-      '<h3 class="card-title">🍲 Signature Local Dishes Across Madhya Pradesh</h3>' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+      '<h3 class="card-title" style="margin:0;">🍲 Signature Local Dishes Across Madhya Pradesh</h3>' +
+      (tg.culinaryGuideUrl ? '<a href="' + escapeHtml(tg.culinaryGuideUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">MP Tourism Culinary Guide ↗</a>' : '') +
+      '</div>' +
       '<div class="grid-cards mt-1">' + dishesHtml + '</div>' +
+      (tg.lodgingAndRatingAdvice
+        ? '<div class="notice-box notice-guide mt-3"><span>🏨</span><div><strong>Accommodation, Park Gates &amp; Rating Comparison Guidance:</strong> ' + escapeHtml(tg.lodgingAndRatingAdvice) + '</div></div>'
+        : '') +
 
       '<h3 class="card-title mt-3">🎭 Major Cultural Festivals &amp; Events</h3>' +
       '<div class="grid-cards mt-1">' + festivalsHtml + '</div>' +

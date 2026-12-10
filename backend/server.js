@@ -139,20 +139,27 @@ const server = http.createServer((req, res) => {
       state: 'Madhya Pradesh',
       capital: 'Bhopal',
       areaSqKm: 308252,
-      population2011: 72626809,
+      population2011Census: 72626809,
+      population2025EstimateAudit: 88600000,
       districtCount: 55,
       divisionCount: 10,
-      lastUpdated: 'December 10, 2026',
+      verifiedStateStats: {
+        schools2025_26: 119694,
+        governmentSchools2024_25: 92250,
+        higherEducationInstitutions2021_22: 3220,
+        medicalColleges2024_25: { total: 31, government: 18, private: 13 },
+        publicHealthFacilities2024_25: { total: 12259, districtHospitals: 52, civilHospitals: 161, chcs: 348, phcs: 1442, subHealthCentres: 10256 }
+      },
+      lastUpdated: '10 December 2026',
       defaultLanguage: DEFAULT_LANGUAGE,
       primarySources: {
-        statePortal: 'https://mp.gov.in',
-        districtsPortal: 'https://mpdistricts.nic.in',
-        schools: 'https://udiseplus.gov.in',
-        higherEducation: 'https://aishe.gov.in',
-        technicalEducation: 'https://www.aicte-india.org',
-        medicalEducation: 'https://www.nmc.org.in',
-        publicHealth: 'https://hmis.mohfw.gov.in',
-        tourism: 'https://www.mptourism.com'
+        cagStateProfile: 'https://www.digitalreports.cag.gov.in/sfar/madhyapradesh/chapter/1',
+        districtsPortal: 'https://mpdistricts.nic.in/',
+        schools: 'https://udiseplus.gov.in/',
+        higherEducation: 'https://aishe.gov.in/',
+        technicalEducation: 'https://www.aicte-india.org/',
+        medicalEducation: 'https://www.nmc.org.in/',
+        tourismDestinations: 'https://www.mptourism.co/destinations/'
       }
     }, { 'Cache-Control': 'no-store' });
     return;
