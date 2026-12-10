@@ -12,9 +12,10 @@
   const SUPABASE_URL_STORAGE_KEY = 'apna_mp_supabase_url_v1';
 
   const THEMES = [
-    { id: 'malwa', label: 'Malwa Saffron' },
-    { id: 'chanderi', label: 'Chanderi Indigo' },
-    { id: 'mahakal', label: 'Mahakal Dusk' }
+    { id: 'vindhya', label: 'Vindhya Peacock' },
+    { id: 'chanderi', label: 'Chanderi Silk' },
+    { id: 'satpura', label: 'Satpura Forest' },
+    { id: 'midnight', label: 'Midnight Malwa' }
   ];
 
   function loadGmapsKey() {
@@ -117,6 +118,15 @@
       ownership: 'all',
       institutionType: 'all',
       query: ''
+    },
+    plannerFilter: {
+      duration: 'all',
+      interest: 'all',
+      season: 'winter'
+    },
+    compareDistricts: {
+      a: 'indore',
+      b: 'bhopal'
     }
   };
 
@@ -679,14 +689,17 @@
 
   function loadTheme() {
     try {
-      return localStorage.getItem(THEME_STORAGE_KEY) || 'malwa';
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'malwa') return 'vindhya';
+      if (saved === 'mahakal') return 'satpura';
+      return saved || 'vindhya';
     } catch (e) {
-      return 'malwa';
+      return 'vindhya';
     }
   }
 
   function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.theme || 'malwa');
+    document.documentElement.setAttribute('data-theme', state.theme || 'vindhya');
     const tObj = THEMES.find(function (t) { return t.id === state.theme; }) || THEMES[0];
     const lbl = document.getElementById('current-theme-label');
     if (lbl) lbl.textContent = tObj.label;
@@ -2893,6 +2906,157 @@
     );
   }
 
+  function getPlannerFilteredItineraries() {
+    const tg = (DATA.stateGuide && DATA.stateGuide.travelGuide) || {};
+    const allIts = tg.itineraries || [];
+    const pf = state.plannerFilter;
+    return allIts.filter(function (it) {
+      const txt = (it.title + ' ' + it.route + ' ' + it.highlights).toLowerCase();
+      if (pf.duration === 'short' && !txt.includes('3–4')) return false;
+      if (pf.duration === 'medium' && !txt.includes('4 days') && !txt.includes('3–4')) return false;
+      if (pf.duration === 'extended' && !txt.includes('4–5')) return false;
+      if (pf.interest === 'heritage' && !/heritage|unesco|sanchi|khajuraho|fort|mandu/.test(txt)) return false;
+      if (pf.interest === 'wildlife' && !/kanha|bandhavgarh|panna|tiger|safari|satpura/.test(txt)) return false;
+      if (pf.interest === 'temples' && !/mahakal|omkareshwar|temple/.test(txt)) return false;
+      if (pf.interest === 'hills' && !/pachmarhi|amarkantak|hill|food|bhedaghat/.test(txt)) return false;
+      return true;
+    });
+  }
+
+  function renderInteractiveTripPlanner() {
+    const pf = state.plannerFilter;
+    const matched = getPlannerFilteredItineraries();
+    const isMonsoon = pf.season === 'monsoon';
+    const isSummer = pf.season === 'summer';
+    const seasonNotice = isMonsoon
+      ? 'Monsoon Advisory (Jul–Sep): Core tiger reserve zones (Kanha, Bandhavgarh, Pench, Satpura, Panna) close July 1 – Sept 30. Prioritize Mandu, Pachmarhi, heritage forts & waterfalls, and confirm buffer-zone safaris on forest.mponline.gov.in.'
+      : isSummer
+        ? 'Summer Advisory (Apr–Jun): Plains regularly reach 40°C–46°C. Start outdoor fort/temple visits before 10:30 AM or pick cooler Pachmarhi/Amarkantak hill breaks.'
+        : 'Peak Season (Oct–Mar): Ideal temperatures (8°C–28°C) across all 55 districts, major heritage festivals & open wildlife core zones.';
+
+    return (
+      '<div class="planner-box" id="trip-planner-box">' +
+      '<div class="card-header">' +
+      '<div>' +
+      '<span class="badge badge-primary">Interactive Feature • Updated ' + escapeHtml(LAST_UPDATED_GLOBAL) + '</span>' +
+      '<h3 class="card-title mt-1">🧭 Smart Madhya Pradesh Trip &amp; Season Planner</h3>' +
+      '</div>' +
+      '<button type="button" id="planner-copy-btn" class="btn btn-outline btn-sm">📋 Copy Plan</button>' +
+      '</div>' +
+      '<div class="filter-bar mt-2">' +
+      '<select id="planner-duration" class="select-control" aria-label="Trip duration">' +
+      '<option value="all" ' + (pf.duration === 'all' ? 'selected' : '') + '>Any Duration (3–5 Days)</option>' +
+      '<option value="short" ' + (pf.duration === 'short' ? 'selected' : '') + '>3–4 Days (Quick Circuit)</option>' +
+      '<option value="medium" ' + (pf.duration === 'medium' ? 'selected' : '') + '>4 Days (Balanced)</option>' +
+      '<option value="extended" ' + (pf.duration === 'extended' ? 'selected' : '') + '>4–5 Days (Extended Trail)</option>' +
+      '</select>' +
+      '<select id="planner-interest" class="select-control" aria-label="Trip interest">' +
+      '<option value="all" ' + (pf.interest === 'all' ? 'selected' : '') + '>All Interests</option>' +
+      '<option value="heritage" ' + (pf.interest === 'heritage' ? 'selected' : '') + '>UNESCO Heritage &amp; Forts</option>' +
+      '<option value="wildlife" ' + (pf.interest === 'wildlife' ? 'selected' : '') + '>Tiger Reserves &amp; Wildlife</option>' +
+      '<option value="temples" ' + (pf.interest === 'temples' ? 'selected' : '') + '>Sacred Temples &amp; Jyotirlingas</option>' +
+      '<option value="hills" ' + (pf.interest === 'hills' ? 'selected' : '') + '>Hills, Waterfalls &amp; Food Trails</option>' +
+      '</select>' +
+      '<select id="planner-season" class="select-control" aria-label="Travel season">' +
+      '<option value="winter" ' + (pf.season === 'winter' ? 'selected' : '') + '>Winter (October–March)</option>' +
+      '<option value="summer" ' + (pf.season === 'summer' ? 'selected' : '') + '>Summer (April–June)</option>' +
+      '<option value="monsoon" ' + (pf.season === 'monsoon' ? 'selected' : '') + '>Monsoon (July–September)</option>' +
+      '</select>' +
+      '</div>' +
+      '<div class="notice-box ' + (isMonsoon ? 'notice-warn' : 'notice-guide') + '" style="margin-bottom:12px;">' +
+      '<span>🗓️</span><div>' + escapeHtml(seasonNotice) + '</div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+      (matched.length
+        ? matched.map(function (it) {
+            return (
+              '<div class="card" style="padding:14px;">' +
+              '<span class="badge badge-secondary">Matched Circuit</span>' +
+              '<h4 class="card-title mt-1">' + escapeHtml(it.title) + '</h4>' +
+              '<div class="text-muted" style="font-size:0.82rem;"><strong>Route:</strong> ' + escapeHtml(it.route) + '</div>' +
+              '<p style="margin:0;font-size:0.86rem;">' + escapeHtml(it.highlights) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="empty-state"><h3>No Exact Itinerary Match</h3><p>Switch duration or interest to see all MP circuits below.</p></div>') +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderDistrictCompareTool() {
+    const allDists = getAllDistrictsFlat().slice().sort(function (a, b) {
+      return a.en.localeCompare(b.en, 'en');
+    });
+    const instRecords = getDistrictInstitutionalRecords();
+    const slugA = state.compareDistricts.a || 'indore';
+    const slugB = state.compareDistricts.b || 'bhopal';
+    const makeOpts = function (selected) {
+      return allDists.map(function (d) {
+        return '<option value="' + escapeHtml(d.slug) + '" ' + (d.slug === selected ? 'selected' : '') + '>' + escapeHtml(d.en) + ' (HQ: ' + escapeHtml(getDistrictHeadquarters(d)) + ')</option>';
+      }).join('');
+    };
+
+    const renderCol = function (slug, label) {
+      const meta = getDistrictMetaBySlugOrCity(slug);
+      const dist = meta && meta.dist ? meta.dist : null;
+      const div = meta && meta.div ? meta.div : null;
+      if (!dist || !div) return '';
+      const rec = instRecords.find(function (r) { return r.slug === dist.slug; }) || {};
+      const dirCount = getDistrictDirectoryItems(dist.slug, dist.cityId || '').length;
+      const cached = getCachedEnv(dist.slug);
+      const envLine = cached && cached.status === 'ready'
+        ? (cached.weather && typeof cached.weather.temp === 'number' ? cached.weather.temp.toFixed(1) + '°C, Humidity ' + cached.weather.humidity + '%' : 'Weather pending') +
+          (cached.aqi && typeof cached.aqi.aqi === 'number' ? ' • ' + Math.round(cached.aqi.aqi) + ' US AQI' : '')
+        : 'Click “Fetch Live Weather & AQI” above';
+
+      return (
+        '<div class="compare-col">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<span class="badge badge-indigo">' + escapeHtml(label) + '</span>' +
+        '<a href="#district/' + escapeHtml(dist.slug) + '" class="btn btn-outline btn-sm">Open District →</a>' +
+        '</div>' +
+        '<h4 class="card-title" style="font-size:1.15rem;">' + escapeHtml(dist.en) + ' District</h4>' +
+        '<div class="compact-info-grid">' +
+        '<div class="compact-info-line"><span>🏛️</span><div><strong>Headquarters:</strong> ' + escapeHtml(getDistrictHeadquarters(dist)) + ' • <strong>Division:</strong> ' + escapeHtml(div.nameEn || div.nameHi) + '</div></div>' +
+        '<div class="compact-info-line"><span>🌤️</span><div><strong>Live Weather / AQI:</strong> ' + escapeHtml(envLine) + '</div></div>' +
+        '<div class="compact-info-line"><span>🏥</span><div><strong>NMC Govt / Private MBBS:</strong> ' + escapeHtml(rec.medicalGovt || '0') + ' | ' + escapeHtml(rec.medicalPrivate || 'N/A') + '</div></div>' +
+        '<div class="compact-info-line"><span>📍</span><div><strong>Curated Directory Listings:</strong> ' + dirCount + ' verified attractions, stays, dining, hospitals &amp; colleges</div></div>' +
+        '<div class="compact-info-line"><span>🚆</span><div><strong>Connectivity:</strong> ' + escapeHtml(dist.airport) + '</div></div>' +
+        '<div class="compact-info-line"><span>🗓️</span><div><strong>Best Season:</strong> ' + escapeHtml(dist.bestTime) + '</div></div>' +
+        '</div>' +
+        '</div>'
+      );
+    };
+
+    return (
+      '<section class="section section-alt" id="district-compare-box">' +
+      '<div class="container">' +
+      '<div class="compare-box">' +
+      '<div class="card-header">' +
+      '<div>' +
+      '<span class="badge badge-secondary">Interactive Comparison Tool</span>' +
+      '<h2 class="card-title mt-1">⚖️ Compare Any Two Madhya Pradesh Districts Side-by-Side</h2>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="button" id="compare-swap-btn" class="btn btn-outline btn-sm">⇄ Swap Districts</button>' +
+      '<button type="button" id="compare-fetch-env" class="btn btn-primary btn-sm">🔄 Fetch Live Weather &amp; AQI</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="filter-bar mt-2">' +
+      '<select id="compare-dist-a" class="select-control" style="flex:1;" aria-label="First district to compare">' + makeOpts(slugA) + '</select>' +
+      '<select id="compare-dist-b" class="select-control" style="flex:1;" aria-label="Second district to compare">' + makeOpts(slugB) + '</select>' +
+      '</div>' +
+      '<div class="compare-grid">' +
+      renderCol(slugA, 'District A') +
+      renderCol(slugB, 'District B') +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
   function renderTravelGuideSection() {
     const guide = DATA.stateGuide;
     if (!guide || !guide.travelGuide) return '';
@@ -2990,7 +3154,8 @@
       '</div>' +
 
       '<h3 class="card-title mt-3">🧭 Suggested Travel Itineraries</h3>' +
-      '<div class="grid-2 mt-1">' + itinerariesHtml + '</div>' +
+      renderInteractiveTripPlanner() +
+      '<div class="grid-2 mt-2">' + itinerariesHtml + '</div>' +
 
       '<h3 class="card-title mt-3">🗓️ Seasonal &amp; Regional Travel Advice</h3>' +
       '<div class="grid-cards mt-1">' + seasonalHtml + '</div>' +
@@ -4031,6 +4196,10 @@
       '<strong>Emergency Advisory:</strong> In any critical medical emergency, accident, or life-threatening situation, do not wait to browse listings — immediately dial <strong>108 (Ambulance)</strong>, <strong>112 (Emergency Response)</strong>, or <strong>104 (Health Helpline)</strong>.' +
       '</div>' +
       '</div>' +
+      '<div class="sos-quick-bar">' +
+      '<div style="font-size:0.86rem;"><strong>📞 Quick Emergency Contacts:</strong> 112 (Police/SOS) • 108 (Ambulance) • 104 (Health) • 1090 (Women) • 1800-233-7777 (MP Tourism)</div>' +
+      '<button type="button" id="copy-sos-btn" class="btn btn-primary btn-sm">📋 Copy Emergency Card</button>' +
+      '</div>' +
 
       '<div class="notice-box notice-guide">' +
       '<span style="font-size:1.4rem;">🧭</span>' +
@@ -4573,6 +4742,7 @@
       '</div>' +
       '</section>' +
 
+      renderDistrictCompareTool() +
       renderDistrictDirectoryTableSection() +
       renderStateOverviewSection()
     );
@@ -6264,6 +6434,93 @@
       });
     }
 
+    // Side-by-Side District Comparison Events
+    const cmpA = document.getElementById('compare-dist-a');
+    if (cmpA) {
+      cmpA.addEventListener('change', function () {
+        state.compareDistricts.a = cmpA.value;
+        render(true);
+      });
+    }
+    const cmpB = document.getElementById('compare-dist-b');
+    if (cmpB) {
+      cmpB.addEventListener('change', function () {
+        state.compareDistricts.b = cmpB.value;
+        render(true);
+      });
+    }
+    const cmpSwap = document.getElementById('compare-swap-btn');
+    if (cmpSwap) {
+      cmpSwap.addEventListener('click', function () {
+        const prevA = state.compareDistricts.a;
+        state.compareDistricts.a = state.compareDistricts.b;
+        state.compareDistricts.b = prevA;
+        render(true);
+      });
+    }
+    const cmpFetch = document.getElementById('compare-fetch-env');
+    if (cmpFetch) {
+      cmpFetch.addEventListener('click', function () {
+        const metaA = getDistrictMetaBySlugOrCity(state.compareDistricts.a);
+        const metaB = getDistrictMetaBySlugOrCity(state.compareDistricts.b);
+        if (metaA && metaA.dist) fetchDistrictDailyEnv(metaA.dist, metaA.div, true);
+        if (metaB && metaB.dist) fetchDistrictDailyEnv(metaB.dist, metaB.div, true);
+        showToast('Fetching Weather & AQI for both districts…');
+        setTimeout(function () { render(true); }, 1100);
+      });
+    }
+
+    // Smart Trip Planner & Emergency Copy Events
+    const plDur = document.getElementById('planner-duration');
+    if (plDur) {
+      plDur.addEventListener('change', function () {
+        state.plannerFilter.duration = plDur.value;
+        render(true);
+      });
+    }
+    const plInt = document.getElementById('planner-interest');
+    if (plInt) {
+      plInt.addEventListener('change', function () {
+        state.plannerFilter.interest = plInt.value;
+        render(true);
+      });
+    }
+    const plSea = document.getElementById('planner-season');
+    if (plSea) {
+      plSea.addEventListener('change', function () {
+        state.plannerFilter.season = plSea.value;
+        render(true);
+      });
+    }
+    const plCopy = document.getElementById('planner-copy-btn');
+    if (plCopy) {
+      plCopy.addEventListener('click', function () {
+        const plans = getPlannerFilteredItineraries().map(function (it) {
+          return it.title + ' (' + it.route + ')\n' + it.highlights;
+        }).join('\n\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(plans || 'Apna Madhya Pradesh Travel Plan').then(function () {
+            showToast('Trip plan copied to clipboard 📋');
+          });
+        } else {
+          showToast('Trip planner updated cleanly');
+        }
+      });
+    }
+    const copySos = document.getElementById('copy-sos-btn');
+    if (copySos) {
+      copySos.addEventListener('click', function () {
+        const sosText = 'Madhya Pradesh Emergency Numbers: Police/SOS: 112 | Ambulance: 108 | Health Helpline: 104 | Women Helpline: 1090 | Childline: 1098 | MP Tourism Support: 1800-233-7777';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sosText).then(function () {
+            showToast('Emergency helplines copied 📋');
+          });
+        } else {
+          showToast(sosText);
+        }
+      });
+    }
+
     // Home 55 Districts Explorer
     const homeDistSelect = document.getElementById('home-district-select');
     if (homeDistSelect) {
@@ -6806,17 +7063,26 @@
 
   function initUtilities() {
     const topBtn = document.getElementById('back-to-top-btn');
+    const progressFill = document.getElementById('scroll-progress-fill');
+    window.addEventListener('scroll', function () {
+      if (topBtn) topBtn.hidden = window.scrollY < 420;
+      if (progressFill && document.documentElement) {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, (doc.scrollHeight || 1) - (window.innerHeight || 0));
+        const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+        progressFill.style.width = pct.toFixed(1) + '%';
+      }
+    }, { passive: true });
     if (topBtn) {
-      window.addEventListener('scroll', function () {
-        topBtn.hidden = window.scrollY < 420;
-      }, { passive: true });
       topBtn.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
     document.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !isTyping)) {
         const target =
           document.getElementById('dist-finder-search') ||
           document.getElementById('global-city-search') ||

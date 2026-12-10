@@ -3,80 +3,120 @@
    ========================================================== */
 
 :root,
+[data-theme="vindhya"],
 [data-theme="malwa"] {
-  --bg: #FCF7EF;
+  --bg: #F6F8FB;
   --surface: #FFFFFF;
-  --surface-alt: #F4EAE0;
-  --surface-soft: #FFF8F0;
-  --text: #1B232E;
-  --text-muted: #525E6E;
-  --border: #E5D7C6;
+  --surface-alt: #ECF1F7;
+  --surface-soft: #F8FAFD;
+  --text: #0F1D2E;
+  --text-muted: #4C5D73;
+  --border: #D8E2EE;
 
-  /* Unique MP Signature Palette: Malwa Saffron, Narmada Emerald, Gwalior Indigo, Marigold */
-  --primary: #E85D26;
-  --primary-dark: #BA4212;
-  --primary-light: #FFF0E7;
-  --secondary: #0B8472;
-  --secondary-light: #E4F7F3;
-  --indigo: #122B4A;
-  --indigo-light: #E8EFF8;
-  --gold: #E5A93C;
-  --gold-light: #FFF7E0;
-  --hero-grad: linear-gradient(135deg, #102542 0%, #1C3E66 44%, #0B7A69 100%);
-  --ribbon-grad: linear-gradient(90deg, #E85D26 0%, #F2A922 25%, #0B8472 50%, #1D4E89 75%, #9B2C5D 100%);
+  /* Unique MP Signature Palette: Vindhya Peacock Teal, Khajuraho Terracotta Copper, Sandstone Gold & Deep Slate */
+  --primary: #C84B31;
+  --primary-dark: #9D341F;
+  --primary-light: #FFF0EC;
+  --secondary: #0E7C7B;
+  --secondary-light: #E3F6F5;
+  --emerald-light: #E3F6F5;
+  --indigo: #0D253F;
+  --indigo-light: #E9F0F8;
+  --gold: #D99B26;
+  --gold-light: #FFF8E6;
+  --hero-grad: linear-gradient(135deg, #0B1F36 0%, #0D4D5C 48%, #8F3524 100%);
+  --ribbon-grad: linear-gradient(90deg, #C84B31 0%, #D99B26 28%, #0E7C7B 58%, #0D253F 82%, #7C3AED 100%);
 
   --danger: #C62828;
   --danger-bg: #FDECEA;
-  --warn-bg: #FFF7E0;
-  --warn-border: #F2C94C;
-  --warn-text: #7A5200;
-  --verified-bg: #E8F5E9;
-  --verified-text: #1B5E20;
+  --warn-bg: #FFF8E3;
+  --warn-border: #E5B942;
+  --warn-text: #744D00;
+  --verified-bg: #E6F4EC;
+  --verified-text: #145A32;
 
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --shadow-sm: 0 3px 10px rgba(18, 43, 74, 0.06);
-  --shadow-md: 0 10px 28px rgba(18, 43, 74, 0.10);
-  --shadow-lg: 0 18px 42px rgba(18, 43, 74, 0.14);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 2px 10px rgba(13, 37, 63, 0.05), 0 1px 2px rgba(13, 37, 63, 0.04);
+  --shadow-md: 0 12px 28px rgba(13, 37, 63, 0.09);
+  --shadow-lg: 0 22px 46px rgba(13, 37, 63, 0.14);
 
-  --font-sans: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', 'Plus Jakarta Sans', Georgia, serif;
 }
 
 [data-theme="chanderi"] {
-  --bg: #F3FAF8;
+  --bg: #F5F6FB;
   --surface: #FFFFFF;
-  --surface-alt: #E5F2EF;
-  --surface-soft: #F7FCFB;
-  --border: #CDE3DD;
-  --primary: #7B2CBF;
-  --primary-dark: #5A189A;
-  --primary-light: #F3E8FF;
-  --secondary: #007F73;
-  --secondary-light: #E0F5F2;
-  --indigo: #0D3B4C;
-  --indigo-light: #E4F0F4;
-  --gold: #E09F1F;
-  --hero-grad: linear-gradient(135deg, #09303D 0%, #006D67 52%, #5A189A 100%);
-  --ribbon-grad: linear-gradient(90deg, #7B2CBF 0%, #E09F1F 30%, #007F73 65%, #0D3B4C 100%);
+  --surface-alt: #EAEAF6;
+  --surface-soft: #F9F9FE;
+  --text: #14162E;
+  --text-muted: #52567A;
+  --border: #D9DAF0;
+  --primary: #6D28D9;
+  --primary-dark: #5218B0;
+  --primary-light: #F3ECFF;
+  --secondary: #0D9488;
+  --secondary-light: #E2F7F4;
+  --emerald-light: #E2F7F4;
+  --indigo: #1E1B4B;
+  --indigo-light: #ECEBFC;
+  --gold: #D99B26;
+  --hero-grad: linear-gradient(135deg, #17153B 0%, #3F2E85 52%, #0D746B 100%);
+  --ribbon-grad: linear-gradient(90deg, #6D28D9 0%, #D99B26 32%, #0D9488 66%, #1E1B4B 100%);
 }
 
+[data-theme="satpura"],
 [data-theme="mahakal"] {
-  --bg: #FDF6F3;
+  --bg: #F4F8F6;
   --surface: #FFFFFF;
-  --surface-alt: #F7E8E2;
-  --surface-soft: #FFF8F5;
-  --border: #EBD3CA;
-  --primary: #D94E1F;
-  --primary-dark: #A6340E;
-  --primary-light: #FFEBE3;
-  --secondary: #8A244B;
-  --secondary-light: #FAE8EF;
-  --indigo: #4B1328;
-  --indigo-light: #F6E6EC;
-  --gold: #D48C17;
-  --hero-grad: linear-gradient(135deg, #4B1328 0%, #8A244B 48%, #D94E1F 100%);
-  --ribbon-grad: linear-gradient(90deg, #4B1328 0%, #D94E1F 33%, #F2A922 66%, #8A244B 100%);
+  --surface-alt: #E6F0EB;
+  --surface-soft: #F8FCFA;
+  --text: #10241C;
+  --text-muted: #466156;
+  --border: #CBE0D5;
+  --primary: #116A4B;
+  --primary-dark: #0A4D35;
+  --primary-light: #E5F5EE;
+  --secondary: #C76D1B;
+  --secondary-light: #FFF3E5;
+  --emerald-light: #E5F5EE;
+  --indigo: #0B3626;
+  --indigo-light: #E3F0EA;
+  --gold: #D97706;
+  --hero-grad: linear-gradient(135deg, #092B1E 0%, #116A4B 54%, #9D4A14 100%);
+  --ribbon-grad: linear-gradient(90deg, #116A4B 0%, #D97706 38%, #0E7C7B 72%, #0B3626 100%);
+}
+
+[data-theme="midnight"] {
+  --bg: #0A111D;
+  --surface: #121C2D;
+  --surface-alt: #162338;
+  --surface-soft: #1B2A42;
+  --text: #EBF2F9;
+  --text-muted: #9FB1C8;
+  --border: #263854;
+  --primary: #F27149;
+  --primary-dark: #D6532D;
+  --primary-light: rgba(242, 113, 73, 0.16);
+  --secondary: #20B2AA;
+  --secondary-light: rgba(32, 178, 170, 0.16);
+  --emerald-light: rgba(32, 178, 170, 0.18);
+  --indigo: #7EC8FF;
+  --indigo-light: rgba(126, 200, 255, 0.14);
+  --gold: #FBBF24;
+  --gold-light: rgba(251, 191, 36, 0.16);
+  --warn-bg: rgba(251, 191, 36, 0.12);
+  --warn-border: #D97706;
+  --warn-text: #FCD34D;
+  --verified-bg: rgba(34, 197, 94, 0.16);
+  --verified-text: #86EFAC;
+  --hero-grad: linear-gradient(135deg, #070E18 0%, #0D3A46 52%, #6E281B 100%);
+  --ribbon-grad: linear-gradient(90deg, #F27149 0%, #FBBF24 30%, #20B2AA 65%, #60A5FA 100%);
+  --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
 *,
@@ -531,9 +571,11 @@ select {
 }
 
 .hero h1 {
-  margin: 0 0 10px;
-  font-size: clamp(1.55rem, 2.9vw, 2.3rem);
-  line-height: 1.24;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   font-weight: 800;
 }
 
@@ -739,10 +781,12 @@ select {
 
 .section-title {
   margin: 0;
-  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
   font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--indigo);
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .section-subtitle {
@@ -791,17 +835,18 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 13px 15px;
+  padding: 16px 18px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  gap: 8px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
 }
 
 .card-header {
@@ -2771,11 +2816,123 @@ body>.skiptranslate,
 .class-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
-  background: #EEF2FF;
-  color: #3730A3;
-  border: 1px solid #C7D2FE;
+  background: var(--indigo-light);
+  color: var(--indigo);
+  border: 1px solid var(--border);
+}
+
+/* ==========================================================
+   Modern Scroll Progress, Planner, Compare & Dark Mode Polish
+   ========================================================== */
+.scroll-progress-track {
+  width: 100%;
+  height: 3px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.scroll-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ribbon-grad);
+  transition: width 0.08s linear;
+}
+
+[data-theme="midnight"] .site-header,
+[data-theme="midnight"] .bottom-nav {
+  background: rgba(18, 28, 45, 0.92);
+}
+
+[data-theme="midnight"] .guide-table-wrap,
+[data-theme="midnight"] .guide-table tbody tr,
+[data-theme="midnight"] .search-panel,
+[data-theme="midnight"] .search-results-dropdown,
+[data-theme="midnight"] .lang-modal,
+[data-theme="midnight"] .district-finder-card,
+[data-theme="midnight"] .district-env-card,
+[data-theme="midnight"] .district-switcher-bar,
+[data-theme="midnight"] .gmap-embed-card,
+[data-theme="midnight"] .sources-box,
+[data-theme="midnight"] .notice-box {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="midnight"] .guide-table thead th {
+  background: #1B2C47;
+  color: #EBF2F9;
+}
+
+[data-theme="midnight"] .guide-table tbody tr:hover {
+  background: #1B2A42;
+}
+
+[data-theme="midnight"] .input-control,
+[data-theme="midnight"] .select-control,
+[data-theme="midnight"] .pill-btn,
+[data-theme="midnight"] .sub-pill-btn,
+[data-theme="midnight"] .tab-btn,
+[data-theme="midnight"] .district-chip {
+  background: var(--surface-soft);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="midnight"] .pill-btn.active,
+[data-theme="midnight"] .sub-pill-btn.active,
+[data-theme="midnight"] .tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.planner-box,
+.compare-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  margin-top: 22px;
+}
+
+.compare-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  margin-top: 14px;
+}
+
+@media (min-width: 760px) {
+  .compare-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.compare-col {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sos-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--primary-light), var(--secondary-light));
+  border: 1px solid var(--border);
+  margin-top: 16px;
 }

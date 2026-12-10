@@ -448,6 +448,7 @@ function checkFrontendRoutesInSimulatedDom() {
   listeners.win_hashchange.forEach((fn) => fn());
   const distPageHtml = getEl('main-content').innerHTML;
   assert(distPageHtml.includes('id="district-daily-env-card"'), 'Districts page must display live Weather, Humidity & AQI card');
+  assert(distPageHtml.includes('id="district-compare-box"') && distPageHtml.includes('compare-dist-a') && distPageHtml.includes('compare-dist-b'), 'Districts page must include side-by-side district comparison widget');
   assert(distPageHtml.includes('id="state-overview"') && distPageHtml.includes('55 Stated = 55 Listed Districts'), 'Districts page must render State Overview and verify 55 = 55 district count');
   assert(distPageHtml.includes('id="district-institutional-table"') && distPageHtml.includes('download-dir-csv') && distPageHtml.includes('download-dir-json'), 'Districts page must include searchable table and CSV/JSON downloads');
   assert(distPageHtml.includes('Waidhan') && distPageHtml.includes('Agar'), 'District table must display exact HQs (Singrauli->Waidhan, Agar Malwa->Agar)');
@@ -463,11 +464,19 @@ function checkFrontendRoutesInSimulatedDom() {
 
   context.window.location.hash = '#places';
   listeners.win_hashchange.forEach((fn) => fn());
-  assert(getEl('main-content').innerHTML.includes('id="travel-culture-guide"'), 'Places page must include Travel, Crafts, Festivals & Itineraries guide');
+  const placesHtml = getEl('main-content').innerHTML;
+  assert(placesHtml.includes('id="travel-culture-guide"') && placesHtml.includes('id="trip-planner-box"'), 'Places page must include Travel Guide and Smart Trip Planner');
+
+  context.window.location.hash = '#hospitals';
+  listeners.win_hashchange.forEach((fn) => fn());
+  assert(getEl('main-content').innerHTML.includes('id="copy-sos-btn"'), 'Hospitals page must include Copy Emergency Card button');
 
   context.window.location.hash = '#education';
   listeners.win_hashchange.forEach((fn) => fn());
   assert(getEl('main-content').innerHTML.includes('id="education-health-systems"'), 'Education page must include Education & Healthcare Systems summary');
+
+  const cssCode = fs.readFileSync(path.join(ROOT, 'frontend', 'styles.css'), 'utf8');
+  assert(cssCode.includes('[data-theme="vindhya"]') && cssCode.includes('[data-theme="midnight"]') && cssCode.includes('.scroll-progress-fill'), 'styles.css must define Vindhya Peacock, Midnight dark mode, and scroll progress styles');
 
   return routes.length;
 }
