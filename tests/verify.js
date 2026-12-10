@@ -482,6 +482,7 @@ function checkFrontendRoutesInSimulatedDom() {
   listeners.win_hashchange.forEach((fn) => fn());
   const distPageHtml = getEl('main-content').innerHTML;
   assert(distPageHtml.includes('id="district-daily-env-card"'), 'Districts page must display live Weather, Humidity & AQI card');
+  assert(distPageHtml.includes('Commonly spoken languages in Indore'), 'Districts preview must display Commonly spoken languages in [District]');
   assert(distPageHtml.includes('id="district-compare-box"') && distPageHtml.includes('compare-dist-a') && distPageHtml.includes('compare-dist-b'), 'Districts page must include side-by-side district comparison widget');
   assert(distPageHtml.includes('id="state-overview"') && distPageHtml.includes('55 Stated = 55 Listed Districts'), 'Districts page must render State Overview and verify 55 = 55 district count');
   assert(distPageHtml.includes('id="district-institutional-table"') && distPageHtml.includes('download-dir-csv') && distPageHtml.includes('download-dir-json'), 'Districts page must include searchable table and CSV/JSON downloads');
@@ -491,12 +492,15 @@ function checkFrontendRoutesInSimulatedDom() {
   listeners.win_hashchange.forEach((fn) => fn());
   const bhopalHtml = getEl('main-content').innerHTML;
   assert(bhopalHtml.includes('id="district-daily-env-card"') && bhopalHtml.includes('id="district-inst-summary"'), 'Major city page must also display Weather/AQI and District Institutional Profile');
+  assert(bhopalHtml.includes('What are you looking for in Bhopal?') && bhopalHtml.includes('Commonly spoken languages in Bhopal'), 'City page must show search prompt and spoken languages label');
 
   context.window.location.hash = '#district/singrauli';
   listeners.win_hashchange.forEach((fn) => fn());
   const singrauliHtml = getEl('main-content').innerHTML;
   assert(singrauliHtml.includes('District Headquarters: Waidhan'), 'Singrauli detail page must display HQ Waidhan');
   assert(singrauliHtml.includes('id="district-folder-directory"'), 'District detail page must render district folder directory');
+  assert(singrauliHtml.includes('What are you looking for in Singrauli?'), 'District page must include What are you looking for in [District]? prompt');
+  assert(singrauliHtml.includes('Commonly spoken languages in Singrauli') && singrauliHtml.includes('not a current district census ranking') && singrauliHtml.includes('censusindia.mha.gov.in/nada/index.php/catalog/10211') && singrauliHtml.includes('Unity_cultural.pdf'), 'District page must include language disclaimer and Census/NCERT citations');
 
   context.window.location.hash = '#places';
   listeners.win_hashchange.forEach((fn) => fn());

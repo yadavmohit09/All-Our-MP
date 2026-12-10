@@ -2252,21 +2252,26 @@
       '<section class="district-finder-card" id="district-place-finder">' +
       '<div class="district-finder-head">' +
       '<div>' +
-      '<h2>🔍 Explore Places Inside ' +
+      '<h2>🔍 What are you looking for in ' +
       escapeHtml(distEn || distHi) +
-      ' District</h2>' +
-      '<p class="text-muted" style="margin:0;font-size:0.9rem;">Search attractions, lesser-known gems, food/restaurants, hotels &amp; guesthouses, hospitals, and colleges — sorted Highest Rated first.</p>' +
+      '?</h2>' +
+      '<p class="text-muted" style="margin:0;font-size:0.9rem;">Search attractions, lesser-known gems, food/restaurants, hotels &amp; guesthouses, hospitals, and colleges inside ' +
+      escapeHtml(distEn || distHi) +
+      ' — sorted Highest Rated first when verified ratings are available.</p>' +
       '</div>' +
-      '<span class="badge badge-verified">⭐ Sorted by rating: ' +
+      '<span class="badge badge-verified">⭐ ' +
       sorted.length +
-      ' results</span>' +
+      ' curated results</span>' +
       '</div>' +
 
       '<div class="district-finder-controls">' +
       '<div class="finder-input-wrap">' +
-      '<input id="dist-finder-search" type="search" class="input-control" placeholder="Search ' +
+      '<label for="dist-finder-search" class="skip-link">What are you looking for in ' +
       escapeHtml(distEn || distHi) +
-      ': attractions, food, hotels, guesthouses, hospitals, colleges..." value="' +
+      '?</label>' +
+      '<input id="dist-finder-search" type="search" class="input-control" placeholder="What are you looking for in ' +
+      escapeHtml(distEn || distHi) +
+      '? (attractions, food, hotels, hospitals, colleges...)" value="' +
       escapeHtml(state.districtPlaceFinder.query) +
       '" />' +
       (state.districtPlaceFinder.query
@@ -2535,6 +2540,67 @@
     const guide = DATA.stateGuide || {};
     const specials = guide.specialHqBySlug || {};
     return specials[dist.slug] || dist.hq || dist.en;
+  }
+
+  function getDistrictRegionalLanguages(dist, div) {
+    const labels = ['Hindi (Official)'];
+    const addUnique = function (name) {
+      if (name && labels.indexOf(name) === -1) labels.push(name);
+    };
+    const distNameLower = ((dist && dist.en) || '').toLowerCase();
+    const divId = div && div.id ? div.id : '';
+    const regRaw = ((div && div.regionHi) || '').toLowerCase();
+
+    (DATA.mpRegionalLanguages || []).forEach(function (lang) {
+      const listText = (lang.districts || '').toLowerCase();
+      if (distNameLower && listText.includes(distNameLower)) {
+        addUnique(lang.nameEn);
+      }
+    });
+
+    if (divId === 'indore' || divId === 'ujjain' || regRaw.includes('malwa')) {
+      addUnique('Malvi');
+    }
+    if (distNameLower.includes('nimar') || ['khargone', 'khandwa', 'barwani', 'burhanpur', 'harda'].indexOf(dist && dist.slug) !== -1) {
+      addUnique('Nimadi');
+    }
+    if (divId === 'sagar' || divId === 'gwalior' || ['bhopal', 'raisen', 'vidisha', 'sehore', 'ashoknagar', 'guna', 'shivpuri', 'narsinghpur', 'jabalpur', 'katni', 'seoni'].indexOf(dist && dist.slug) !== -1) {
+      addUnique('Bundeli');
+    }
+    if (divId === 'rewa' || divId === 'shahdol' || ['katni', 'mandla', 'dindori'].indexOf(dist && dist.slug) !== -1) {
+      addUnique('Bagheli');
+    }
+    if (divId === 'chambal' || distNameLower === 'gwalior') {
+      addUnique('Braj Bhasha');
+    }
+    if (['bhopal', 'burhanpur'].indexOf(dist && dist.slug) !== -1) {
+      addUnique('Urdu');
+    }
+    return labels;
+  }
+
+  function renderDistrictLanguagesHtml(dist, div) {
+    if (!dist) return '';
+    const distName = dist.en || dist.hi || 'this district';
+    const langs = getDistrictRegionalLanguages(dist, div);
+    return (
+      '<div class="info-row" id="district-languages-info">' +
+      '<span class="info-row-icon">🗣️</span>' +
+      '<div>' +
+      '<strong>Commonly spoken languages in ' + escapeHtml(distName) + ':</strong> ' +
+      '<span class="tag-row mt-1" style="margin-top:4px;margin-bottom:4px;">' +
+      langs.map(function (l) { return '<span class="tag">' + escapeHtml(l) + '</span>'; }).join('') +
+      '</span>' +
+      '<div class="text-muted" style="font-size:0.8rem;line-height:1.45;">' +
+      'Regional language identification only — this is <strong>not a current district census ranking</strong>. ' +
+      'District mother-tongue figures are published by the ' +
+      '<a href="https://censusindia.mha.gov.in/nada/index.php/catalog/10211" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Census of India (2011) ↗</a> ' +
+      'and regional varieties such as Malvi, Nimadi, Bundeli, and Bagheli are described by ' +
+      '<a href="https://www.ncert.nic.in/pdf/publication/otherpublications/Unity_cultural.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">NCERT ↗</a>.' +
+      '</div>' +
+      '</div>' +
+      '</div>'
+    );
   }
 
   function getDistrictInstitutionalRecords() {
@@ -3639,6 +3705,10 @@
       '<p>' +
       escapeHtml(city.bestTime) +
       '</p>' +
+      (function () {
+        const meta = getDistrictMetaBySlugOrCity(city.id);
+        return meta && meta.dist ? renderDistrictLanguagesHtml(meta.dist, meta.div) : '';
+      })() +
       '</div>' +
 
       '<div class="card">' +
@@ -4665,6 +4735,7 @@
       '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>Best Time to Visit:</strong> ' +
       escapeHtml(foundDist.bestTime || 'October to March') +
       '</div></div>' +
+      renderDistrictLanguagesHtml(foundDist, foundDiv) +
       '</div>' +
       '</div>' +
 
@@ -4857,6 +4928,7 @@
         '<div class="info-row"><span class="info-row-icon">🏞️</span><div><strong>Famous Places:</strong> ' + escapeHtml((activeDist.famousPlaces || []).join(' • ')) + '</div></div>' +
         '<div class="info-row"><span class="info-row-icon">🍲</span><div><strong>Local Food &amp; Culture:</strong> ' + escapeHtml(activeDist.foodAndCulture) + '</div></div>' +
         '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Transport:</strong> ' + escapeHtml([activeDist.train, activeDist.road, activeDist.airport].filter(Boolean).join(' • ')) + '</div></div>' +
+        renderDistrictLanguagesHtml(activeDist, activeDiv) +
         '</div>' +
         '</div>'
       : '';
