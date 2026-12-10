@@ -3,21 +3,21 @@ window.MP_DATA = window.MP_DATA || {};
 // भारत की 22 अनुसूचित भाषाएं + English + म.प्र. की 8 क्षेत्रीय बोलियाँ + विश्व की सभी 113 प्रमुख अंतरराष्ट्रीय भाषाएं (कुल 144 भाषाएं)
 window.MP_DATA.languages = [
   {
-    code: 'hi',
-    gtCode: 'hi',
-    nativeName: 'हिन्दी',
-    nameEn: 'Hindi',
-    nameHi: 'हिन्दी (मूल भाषा)',
-    region: 'मध्य प्रदेश एवं उत्तर भारत',
-    isDefault: true
-  },
-  {
     code: 'en',
     gtCode: 'en',
     nativeName: 'English',
     nameEn: 'English',
-    nameHi: 'अंग्रेज़ी',
-    region: 'अखिल भारतीय / All India'
+    nameHi: 'English (Default)',
+    region: 'All India / International',
+    isDefault: true
+  },
+  {
+    code: 'hi',
+    gtCode: 'hi',
+    nativeName: 'हिन्दी',
+    nameEn: 'Hindi',
+    nameHi: 'Hindi',
+    region: 'Madhya Pradesh & North India'
   },
   {
     code: 'as',
@@ -381,65 +381,65 @@ window.MP_DATA.mpRegionalLanguages = [
     id: 'reg-malwi',
     nameHi: 'मालवी',
     nameEn: 'Malwi',
-    family: 'इंडो-आर्यन (शौरसेनी अपभ्रंश से विकसित; राजस्थानी व गुजराती से निकटता)',
-    districts: 'इंदौर, उज्जैन, देवास, रतलाम, मंदसौर, नीमच, धार, राजगढ़, शाजापुर व सीहोर के भाग',
-    notes: 'पश्चिमी मध्य प्रदेश के मालवा पठार की प्रमुख क्षेत्रीय बोली व लोक-संस्कृति की भाषा।'
+    family: 'Indo-Aryan (Western regional language close to Rajasthani & Gujarati)',
+    districts: 'Indore, Ujjain, Dewas, Ratlam, Mandsaur, Neemuch, Dhar, Rajgarh, Shajapur & parts of Sehore',
+    notes: 'Primary regional language and folk-culture tongue of the Malwa plateau in western Madhya Pradesh.'
   },
   {
     id: 'reg-bundeli',
-    nameHi: 'बुंदेली (बुंदेलखंडी)',
-    nameEn: 'Bundeli',
-    family: 'इंडो-आर्यन (पश्चिमी हिंदी परंपरा; ब्रज भाषा से निकटता)',
-    districts: 'सागर, छतरपुर, टीकमगढ़, निवाड़ी, दमोह, दतिया, पन्ना व ग्वालियर-भोपाल के समीपवर्ती क्षेत्र',
-    notes: 'आल्हा-ऊदल की वीरगाथाओं और समृद्ध बुंदेली लोक साहित्य के लिए प्रसिद्ध।'
+    nameHi: 'बुंदेली',
+    nameEn: 'Bundeli (Bundelkhandi)',
+    family: 'Indo-Aryan (Western Hindi continuum; close to Braj)',
+    districts: 'Sagar, Chhatarpur, Tikamgarh, Niwari, Damoh, Datia, Panna & adjoining Gwalior-Bhopal belts',
+    notes: 'Renowned for the heroic Alha-Udal ballads and rich Bundelkhandi oral literature.'
   },
   {
     id: 'reg-bagheli',
     nameHi: 'बघेली',
     nameEn: 'Bagheli',
-    family: 'इंडो-आर्यन (पूर्वी हिंदी; अवधी से निकटता)',
-    districts: 'रीवा, सतना, मैहर, मऊगंज, सीधी, सिंगरौली, शहडोल, उमरिया व अनूपपुर',
-    notes: 'बघेलखंड अंचल की प्रमुख बोली; लोकगीतों (दादरा, बिरहा) में व्यापक उपयोग।'
+    family: 'Indo-Aryan (Eastern Hindi continuum; close to Awadhi)',
+    districts: 'Rewa, Satna, Maihar, Mauganj, Sidhi, Singrauli, Shahdol, Umaria & Anuppur',
+    notes: 'Dominant language of the Baghelkhand region, widely used in Dadra and Birha folk songs.'
   },
   {
     id: 'reg-nimadi',
     nameHi: 'निमाड़ी',
     nameEn: 'Nimadi',
-    family: 'इंडो-आर्यन (मालवी व मराठी से प्रभावित)',
-    districts: 'खरगोन (पश्चिमी निमाड़), खंडवा (पूर्वी निमाड़), बड़वानी, बुरहानपुर व दक्षिणी धार-देवास',
-    notes: 'नर्मदा घाटी के दक्षिण-पश्चिमी निमाड़ अंचल की मधुर क्षेत्रीय बोली।'
+    family: 'Indo-Aryan (Influenced by Malwi & Marathi)',
+    districts: 'Khargone (West Nimar), Khandwa (East Nimar), Barwani, Burhanpur & southern Dhar-Dewas',
+    notes: 'Melodic regional tongue of the southwestern Nimar belt along the Narmada valley.'
   },
   {
     id: 'reg-braj',
     nameHi: 'ब्रज भाषा',
     nameEn: 'Braj Bhasha',
-    family: 'इंडो-आर्यन (पश्चिमी हिंदी साहित्यिक परंपरा)',
-    districts: 'मुरैना, भिंड व ग्वालियर के उत्तरी सीमावर्ती क्षेत्र',
-    notes: 'मध्यकालीन कृष्ण-काव्य व उत्तर म.प्र. के चंबल क्षेत्र की पारंपरिक बोली।'
+    family: 'Indo-Aryan (Western Hindi literary tradition)',
+    districts: 'Morena, Bhind & northern border areas of Gwalior',
+    notes: 'Traditional language of the northern Chambal belt and medieval devotional poetry.'
   },
   {
     id: 'reg-bhili',
-    nameHi: 'भीली (भिलाली / बरेली)',
-    nameEn: 'Bhili',
-    family: 'इंडो-आर्यन (भील भाषा समूह; गुजराती-राजस्थानी-हिंदी सेतु)',
-    districts: 'झाबुआ, अलीराजपुर, बड़वानी, धार व खरगोन के जनजातीय क्षेत्र',
-    notes: 'पश्चिमी म.प्र. के भील समुदाय की प्रमुख मातृभाषा (बरेली व राठवी उपबोलियाँ शामिल)।'
+    nameHi: 'भीली',
+    nameEn: 'Bhili (Bhilali / Bareli)',
+    family: 'Indo-Aryan (Bhil group; bridge between Gujarati, Rajasthani & Hindi)',
+    districts: 'Tribal regions of Jhabua, Alirajpur, Barwani, Dhar & Khargone',
+    notes: 'Primary mother tongue of the Bhil community in western MP, including Bareli and Rathwi dialects.'
   },
   {
     id: 'reg-gondi',
     nameHi: 'गोंडी',
     nameEn: 'Gondi',
-    family: 'द्रविड़ भाषा परिवार (Dravidian)',
-    districts: 'मंडला, डिंडोरी, बैतूल, छिंदवाड़ा, पांढुर्णा, सिवनी, बालाघाट व शहडोल',
-    notes: 'गोंड जनजातीय समुदाय की विशिष्ट भाषा, जो मध्य भारत की प्राचीन द्रविड़ धारा का प्रतिनिधित्व करती है।'
+    family: 'Dravidian Language Family',
+    districts: 'Mandla, Dindori, Betul, Chhindwara, Pandhurna, Seoni, Balaghat & Shahdol',
+    notes: 'Distinctive language of the Gond community representing an ancient Dravidian stream in central India.'
   },
   {
     id: 'reg-korku',
     nameHi: 'कोरकू',
     nameEn: 'Korku',
-    family: 'ऑस्ट्रोएशियाटिक (मुंडा शाखा)',
-    districts: 'खंडवा, बुरहानपुर, बैतूल, छिंदवाड़ा व नर्मदापुरम (सतपुड़ा क्षेत्र)',
-    notes: 'सतपुड़ा पर्वत श्रृंखला के कोरकू समुदाय की अनूठी ऑस्ट्रोएशियाटिक भाषा।'
+    family: 'Austroasiatic (Munda branch)',
+    districts: 'Khandwa, Burhanpur, Betul, Chhindwara & Narmadapuram (Satpura belt)',
+    notes: 'Unique Austroasiatic language spoken by the Korku community across the Satpura ranges.'
   }
 ];
 
@@ -476,8 +476,8 @@ window.MP_DATA.uiTranslations = {
     favLabel: 'Favorites',
     langBtnLabel: 'Language',
     heroKicker: '🇮🇳 Heart of Incredible India • 10 Divisions • 55 Districts',
-    heroTitle: 'Apna Madhya Pradesh (अपना मध्य प्रदेश)',
-    heroDesc: 'Simple, trustworthy guide to Madhya Pradesh cities, Indore famous food, UNESCO heritage sites, national parks, temples, hospitals and essential services.',
+    heroTitle: 'Apna Madhya Pradesh',
+    heroDesc: 'Simple, trustworthy English guide to Madhya Pradesh cities, Indore famous food, UNESCO heritage sites, national parks, temples, hospitals, education, and essential civic services.',
     searchPlaceholder: 'Search any city, place, food or hospital... (e.g. Indore, Bhopal, Kanha)',
     searchBtn: 'Search'
   },

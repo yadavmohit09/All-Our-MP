@@ -2,9 +2,9 @@
   'use strict';
 
   const DATA = window.MP_DATA || {};
-  const LAST_UPDATED_GLOBAL = '6 दिसंबर 2026';
+  const LAST_UPDATED_GLOBAL = 'December 10, 2026';
   const FAV_STORAGE_KEY = 'apna_mp_favorites_v1';
-  const LANG_STORAGE_KEY = 'apna_mp_lang_v1';
+  const LANG_STORAGE_KEY = 'apna_mp_lang_v2';
   const THEME_STORAGE_KEY = 'apna_mp_theme_v1';
   const FEEDBACK_STORAGE_KEY = 'apna_mp_feedback_v1';
   const ROAD_REPORTS_STORAGE_KEY = 'apna_mp_road_reports_v1';
@@ -12,9 +12,9 @@
   const SUPABASE_URL_STORAGE_KEY = 'apna_mp_supabase_url_v1';
 
   const THEMES = [
-    { id: 'malwa', label: 'मालवा केसरिया' },
-    { id: 'chanderi', label: 'चंदेरी नील' },
-    { id: 'mahakal', label: 'महाकाल संध्या' }
+    { id: 'malwa', label: 'Malwa Saffron' },
+    { id: 'chanderi', label: 'Chanderi Indigo' },
+    { id: 'mahakal', label: 'Mahakal Dusk' }
   ];
 
   function loadGmapsKey() {
@@ -44,6 +44,11 @@
     supabaseUrlOverride: loadSupabaseUrlOverride(),
     supabaseStatus: 'idle',
     supabaseError: '',
+    supabaseUser: null,
+    authMode: 'signin',
+    authBusy: false,
+    authMessage: '',
+    authError: '',
     favorites: loadFavorites(),
     feedbackHistory: loadFeedbackHistory(),
     roadReports: loadRoadReports(),
@@ -56,7 +61,7 @@
       pinLat: 22.7196,
       pinLng: 75.8577,
       pinPlaced: false,
-      issueType: 'बड़े गड्ढे (Potholes)',
+      issueType: 'Deep Potholes',
       description: '',
       reporterName: '',
       step: 'form' // 'form' | 'submitted'
@@ -106,6 +111,12 @@
     districtsFilter: {
       division: 'all',
       query: ''
+    },
+    districtTableFilter: {
+      district: 'all',
+      ownership: 'all',
+      institutionType: 'all',
+      query: ''
     }
   };
 
@@ -148,9 +159,35 @@
 
   function getSupabaseConfig() {
     const fileCfg = window.MP_SUPABASE_CONFIG || {};
-    const rawUrl = (fileCfg.url || state.supabaseUrlOverride || '').trim().replace(/\/+$/, '');
-    const key = (fileCfg.publishableKey || '').trim();
-    return { url: rawUrl, publishableKey: key, fromFileConfig: Boolean((fileCfg.url || '').trim()) };
+    const rawUrl = (state.backendRuntimeSupabaseUrl || fileCfg.url || state.supabaseUrlOverride || '').trim().replace(/\/+$/, '');
+    const key = (state.backendRuntimePublishableKey || fileCfg.publishableKey || '').trim();
+    const backendApiUrl = (fileCfg.backendApiUrl || '').trim().replace(/\/+$/, '');
+    return { url: rawUrl, publishableKey: key, backendApiUrl: backendApiUrl, fromFileConfig: Boolean((fileCfg.url || '').trim()) };
+  }
+
+  function bootstrapBackendConfig() {
+    const cfg = getSupabaseConfig();
+    if (typeof fetch !== 'function') return Promise.resolve();
+    const loc = (window && window.location) || {};
+    const host = String(loc.hostname || '');
+    const port = String(loc.port || '');
+    const sameOriginNode = (loc.protocol === 'http:' || loc.protocol === 'https:') && (port === '3000' || host.endsWith('.onrender.com'));
+    const configUrl = cfg.backendApiUrl
+      ? (cfg.backendApiUrl + '/api/config')
+      : (sameOriginNode ? '/api/config' : '');
+    if (!configUrl) return Promise.resolve();
+    return fetch(configUrl, {
+      headers: { 'Accept-Language': state.lang || 'en' }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        if (data.supabaseUrl) state.backendRuntimeSupabaseUrl = data.supabaseUrl;
+        if (data.publishableKey) state.backendRuntimePublishableKey = data.publishableKey;
+      })
+      .catch(function () {
+        // fallback cleanly to runtime-env.js / supabase-config.js
+      });
   }
 
   function getSupabaseClient() {
@@ -162,7 +199,7 @@
     }
     if (window.supabase && typeof window.supabase.createClient === 'function') {
       cachedSupabaseClient = window.supabase.createClient(cfg.url, cfg.publishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
       cachedSupabaseKeySignature = sig;
       return cachedSupabaseClient;
@@ -173,7 +210,7 @@
   function sbRestFetch(table, method, payload, queryString) {
     const cfg = getSupabaseConfig();
     if (!cfg.url || !cfg.publishableKey) {
-      return Promise.reject(new Error('Supabase Project URL not configured'));
+      return Promise.reject(new Error('Supabase Project URL is not configured'));
     }
     const endpoint = cfg.url + '/rest/v1/' + table + (queryString ? '?' + queryString : '');
     const headers = {
@@ -206,7 +243,7 @@
     }
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url)) {
       state.supabaseStatus = 'error';
-      state.supabaseError = 'सही Project URL दर्ज करें (जैसे https://xyzcompany.supabase.co)';
+      state.supabaseError = 'Please enter a valid Supabase Project URL (e.g. https://xyzcompany.supabase.co)';
       return Promise.resolve(false);
     }
     state.supabaseStatus = 'connecting';
@@ -268,7 +305,7 @@
       })
       .catch(function (err) {
         state.supabaseStatus = 'error';
-        state.supabaseError = (err && err.message) ? err.message : 'Supabase कनेक्शन विफल';
+        state.supabaseError = (err && err.message) ? err.message : 'Supabase connection failed';
         const route = getCurrentRoute().page;
         if (route === 'road-report' || route === 'feedback') {
           render(false);
@@ -282,6 +319,7 @@
     if (!cfg.url || !cfg.publishableKey) return Promise.resolve(false);
     const row = {
       id: entry.id,
+      user_id: state.supabaseUser ? state.supabaseUser.id : null,
       photo_data_url: entry.photoDataUrl || '',
       district_slug: entry.districtSlug,
       district_name: entry.districtName,
@@ -304,12 +342,12 @@
     return req
       .then(function () {
         state.supabaseStatus = 'connected';
-        showToast('सड़क रिपोर्ट Supabase क्लाउड पर भी सेव हुई ☁️');
+        showToast('Road report synced to Supabase cloud');
         return true;
       })
       .catch(function (err) {
         state.supabaseStatus = 'error';
-        state.supabaseError = (err && err.message) ? err.message : 'सेव करने में त्रुटि';
+        state.supabaseError = (err && err.message) ? err.message : 'Error saving report';
         return false;
       });
   }
@@ -318,6 +356,7 @@
     const cfg = getSupabaseConfig();
     if (!cfg.url || !cfg.publishableKey) return Promise.resolve(false);
     const row = {
+      user_id: state.supabaseUser ? state.supabaseUser.id : null,
       rating: entry.rating,
       category: entry.category || '',
       liked: Array.isArray(entry.liked) ? entry.liked : [],
@@ -336,28 +375,273 @@
     return req
       .then(function () {
         state.supabaseStatus = 'connected';
-        showToast('फ़ीडबैक Supabase क्लाउड पर भी सेव हुआ ☁️');
+        showToast('Feedback synced to Supabase cloud');
         return true;
       })
       .catch(function (err) {
         state.supabaseStatus = 'error';
-        state.supabaseError = (err && err.message) ? err.message : 'सेव करने में त्रुटि';
+        state.supabaseError = (err && err.message) ? err.message : 'Error saving feedback';
         return false;
       });
+  }
+
+  function updateAuthButtonLabel() {
+    const lbl = document.getElementById('auth-btn-label');
+    const mobileAuth = document.getElementById('mobile-auth-btn');
+    if (state.supabaseUser && state.supabaseUser.email) {
+      const shortName = state.supabaseUser.email.split('@')[0].slice(0, 14);
+      if (lbl) lbl.textContent = shortName;
+      if (mobileAuth) mobileAuth.textContent = '👤 Account (' + state.supabaseUser.email + ')';
+    } else {
+      if (lbl) lbl.textContent = 'Sign In';
+      if (mobileAuth) mobileAuth.textContent = '👤 Account / Sign In';
+    }
+  }
+
+  function syncUserFavoritesFromSupabase() {
+    const client = getSupabaseClient();
+    if (!client || !state.supabaseUser) return Promise.resolve();
+    return client
+      .from('user_favorites')
+      .select('item_id, item_type, title, subtitle, route')
+      .order('created_at', { ascending: false })
+      .then(function (res) {
+        if (res.error || !Array.isArray(res.data)) return;
+        const mergedMap = {};
+        state.favorites.forEach(function (f) { mergedMap[f.id] = f; });
+        res.data.forEach(function (row) {
+          mergedMap[row.item_id] = {
+            id: row.item_id,
+            type: row.item_type,
+            title: row.title,
+            subtitle: row.subtitle || '',
+            route: row.route || '#home'
+          };
+        });
+        state.favorites = Object.keys(mergedMap).map(function (k) { return mergedMap[k]; });
+        saveFavorites();
+        updateAllFavButtons();
+        if (getCurrentRoute().page === 'favorites') render(false);
+      })
+      .catch(function () {});
+  }
+
+  function syncFavoriteItemToSupabase(item, removed) {
+    const client = getSupabaseClient();
+    if (!client || !state.supabaseUser || !item || !item.id) return;
+    if (removed) {
+      client
+        .from('user_favorites')
+        .delete()
+        .eq('user_id', state.supabaseUser.id)
+        .eq('item_id', item.id)
+        .then(function () {});
+    } else {
+      client
+        .from('user_favorites')
+        .upsert(
+          [{
+            user_id: state.supabaseUser.id,
+            item_id: item.id,
+            item_type: item.type || 'place',
+            title: item.title || item.id,
+            subtitle: item.subtitle || '',
+            route: item.route || '#home'
+          }],
+          { onConflict: 'user_id,item_id' }
+        )
+        .then(function () {});
+    }
+  }
+
+  function renderAuthModalBody() {
+    const body = document.getElementById('auth-modal-body');
+    if (!body) return;
+    const client = getSupabaseClient();
+    if (!client) {
+      body.innerHTML =
+        '<div class="notice-box notice-warn">' +
+        '<span>⚠️</span>' +
+        '<div>Supabase client script is not loaded yet or Project URL is missing in <code>frontend/data/supabase-config.js</code>.</div>' +
+        '</div>';
+      return;
+    }
+    if (state.supabaseUser) {
+      body.innerHTML =
+        '<div class="notice-box" style="background:var(--emerald-light);border-color:#9CD6C8;margin-bottom:12px;">' +
+        '<span>✅</span>' +
+        '<div><strong>Signed in as:</strong> ' + escapeHtml(state.supabaseUser.email || 'Authenticated User') + '</div>' +
+        '</div>' +
+        '<p class="text-muted" style="font-size:0.9rem;">Your saved favorites sync automatically with your Supabase account, and your submitted road reports are linked to your profile.</p>' +
+        '<div class="card-actions">' +
+        '<button type="button" id="auth-signout-btn" class="btn btn-primary btn-sm">Sign Out</button>' +
+        '<a href="#favorites" id="auth-view-favs-link" class="btn btn-outline btn-sm">View Favorites</a>' +
+        '</div>';
+      const outBtn = document.getElementById('auth-signout-btn');
+      if (outBtn) {
+        outBtn.addEventListener('click', function () {
+          client.auth.signOut().then(function () {
+            state.supabaseUser = null;
+            updateAuthButtonLabel();
+            renderAuthModalBody();
+            showToast('Signed out');
+          });
+        });
+      }
+      const favLink = document.getElementById('auth-view-favs-link');
+      if (favLink) favLink.addEventListener('click', closeAuthModal);
+      return;
+    }
+
+    const isSignUp = state.authMode === 'signup';
+    body.innerHTML =
+      '<div class="tabs-row" style="margin-bottom:14px;">' +
+      '<button type="button" class="tab-btn ' + (!isSignUp ? 'active' : '') + '" data-auth-tab="signin">Sign In</button>' +
+      '<button type="button" class="tab-btn ' + (isSignUp ? 'active' : '') + '" data-auth-tab="signup">Create Account</button>' +
+      '</div>' +
+      (state.authError ? '<div class="notice-box notice-warn" style="margin-bottom:10px;"><span>⚠️</span><div>' + escapeHtml(state.authError) + '</div></div>' : '') +
+      (state.authMessage ? '<div class="notice-box" style="background:var(--emerald-light);border-color:#9CD6C8;margin-bottom:10px;"><span>✉️</span><div>' + escapeHtml(state.authMessage) + '</div></div>' : '') +
+      '<form id="supabase-auth-form">' +
+      '<div class="feedback-form-group">' +
+      '<label for="auth-email" class="feedback-label">Email Address</label>' +
+      '<input id="auth-email" type="email" required class="input-control" style="width:100%;" placeholder="you@example.com" autocomplete="email" />' +
+      '</div>' +
+      '<div class="feedback-form-group">' +
+      '<label for="auth-password" class="feedback-label">Password (min 6 characters)</label>' +
+      '<input id="auth-password" type="password" required minlength="6" class="input-control" style="width:100%;" placeholder="••••••••" autocomplete="' + (isSignUp ? 'new-password' : 'current-password') + '" />' +
+      '</div>' +
+      '<div class="card-actions">' +
+      '<button type="submit" class="btn btn-primary" ' + (state.authBusy ? 'disabled' : '') + '>' +
+      (state.authBusy ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In')) +
+      '</button>' +
+      '</div>' +
+      '</form>';
+
+    body.querySelectorAll('[data-auth-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.authMode = btn.getAttribute('data-auth-tab');
+        state.authError = '';
+        state.authMessage = '';
+        renderAuthModalBody();
+      });
+    });
+
+    const form = document.getElementById('supabase-auth-form');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = (document.getElementById('auth-email').value || '').trim();
+        const password = document.getElementById('auth-password').value || '';
+        state.authBusy = true;
+        state.authError = '';
+        state.authMessage = '';
+        renderAuthModalBody();
+        const action = isSignUp
+          ? client.auth.signUp({ email: email, password: password })
+          : client.auth.signInWithPassword({ email: email, password: password });
+        action
+          .then(function (res) {
+            state.authBusy = false;
+            if (res.error) {
+              state.authError = res.error.message;
+              renderAuthModalBody();
+              return;
+            }
+            if (res.data && res.data.user && res.data.session) {
+              state.supabaseUser = res.data.user;
+              updateAuthButtonLabel();
+              syncUserFavoritesFromSupabase();
+              closeAuthModal();
+              showToast('Signed in successfully');
+            } else {
+              state.authMessage = 'Account created! Please check your email inbox to confirm your address before signing in.';
+              renderAuthModalBody();
+            }
+          })
+          .catch(function (err) {
+            state.authBusy = false;
+            state.authError = (err && err.message) || 'Authentication failed';
+            renderAuthModalBody();
+          });
+      });
+    }
+  }
+
+  function openAuthModal() {
+    const backdrop = document.getElementById('auth-modal-backdrop');
+    if (!backdrop) return;
+    state.authError = '';
+    state.authMessage = '';
+    renderAuthModalBody();
+    backdrop.hidden = false;
+  }
+
+  function closeAuthModal() {
+    const backdrop = document.getElementById('auth-modal-backdrop');
+    if (!backdrop) return;
+    backdrop.hidden = true;
+  }
+
+  function bindAuthModalUi() {
+    if (state.authUiBound) return;
+    state.authUiBound = true;
+    const openBtn = document.getElementById('auth-open-btn');
+    const mobileBtn = document.getElementById('mobile-auth-btn');
+    const closeBtn = document.getElementById('auth-modal-close');
+    const backdrop = document.getElementById('auth-modal-backdrop');
+    if (openBtn) openBtn.addEventListener('click', openAuthModal);
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', function () {
+        const drawer = document.getElementById('mobile-drawer');
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        if (drawer) drawer.hidden = true;
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+        openAuthModal();
+      });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeAuthModal);
+    if (backdrop) {
+      backdrop.addEventListener('click', function (e) {
+        if (e.target === backdrop) closeAuthModal();
+      });
+    }
+  }
+
+  function initSupabaseAuth() {
+    bindAuthModalUi();
+    updateAuthButtonLabel();
+    const client = getSupabaseClient();
+    if (!client) return;
+    client.auth.getSession().then(function (res) {
+      state.supabaseUser = res && res.data && res.data.session ? res.data.session.user : null;
+      updateAuthButtonLabel();
+      if (state.supabaseUser) syncUserFavoritesFromSupabase();
+      const rawHash = (window.location && window.location.hash) || '';
+      if (rawHash.includes('access_token=') || rawHash.includes('error_description=')) {
+        window.location.hash = '#home';
+      }
+    });
+    client.auth.onAuthStateChange(function (event, session) {
+      state.supabaseUser = session ? session.user : null;
+      updateAuthButtonLabel();
+      if (event === 'SIGNED_IN' && state.supabaseUser) {
+        syncUserFavoritesFromSupabase();
+      }
+    });
   }
 
   function renderSupabaseStatusBanner() {
     const cfg = getSupabaseConfig();
     const keyHint = cfg.publishableKey
       ? cfg.publishableKey.slice(0, 22) + '…'
-      : 'सेट नहीं है';
+      : 'Not configured';
     if (state.supabaseStatus === 'connected') {
       return (
         '<div class="notice-box" style="background:var(--emerald-light);border-color:#9CD6C8;margin-bottom:14px;">' +
         '<span>☁️</span>' +
-        '<div><strong>Supabase क्लाउड सिंक सक्रिय:</strong> सभी सड़क रिपोर्ट्स व सुझाव आपके Supabase प्रोजेक्ट से लाइव जुड़े हैं (' +
+        '<div><strong>Supabase Cloud Sync Active:</strong> Submissions are synced live with your Supabase database (' +
         escapeHtml(cfg.url) +
-        ')।</div>' +
+        ').</div>' +
         '</div>'
       );
     }
@@ -365,10 +649,10 @@
       return (
         '<div class="notice-box notice-warn" style="margin-bottom:14px;">' +
         '<span>⚠️</span>' +
-        '<div style="flex:1;"><strong>Supabase सिंक नोट:</strong> ' +
-        escapeHtml(state.supabaseError || 'डेटाबेस से जुड़ नहीं सका') +
-        ' (सुनिश्चित करें कि <code>backend/supabase/schema.sql</code> चलाया गया है)। अभी डेटा स्थानीय ब्राउज़र में सुरक्षित है। ' +
-        '<button type="button" class="btn btn-outline btn-sm" id="supabase-retry-btn" style="margin-left:6px;">पुनः प्रयास</button></div>' +
+        '<div style="flex:1;"><strong>Supabase Sync Note:</strong> ' +
+        escapeHtml(state.supabaseError || 'Unable to reach database') +
+        ' (ensure <code>backend/supabase/schema.sql</code> has been executed in Supabase SQL Editor). Local browser storage remains active. ' +
+        '<button type="button" class="btn btn-outline btn-sm" id="supabase-retry-btn" style="margin-left:6px;">Retry</button></div>' +
         '</div>'
       );
     }
@@ -377,15 +661,15 @@
         '<div class="notice-box notice-guide" style="margin-bottom:14px;flex-direction:column;align-items:stretch;">' +
         '<div style="display:flex;gap:8px;align-items:flex-start;">' +
         '<span>🔌</span>' +
-        '<div><strong>Supabase क्लाउड कनेक्शन तैयार:</strong> Publishable Key (<code>' +
+        '<div><strong>Supabase Client Ready:</strong> Publishable Key (<code>' +
         escapeHtml(keyHint) +
-        '</code>) जुड़ चुकी है। लाइव डेटाबेस सिंक के लिए अपना <strong>Supabase Project URL</strong> (Dashboard → Settings → Data API) नीचे टेस्ट करें या <code>data/supabase-config.js</code> में सेव करके डिप्लॉय करें:</div>' +
+        '</code>) is loaded. Enter your <strong>Supabase Project URL</strong> (Dashboard → Settings → Data API) below to test live or save it in <code>frontend/data/supabase-config.js</code> before deploying:</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
         '<input type="url" id="supabase-url-input" class="input-control" style="flex:1 1 260px;" placeholder="https://your-project-ref.supabase.co" value="' +
         escapeHtml(state.supabaseUrlOverride || '') +
         '" />' +
-        '<button type="button" id="supabase-url-save-btn" class="btn btn-primary btn-sm">☁️ URL सेव व कनेक्ट करें</button>' +
+        '<button type="button" id="supabase-url-save-btn" class="btn btn-primary btn-sm">☁️ Save & Connect URL</button>' +
         '</div>' +
         '</div>'
       );
@@ -418,27 +702,27 @@
       // ignore
     }
     applyTheme();
-    showToast('रंग थीम बदली गई: ' + next.label + ' 🎨');
+    showToast('Theme switched to: ' + next.label + ' 🎨');
   }
 
   function loadLang() {
     try {
-      return localStorage.getItem(LANG_STORAGE_KEY) || 'hi';
+      return localStorage.getItem(LANG_STORAGE_KEY) || 'en';
     } catch (e) {
-      return 'hi';
+      return 'en';
     }
   }
 
   function getUiText(key) {
     const dict = DATA.uiTranslations || {};
-    const active = dict[state.lang] || dict.en || dict.hi || {};
-    const fallback = dict.hi || {};
+    const active = dict[state.lang] || dict.en || {};
+    const fallback = dict.en || {};
     return active[key] || fallback[key] || '';
   }
 
   function getLangMeta(code) {
     const list = DATA.languages || [];
-    return list.find(function (l) { return l.code === code; }) || list[0] || { code: 'hi', nativeName: 'हिन्दी', nameEn: 'Hindi' };
+    return list.find(function (l) { return l.code === code; }) || list[0] || { code: 'en', nativeName: 'English', nameEn: 'English' };
   }
 
   function applyHeaderTranslations() {
@@ -511,10 +795,12 @@
     });
     if (idx >= 0) {
       state.favorites.splice(idx, 1);
-      showToast('पसंदीदा सूची से हटाया गया');
+      syncFavoriteItemToSupabase(item, true);
+      showToast('Removed from Favorites');
     } else {
       state.favorites.push(item);
-      showToast('पसंदीदा सूची में सेव किया गया ❤️');
+      syncFavoriteItemToSupabase(item, false);
+      showToast('Saved to Favorites ❤️');
     }
     saveFavorites();
     // Refresh current view buttons cleanly
@@ -536,7 +822,7 @@
       const id = btn.getAttribute('data-fav-id');
       const saved = isFavorite(id);
       btn.classList.toggle('is-saved', saved);
-      btn.innerHTML = saved ? '♥ सेव्ड' : '♡ सेव करें';
+      btn.innerHTML = saved ? '♥ Saved' : '♡ Save';
       btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
     });
   }
@@ -578,7 +864,7 @@
       '" aria-pressed="' +
       (saved ? 'true' : 'false') +
       '">' +
-      (saved ? '♥ सेव्ड' : '♡ सेव करें') +
+      (saved ? '♥ Saved' : '♡ Save') +
       '</button>'
     );
   }
@@ -597,16 +883,16 @@
       .join('');
 
     return (
-      '<section class="sources-box" aria-label="स्रोत और अपडेट जानकारी">' +
+      '<section class="sources-box" aria-label="Sources and update details">' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">' +
-      '<h3>📚 आधिकारिक स्रोत व जानकारी अपडेट (Sources & Last Updated)</h3>' +
-      '<span class="badge badge-indigo">अंतिम अपडेट: ' +
+      '<h3>📚 Official Sources &amp; Last Updated</h3>' +
+      '<span class="badge badge-indigo">Last updated: ' +
       escapeHtml(lastUpdated || LAST_UPDATED_GLOBAL) +
       '</span>' +
       '</div>' +
       (extraVerifyNote
         ? '<div class="notice-box notice-verify mt-2" style="margin-bottom:10px;">' +
-        '<span>⚠️</span><div><strong>पारदर्शिता सूचना:</strong> ' +
+        '<span>⚠️</span><div><strong>Transparency Notice:</strong> ' +
         escapeHtml(extraVerifyNote) +
         '</div></div>'
         : '') +
@@ -660,10 +946,10 @@
 
     (DATA.cities || []).forEach(function (c) {
       index.push({
-        type: 'शहर (City)',
-        title: c.nameHi + ' (' + c.nameEn + ')',
+        type: 'City',
+        title: c.nameEn,
         subtitle: c.tagline,
-        searchText: (c.nameHi + ' ' + c.nameEn + ' ' + c.region + ' ' + c.famousPlaces.join(' ') + ' ' + c.famousFood.join(' ')).toLowerCase(),
+        searchText: (c.nameEn + ' ' + c.nameHi + ' ' + c.region + ' ' + c.famousPlaces.join(' ') + ' ' + c.famousFood.join(' ')).toLowerCase(),
         route: c.id === 'indore' ? '#city/indore' : '#city/' + c.id
       });
     });
@@ -671,10 +957,10 @@
     (DATA.divisions || []).forEach(function (div) {
       div.districts.forEach(function (d) {
         index.push({
-          type: 'ज़िला (District)',
-          title: d.hi + ' (' + d.en + ')',
-          subtitle: div.nameHi + ' • ' + div.regionHi,
-          searchText: (d.hi + ' ' + d.en + ' ' + (d.highlights || '') + ' ' + div.nameHi + ' ' + div.nameEn).toLowerCase(),
+          type: 'District',
+          title: d.en + ' District',
+          subtitle: div.nameEn + ' • ' + div.regionHi,
+          searchText: (d.en + ' ' + d.hi + ' ' + (d.highlights || '') + ' ' + div.nameEn + ' ' + div.regionHi).toLowerCase(),
           route: d.cityId ? '#city/' + d.cityId : '#district/' + d.slug
         });
       });
@@ -682,30 +968,30 @@
 
     (DATA.places || []).forEach(function (p) {
       index.push({
-        type: 'पर्यटन (Place)',
-        title: p.nameHi + ' (' + p.nameEn + ')',
+        type: 'Place',
+        title: p.nameEn || p.nameHi,
         subtitle: p.locationHi,
-        searchText: (p.nameHi + ' ' + p.nameEn + ' ' + p.locationHi + ' ' + p.description).toLowerCase(),
+        searchText: (p.nameEn + ' ' + p.nameHi + ' ' + p.locationHi + ' ' + p.description).toLowerCase(),
         route: '#places'
       });
     });
 
     (DATA.hospitals || []).forEach(function (h) {
       index.push({
-        type: 'अस्पताल (Hospital)',
-        title: h.nameHi,
+        type: 'Hospital',
+        title: h.nameEn || h.nameHi,
         subtitle: h.cityHi + ' • ' + h.address,
-        searchText: (h.nameHi + ' ' + h.nameEn + ' ' + h.cityHi + ' ' + h.specialties.join(' ')).toLowerCase(),
+        searchText: (h.nameEn + ' ' + h.nameHi + ' ' + h.cityHi + ' ' + h.specialties.join(' ')).toLowerCase(),
         route: '#hospitals?city=' + h.cityId
       });
     });
 
     (DATA.educationInstitutions || []).forEach(function (e) {
       index.push({
-        type: 'शिक्षा (Education)',
-        title: e.nameHi,
+        type: 'Education',
+        title: e.nameEn || e.nameHi,
         subtitle: e.cityHi + ' • ' + e.type + (typeof e.rating === 'number' ? ' • ⭐ ' + e.rating.toFixed(1) : ''),
-        searchText: (e.nameHi + ' ' + e.nameEn + ' ' + e.cityHi + ' ' + e.type + ' ' + e.streams.join(' ')).toLowerCase(),
+        searchText: (e.nameEn + ' ' + e.nameHi + ' ' + e.cityHi + ' ' + e.type + ' ' + e.streams.join(' ')).toLowerCase(),
         route: e.cityId && e.cityId !== 'other'
           ? '#city/' + e.cityId + '?placecat=education&placeq=' + encodeURIComponent(e.nameEn)
           : '#education'
@@ -714,10 +1000,10 @@
 
     (DATA.hotels || []).forEach(function (h) {
       index.push({
-        type: 'होटल (Hotel)',
-        title: h.nameHi,
+        type: 'Hotel / Stay',
+        title: h.nameEn || h.nameHi,
         subtitle: h.cityHi + ' • ' + h.subType + (typeof h.rating === 'number' ? ' • ⭐ ' + h.rating.toFixed(1) : ''),
-        searchText: (h.nameHi + ' ' + h.nameEn + ' ' + h.cityHi + ' ' + h.area + ' ' + h.subType + ' ' + (h.amenities || []).join(' ')).toLowerCase(),
+        searchText: (h.nameEn + ' ' + h.nameHi + ' ' + h.cityHi + ' ' + h.area + ' ' + h.subType + ' ' + (h.amenities || []).join(' ')).toLowerCase(),
         route: (h.cityId ? '#city/' + h.cityId : '#district/' + h.districtSlug) +
           '?placecat=hotels&placeq=' + encodeURIComponent(h.nameEn)
       });
@@ -725,10 +1011,10 @@
 
     (DATA.restaurants || []).forEach(function (r) {
       index.push({
-        type: 'रेस्टोरेंट (Restaurant)',
-        title: r.nameHi,
+        type: 'Restaurant / Food',
+        title: r.nameEn || r.nameHi,
         subtitle: r.cityHi + ' • ' + r.subType + (typeof r.rating === 'number' ? ' • ⭐ ' + r.rating.toFixed(1) : ''),
-        searchText: (r.nameHi + ' ' + r.nameEn + ' ' + r.cityHi + ' ' + r.area + ' ' + r.subType + ' ' + (r.specialties || []).join(' ')).toLowerCase(),
+        searchText: (r.nameEn + ' ' + r.nameHi + ' ' + r.cityHi + ' ' + r.area + ' ' + r.subType + ' ' + (r.specialties || []).join(' ')).toLowerCase(),
         route: (r.cityId ? '#city/' + r.cityId : '#district/' + r.districtSlug) +
           '?placecat=restaurants&placeq=' + encodeURIComponent(r.nameEn)
       });
@@ -736,10 +1022,10 @@
 
     (DATA.mpRegionalLanguages || []).forEach(function (lang) {
       index.push({
-        type: 'क्षेत्रीय भाषा (Language)',
-        title: lang.nameHi + ' (' + lang.nameEn + ')',
+        type: 'Regional Language',
+        title: lang.nameEn,
         subtitle: lang.districts,
-        searchText: (lang.nameHi + ' ' + lang.nameEn + ' ' + lang.districts + ' ' + lang.family).toLowerCase(),
+        searchText: (lang.nameEn + ' ' + lang.nameHi + ' ' + lang.districts + ' ' + lang.family).toLowerCase(),
         route: '#education'
       });
     });
@@ -748,10 +1034,10 @@
       ['morning', 'afternoon', 'evening'].forEach(function (slot) {
         (DATA.indoreSpecial.foodPlanner[slot].spots || []).forEach(function (f) {
           index.push({
-            type: 'इंदौर फूड (Food)',
-            title: f.nameHi + ' (' + f.nameEn + ')',
+            type: 'Indore Food',
+            title: f.nameEn || f.nameHi,
             subtitle: f.area,
-            searchText: (f.nameHi + ' ' + f.nameEn + ' ' + f.area + ' ' + f.specialties.join(' ')).toLowerCase(),
+            searchText: (f.nameEn + ' ' + f.nameHi + ' ' + f.area + ' ' + f.specialties.join(' ')).toLowerCase(),
             route: '#indore'
           });
         });
@@ -801,74 +1087,74 @@
   function getRegionalClimateProfile(divId) {
     const map = {
       indore: {
-        zoneHi: 'मालवा एवं निमाड़ जलवायु क्षेत्र (पश्चिमी म.प्र.)',
-        summerHi: 'अप्रैल–जून: गर्म व शुष्क दिन (~36–43°C); मालवा पठार पर शामें अपेक्षाकृत सुहावनी (निमाड़ में अधिक गर्मी)।',
-        monsoonHi: 'जुलाई–सितंबर: दक्षिण-पश्चिम मानसून से मध्यम से अच्छी वर्षा (~750–1000 मिमी क्षेत्रवार)।',
-        winterHi: 'नवंबर–फरवरी: सुहावना और हल्का ठंडा मौसम (~9–27°C); पर्यटन व स्ट्रीट फूड के लिए श्रेष्ठ।',
-        tipsHi: 'इंदौर/उज्जैन में शाम के लिए हल्की शॉल (सर्दियों में) और मांडू-ओंकारेश्वर में मानसून फिसलन सावधानी रखें।'
+        zoneHi: 'Malwa & Nimar Climate Zone (Western MP)',
+        summerHi: 'Apr–Jun: Hot & dry days (~36–43°C); Malwa plateau evenings are relatively breezy, Nimar is warmer.',
+        monsoonHi: 'Jul–Sep: Moderate to good southwest monsoon rainfall (~750–1000 mm regionally).',
+        winterHi: 'Nov–Feb: Pleasant and cool (~9–27°C); ideal for sightseeing and street food.',
+        tipsHi: 'Carry a light layer for Indore/Ujjain winter evenings and wear sturdy footwear in Mandu/Omkareshwar during monsoon.'
       },
       ujjain: {
-        zoneHi: 'मालवा पठार समशीतोष्ण जलवायु',
-        summerHi: 'अप्रैल–जून: गर्म दिन (~37–43°C); सुबह-शाम मंदिर दर्शन हेतु अनुकूल।',
-        monsoonHi: 'जुलाई–सितंबर: मानसूनी फुहारें व शिप्रा-चंबल क्षेत्र में हरियाली।',
-        winterHi: 'नवंबर–फरवरी: सुखद ठंड व साफ़ मौसम; यात्रा के लिए सर्वोत्तम अवधि।',
-        tipsHi: 'महाकाल दर्शन हेतु ऑनलाइन स्लॉट/भस्म आरती नियम पहले जांचें व गर्मियों में धूप से बचाव रखें।'
+        zoneHi: 'Malwa Plateau Temperate Climate',
+        summerHi: 'Apr–Jun: Hot afternoons (~37–43°C); early morning & evening temple visits are comfortable.',
+        monsoonHi: 'Jul–Sep: Monsoon showers and lush greenery across Shipra–Chambal plains.',
+        winterHi: 'Nov–Feb: Mild crisp winters and clear skies; peak travel season.',
+        tipsHi: 'Check Mahakal online darshan/Bhasma Aarti slot rules ahead and stay hydrated in summer.'
       },
       bhopal: {
-        zoneHi: 'मध्य विंध्य-मालवा पठारी जलवायु',
-        summerHi: 'अप्रैल–जून: शुष्क ग्रीष्म (~36–42°C), झीलों के कारण शाम की हवा हल्की ठंडी।',
-        monsoonHi: 'जुलाई–सितंबर: अच्छी मानसूनी वर्षा (~1000–1200 मिमी); झीलें व भीमबेटका-सांची हरे-भरे।',
-        winterHi: 'नवंबर–फरवरी: सुहावनी सर्दी (~8–26°C); सुबह हल्का कोहरा संभव।',
-        tipsHi: 'झीलों व वन विहार में सुबह-शाम जाना बेहतर है; रायसेन-सांची के ऐतिहासिक स्थलों पर पानी साथ रखें।'
+        zoneHi: 'Central Vindhya–Malwa Plateau Climate',
+        summerHi: 'Apr–Jun: Dry summer days (~36–42°C) cooled slightly by lake breezes.',
+        monsoonHi: 'Jul–Sep: Abundant monsoon rainfall (~1000–1200 mm); lakes, Sanchi & Bhimbetka turn lush.',
+        winterHi: 'Nov–Feb: Pleasant winters (~8–26°C) with light morning mist near the lakes.',
+        tipsHi: 'Morning and sunset hours are best at Bhojtal/Van Vihar; carry water at Raisen & Sanchi hilltops.'
       },
       narmadapuram: {
-        zoneHi: 'नर्मदा घाटी एवं सतपुड़ा पर्वतीय जलवायु',
-        summerHi: 'अप्रैल–जून: नर्मदा मैदानी भाग गर्म, पर पचमढ़ी हिल स्टेशन अपेक्षाकृत शीतल।',
-        monsoonHi: 'जुलाई–सितंबर: सतपुड़ा पहाड़ियों में भारी मानसूनी वर्षा व अनगिनत झरने।',
-        winterHi: 'नवंबर–फरवरी: पचमढ़ी व मढ़ई में ठंडी हवा व साफ़ आसमान (~5–24°C)।',
-        tipsHi: 'मानसून में सतपुड़ा के गहरे झरनों में फिसलन से बचें और जिप्सी/सफारी परमिट पहले बुक करें।'
+        zoneHi: 'Narmada Valley & Satpura Hill Climate',
+        summerHi: 'Apr–Jun: Narmada plains get warm, while Pachmarhi hill station stays noticeably cooler.',
+        monsoonHi: 'Jul–Sep: Heavy Satpura rains feeding dozens of seasonal hill waterfalls.',
+        winterHi: 'Nov–Feb: Cool mountain breeze and crisp skies (~5–24°C) in Pachmarhi & Madhai.',
+        tipsHi: 'Watch for slippery rocks near monsoon falls in Satpura and book Madhai safari permits early.'
       },
       gwalior: {
-        zoneHi: 'उत्तरी मैदान / गिर्द जलवायु (ग्वालियर क्षेत्र)',
-        summerHi: 'अप्रैल–जून: तीव्र ग्रीष्म व लू (~40–46°C तक); दोपहर में धूप तेज़।',
-        monsoonHi: 'जुलाई–सितंबर: मानसून वर्षा (~700–900 मिमी); किलों व अभयारण्यों में हरियाली।',
-        winterHi: 'नवंबर–फरवरी: कड़ाके की सुबह की ठंड व हल्का कोहरा (~5–23°C)।',
-        tipsHi: 'किला व खुले स्मारक देखने के लिए सुबह का समय चुनें; दिसंबर-जनवरी में गर्म कपड़े अवश्य रखें।'
+        zoneHi: 'Northern Plains / Gird Climate (Gwalior Belt)',
+        summerHi: 'Apr–Jun: Intense summer heat (~40–46°C); midday sun is strong.',
+        monsoonHi: 'Jul–Sep: Monsoon rains (~700–900 mm) refreshing historic forts and sanctuaries.',
+        winterHi: 'Nov–Feb: Chilly mornings (~5–23°C) with occasional winter fog.',
+        tipsHi: 'Visit Gwalior Fort early in the morning during warm months and pack warm woolens for Dec–Jan.'
       },
       chambal: {
-        zoneHi: 'चंबल अर्ध-शुष्क मैदानी जलवायु',
-        summerHi: 'अप्रैल–जून: अत्यधिक गर्मी (~40–46°C); सुबह जल्दी यात्रा करें।',
-        monsoonHi: 'जुलाई–सितंबर: मध्यम वर्षा व चंबल-क्वारी नदियों में जलस्तर वृद्धि।',
-        winterHi: 'नवंबर–फरवरी: ठंडी सुबह व सुहावनी धूप; कूनो व बटेश्वर-मितावली घूमने का श्रेष्ठ समय।',
-        tipsHi: 'चंबल सफारी व कूनो प्रवेश समय वन विभाग के पोर्टल पर पहले जांचकर निकलें।'
+        zoneHi: 'Chambal Semi-Arid Plains Climate',
+        summerHi: 'Apr–Jun: Very hot summers (~40–46°C); plan outdoor trips early in the day.',
+        monsoonHi: 'Jul–Sep: Moderate rainfall raising Chambal and Kunwari river levels.',
+        winterHi: 'Nov–Feb: Crisp mornings and mild sunshine; best season for Kuno & Bateshwar–Mitawali.',
+        tipsHi: 'Verify Kuno safari gates and Chambal Sanctuary entry timings on Forest Dept portals before travel.'
       },
       jabalpur: {
-        zoneHi: 'महाकोशल व नर्मदा-सतपुड़ा वन जलवायु',
-        summerHi: 'अप्रैल–जून: गर्म दिन (~38–44°C), वन क्षेत्रों में शाम सुखद।',
-        monsoonHi: 'जुलाई–सितंबर: भरपूर वर्षा (~1100–1350 मिमी); धुआंधार जलप्रपात पूरे वेग पर।',
-        winterHi: 'नवंबर–फरवरी: सुहावनी सर्दी (~8–26°C); कान्हा, पेंच व भेड़ाघाट हेतु श्रेष्ठ।',
-        tipsHi: 'बरसात में भेड़ाघाट व नर्मदा घाटों पर सुरक्षा बैरिकेड के भीतर रहें।'
+        zoneHi: 'Mahakoshal & Narmada–Satpura Forest Climate',
+        summerHi: 'Apr–Jun: Warm afternoons (~38–44°C), pleasant evenings inside forested parks.',
+        monsoonHi: 'Jul–Sep: Strong monsoon rainfall (~1100–1350 mm); Dhuandhar Falls runs at peak force.',
+        winterHi: 'Nov–Feb: Comfortable cool winters (~8–26°C); prime season for Kanha, Pench & Bhedaghat.',
+        tipsHi: 'Stay behind safety railings along Bhedaghat and Narmada ghats during monsoon flows.'
       },
       sagar: {
-        zoneHi: 'बुंदेलखंड पठारी जलवायु',
-        summerHi: 'अप्रैल–जून: गर्म व शुष्क ग्रीष्म (~38–45°C)।',
-        monsoonHi: 'जुलाई–सितंबर: मानसूनी वर्षा (~900–1150 मिमी); रनेह व पांडव प्रपात सक्रिय।',
-        winterHi: 'नवंबर–फरवरी: सुहावनी ठंड (~7–25°C); खजुराहो व ओरछा यात्रा का सर्वोत्तम समय।',
-        tipsHi: 'पन्ना व नौरादेही सफारी के लिए मौसम व कोर ज़ोन खुलने की तिथियाँ पहले जांच लें।'
+        zoneHi: 'Bundelkhand Plateau Climate',
+        summerHi: 'Apr–Jun: Warm and dry summer (~38–45°C).',
+        monsoonHi: 'Jul–Sep: Monsoon showers (~900–1150 mm) activating Raneh & Pandav Falls.',
+        winterHi: 'Nov–Feb: Crisp pleasant winters (~7–25°C); best months for Khajuraho & Orchha.',
+        tipsHi: 'Verify Panna & Nauradehi safari core zone opening dates before booking.'
       },
       rewa: {
-        zoneHi: 'विंध्य-बघेलखंड पठारी जलवायु',
-        summerHi: 'अप्रैल–जून: गर्म व शुष्क (~39–45°C)।',
-        monsoonHi: 'जुलाई–सितंबर: अच्छी वर्षा (~1000–1250 मिमी); बहुती, केवटी व चचाई जलप्रपात जीवंत।',
-        winterHi: 'नवंबर–फरवरी: ठंडी रातें व सुहावने दिन (~7–25°C)।',
-        tipsHi: 'रीवा-सतना जलप्रपातों पर बरसात के दिनों में फिसलन भरी चट्टानों से दूरी बनाए रखें।'
+        zoneHi: 'Vindhya–Baghelkhand Plateau Climate',
+        summerHi: 'Apr–Jun: Hot & dry summers (~39–45°C).',
+        monsoonHi: 'Jul–Sep: Generous rain (~1000–1250 mm); Bahuti, Keoti & Chachai Falls come alive.',
+        winterHi: 'Nov–Feb: Chilly nights and bright comfortable days (~7–25°C).',
+        tipsHi: 'Maintain safe distance from cliff edges at Rewa–Satna waterfalls during monsoon.'
       },
       shahdol: {
-        zoneHi: 'पूर्वी मैकल पर्वत एवं वन जलवायु',
-        summerHi: 'अप्रैल–जून: मैदानी भाग गर्म, पर अमरकंटक पठार अपेक्षाकृत ठंडा व हरा।',
-        monsoonHi: 'जुलाई–सितंबर: उच्च वर्षा (~1200–1450 मिमी); घने जंगल व जलधाराएं।',
-        winterHi: 'नवंबर–फरवरी: अच्छी ठंड व सुबह की धुंध (~5–23°C); बांधवगढ़ व अमरकंटक हेतु श्रेष्ठ।',
-        tipsHi: 'अमरकंटक व बांधवगढ़ जाते समय सर्दियों में पर्याप्त गर्म ऊनी कपड़े साथ रखें।'
+        zoneHi: 'Eastern Maikal Hills & Forest Climate',
+        summerHi: 'Apr–Jun: Plains grow warm while Amarkantak plateau remains cooler and shaded.',
+        monsoonHi: 'Jul–Sep: High rainfall (~1200–1450 mm) across dense Maikal forests.',
+        winterHi: 'Nov–Feb: Brisk winter chill (~5–23°C); peak season for Bandhavgarh & Amarkantak.',
+        tipsHi: 'Pack heavy winter woolens when visiting Amarkantak or Bandhavgarh between November and February.'
       }
     };
     return map[divId] || map.bhopal;
@@ -876,27 +1162,27 @@
 
   function decodeWeatherCodeHi(code) {
     const c = Number(code);
-    if (c === 0) return 'साफ़ आकाश ☀️';
-    if (c === 1 || c === 2) return 'आंशिक बादल ⛅';
-    if (c === 3) return 'बादल छाए हैं ☁️';
-    if (c === 45 || c === 48) return 'कोहरा / धुंध 🌫️';
-    if (c >= 51 && c <= 57) return 'हल्की फुहारें 🌦️';
-    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'वर्षा / बौछारें 🌧️';
-    if (c >= 71 && c <= 77) return 'ओले / हिमपात 🌨️';
-    if (c >= 95) return 'गरज-चमक व आंधी ⛈️';
-    return 'स्थानीय मौसम सक्रिय 🌤️';
+    if (c === 0) return 'Clear Sky ☀️';
+    if (c === 1 || c === 2) return 'Partly Cloudy ⛅';
+    if (c === 3) return 'Overcast Clouds ☁️';
+    if (c === 45 || c === 48) return 'Fog / Mist 🌫️';
+    if (c >= 51 && c <= 57) return 'Light Drizzle 🌦️';
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'Rain / Showers 🌧️';
+    if (c >= 71 && c <= 77) return 'Sleet / Snow 🌨️';
+    if (c >= 95) return 'Thunderstorm ⛈️';
+    return 'Local Weather Active 🌤️';
   }
 
   function classifyUsAqi(aqi) {
     if (typeof aqi !== 'number' || isNaN(aqi)) {
-      return { labelHi: 'उपलब्ध नहीं', cls: 'aqi-moderate' };
+      return { labelHi: 'Unavailable', cls: 'aqi-moderate' };
     }
-    if (aqi <= 50) return { labelHi: 'अच्छा (Good)', cls: 'aqi-good' };
-    if (aqi <= 100) return { labelHi: 'मध्यम (Moderate)', cls: 'aqi-moderate' };
-    if (aqi <= 150) return { labelHi: 'संवेदनशील हेतु अस्वास्थ्यकर', cls: 'aqi-sensitive' };
-    if (aqi <= 200) return { labelHi: 'अस्वास्थ्यकर (Unhealthy)', cls: 'aqi-unhealthy' };
-    if (aqi <= 300) return { labelHi: 'अत्यधिक अस्वास्थ्यकर', cls: 'aqi-very-unhealthy' };
-    return { labelHi: 'गंभीर (Hazardous)', cls: 'aqi-very-unhealthy' };
+    if (aqi <= 50) return { labelHi: 'Good', cls: 'aqi-good' };
+    if (aqi <= 100) return { labelHi: 'Moderate', cls: 'aqi-moderate' };
+    if (aqi <= 150) return { labelHi: 'Unhealthy for Sensitive Groups', cls: 'aqi-sensitive' };
+    if (aqi <= 200) return { labelHi: 'Unhealthy', cls: 'aqi-unhealthy' };
+    if (aqi <= 300) return { labelHi: 'Very Unhealthy', cls: 'aqi-very-unhealthy' };
+    return { labelHi: 'Hazardous', cls: 'aqi-very-unhealthy' };
   }
 
   function renderDistrictSwitcherBar(activeSlug) {
@@ -913,11 +1199,9 @@
           (d.slug === activeSlug ? 'selected' : '') +
           '>' +
           (d.cityId ? '★ ' : '') +
-          escapeHtml(d.hi) +
-          ' (' +
           escapeHtml(d.en) +
-          ') — ' +
-          escapeHtml(d.divisionHi.replace(' संभाग', '')) +
+          ' — ' +
+          escapeHtml(d.divisionEn.replace(' Division', '')) +
           '</option>'
         );
       })
@@ -926,14 +1210,14 @@
     return (
       '<div class="district-switcher-bar">' +
       '<div class="district-switcher-controls">' +
-      '<label for="district-quick-switcher" style="font-weight:700;font-size:0.9rem;color:var(--indigo);white-space:nowrap;">📍 ज़िला बदलें (55 ज़िले):</label>' +
-      '<select id="district-quick-switcher" class="select-control" aria-label="मध्य प्रदेश के किसी भी ज़िले पर जाएं">' +
+      '<label for="district-quick-switcher" style="font-weight:700;font-size:0.9rem;color:var(--indigo);white-space:nowrap;">📍 Switch District (55 Districts):</label>' +
+      '<select id="district-quick-switcher" class="select-control" aria-label="Jump to any Madhya Pradesh district">' +
       optionsHtml +
       '</select>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-      '<a href="#districts" class="btn btn-outline btn-sm">🗺️ सभी 55 ज़िले व नक्शा</a>' +
-      '<a href="#road-report" class="btn btn-secondary btn-sm">🚧 सड़क रिपोर्ट</a>' +
+      '<a href="#districts" class="btn btn-outline btn-sm">🗺️ All 55 Districts &amp; Map</a>' +
+      '<a href="#road-report" class="btn btn-secondary btn-sm">🚧 Road Report</a>' +
       '</div>' +
       '</div>'
     );
@@ -963,24 +1247,24 @@
     const cached = slug ? getCachedEnv(slug) : null;
 
     let metricsHtml = '';
-    let updateBadge = '<span class="badge badge-verify-pending">⏳ लाइव अपडेट जाँच जारी...</span>';
-    let lastUpdatedLabel = 'लाइव डेटा जांचा जा रहा है...';
+    let updateBadge = '<span class="badge badge-verify-pending">⏳ Checking live updates...</span>';
+    let lastUpdatedLabel = 'Checking live weather/AQI feed...';
 
     if (!cached || cached.status === 'loading') {
       metricsHtml =
         '<div class="notice-box notice-guide">' +
         '<span>🌤️</span>' +
-        '<div><strong>दैनिक मौसम व वायु गुणवत्ता (AQI) लोड हो रहा है...</strong> ' +
-        escapeHtml(dist ? dist.hi : '') +
-        ' के अक्षांश/देशांतर के आधार पर Open-Meteo से ताज़ा तापमान, वर्षा और प्रदूषण स्तर प्राप्त किया जा रहा है।</div>' +
+        '<div><strong>Loading daily weather &amp; air quality (AQI)...</strong> Fetching live temperature, rainfall, and air quality data for ' +
+        escapeHtml(dist ? (dist.en || dist.hi) : 'this district') +
+        ' from Open-Meteo based on coordinates.</div>' +
         '</div>';
     } else if (cached.status === 'error' || (!cached.weather && !cached.aqi)) {
-      updateBadge = '<span class="badge badge-verify-pending">⚠️ लाइव डेटा अनुपलब्ध</span>';
-      lastUpdatedLabel = 'अभी उपलब्ध नहीं (नेटवर्क अनुपलब्ध या ऑफ़लाइन)';
+      updateBadge = '<span class="badge badge-verify-pending">⚠️ Live data unavailable</span>';
+      lastUpdatedLabel = 'Unavailable right now (offline or network restricted)';
       metricsHtml =
         '<div class="notice-box notice-verify">' +
         '<span>⚠️</span>' +
-        '<div><strong>लाइव दैनिक मौसम / वायु गुणवत्ता (AQI) डेटा अभी उपलब्ध नहीं है:</strong> वर्तमान में ऑफ़लाइन या नेटवर्क सीमा के कारण लाइव आँकड़े प्राप्त नहीं हो सके — वेबसाइट कोई भी काल्पनिक आँकड़ा नहीं दिखाती। कृपया नीचे दिए आधिकारिक <strong>IMD मौसम</strong> व <strong>CPCB AQI</strong> पोर्टल पर देखें या पुनः प्रयास करें।</div>' +
+        '<div><strong>Live daily weather / AQI data is currently unavailable:</strong> Offline or network limits prevented live retrieval — placeholder numbers are never invented. Please check official <strong>IMD Weather</strong> and <strong>CPCB AQI</strong> portals below or retry.</div>' +
         '</div>';
     } else {
       const w = cached.weather;
@@ -988,45 +1272,45 @@
       const aqiInfo = a && typeof a.aqi === 'number' ? classifyUsAqi(a.aqi) : null;
       const hasBoth = Boolean(w && a);
       updateBadge = hasBoth
-        ? '<span class="badge badge-verified">● लाइव दैनिक अपडेट</span>'
-        : '<span class="badge badge-verify-pending">आंशिक लाइव डेटा</span>';
+        ? '<span class="badge badge-verified">● Live Daily Update</span>'
+        : '<span class="badge badge-verify-pending">Partial Live Data</span>';
       lastUpdatedLabel = cached.fetchedAtLabel || LAST_UPDATED_GLOBAL;
 
       metricsHtml =
         '<div class="env-metrics-grid">' +
         '<div class="env-metric-tile">' +
-        '<span class="env-metric-label">🌡️ तापमान व मौसम (Weather)</span>' +
+        '<span class="env-metric-label">🌡️ Temperature &amp; Weather</span>' +
         (w && typeof w.temp === 'number'
           ? '<span class="env-metric-value">' + w.temp.toFixed(1) + '°C</span>' +
             '<span class="env-metric-sub">' + escapeHtml(decodeWeatherCodeHi(w.weatherCode)) + '</span>' +
-            '<span class="env-metric-sub text-muted">महसूस: ' +
-            (typeof w.feelsLike === 'number' ? w.feelsLike.toFixed(1) + '°C' : 'उपलब्ध नहीं') +
+            '<span class="env-metric-sub text-muted">Feels like: ' +
+            (typeof w.feelsLike === 'number' ? w.feelsLike.toFixed(1) + '°C' : 'Unavailable') +
             (typeof w.minTemp === 'number' && typeof w.maxTemp === 'number'
-              ? ' • आज: ' + w.minTemp.toFixed(0) + '°–' + w.maxTemp.toFixed(0) + '°C'
+              ? ' • Today: ' + w.minTemp.toFixed(0) + '°–' + w.maxTemp.toFixed(0) + '°C'
               : '') +
             '</span>'
-          : '<span class="env-metric-value" style="font-size:1rem;">उपलब्ध नहीं</span><span class="env-metric-sub text-muted">IMD पोर्टल पर देखें</span>') +
+          : '<span class="env-metric-value" style="font-size:1rem;">Unavailable</span><span class="env-metric-sub text-muted">Check IMD portal</span>') +
         '</div>' +
 
         '<div class="env-metric-tile">' +
-        '<span class="env-metric-label">🌧️ वर्षा, नमी व हवा (Rainfall & Wind)</span>' +
+        '<span class="env-metric-label">🌧️ Rainfall, Humidity &amp; Wind</span>' +
         (w
           ? '<span class="env-metric-value">' +
-            (typeof w.dailyRain === 'number' ? w.dailyRain.toFixed(1) + ' mm' : 'उपलब्ध नहीं') +
+            (typeof w.dailyRain === 'number' ? w.dailyRain.toFixed(1) + ' mm' : 'Unavailable') +
             '</span>' +
-            '<span class="env-metric-sub">आज की कुल वर्षा' +
-            (typeof w.currentRain === 'number' ? ' (अभी: ' + w.currentRain.toFixed(1) + ' mm)' : '') +
+            '<span class="env-metric-sub">Daily total rainfall' +
+            (typeof w.currentRain === 'number' ? ' (now: ' + w.currentRain.toFixed(1) + ' mm)' : '') +
             '</span>' +
-            '<span class="env-metric-sub text-muted">नमी: ' +
+            '<span class="env-metric-sub text-muted">Humidity: ' +
             (typeof w.humidity === 'number' ? w.humidity + '%' : 'N/A') +
-            ' • हवा: ' +
+            ' • Wind: ' +
             (typeof w.windSpeed === 'number' ? w.windSpeed.toFixed(0) + ' km/h' : 'N/A') +
             '</span>'
-          : '<span class="env-metric-value" style="font-size:1rem;">उपलब्ध नहीं</span>') +
+          : '<span class="env-metric-value" style="font-size:1rem;">Unavailable</span>') +
         '</div>' +
 
         '<div class="env-metric-tile">' +
-        '<span class="env-metric-label">💨 वायु गुणवत्ता (Air Quality — US AQI)</span>' +
+        '<span class="env-metric-label">💨 Air Quality (US AQI)</span>' +
         (a && typeof a.aqi === 'number'
           ? '<span class="env-metric-value">' + Math.round(a.aqi) + ' AQI</span>' +
             '<span class="aqi-pill ' + escapeHtml(aqiInfo.cls) + '">' + escapeHtml(aqiInfo.labelHi) + '</span>' +
@@ -1035,20 +1319,20 @@
             ' • PM10: ' +
             (typeof a.pm10 === 'number' ? a.pm10.toFixed(1) : 'N/A') +
             ' µg/m³</span>'
-          : '<span class="env-metric-value" style="font-size:1rem;">उपलब्ध नहीं</span><span class="env-metric-sub text-muted">CPCB पोर्टल पर देखें</span>') +
+          : '<span class="env-metric-value" style="font-size:1rem;">Unavailable</span><span class="env-metric-sub text-muted">Check CPCB portal</span>') +
         '</div>' +
 
         '<div class="env-metric-tile">' +
-        '<span class="env-metric-label">🧪 प्रदूषण गैसें (Pollution Detail)</span>' +
+        '<span class="env-metric-label">🧪 Pollutants Detail</span>' +
         (a
-          ? '<span class="env-metric-value" style="font-size:1.02rem;">NO₂ / O₃ स्तर</span>' +
+          ? '<span class="env-metric-value" style="font-size:1.02rem;">NO₂ / O₃ Levels</span>' +
             '<span class="env-metric-sub">NO₂: ' +
-            (typeof a.no2 === 'number' ? a.no2.toFixed(1) + ' µg/m³' : 'उपलब्ध नहीं') +
+            (typeof a.no2 === 'number' ? a.no2.toFixed(1) + ' µg/m³' : 'Unavailable') +
             '</span>' +
-            '<span class="env-metric-sub">ओज़ोन (O₃): ' +
-            (typeof a.o3 === 'number' ? a.o3.toFixed(1) + ' µg/m³' : 'उपलब्ध नहीं') +
+            '<span class="env-metric-sub">Ozone (O₃): ' +
+            (typeof a.o3 === 'number' ? a.o3.toFixed(1) + ' µg/m³' : 'Unavailable') +
             '</span>'
-          : '<span class="env-metric-value" style="font-size:1rem;">उपलब्ध नहीं</span><span class="env-metric-sub text-muted">लाइव स्टेशन विवरण अनुपलब्ध</span>') +
+          : '<span class="env-metric-value" style="font-size:1rem;">Unavailable</span><span class="env-metric-sub text-muted">Live station metrics unavailable</span>') +
         '</div>' +
         '</div>';
     }
@@ -1056,33 +1340,33 @@
     return (
       '<div class="district-env-head">' +
       '<div>' +
-      '<h2>🌤️ दैनिक मौसम, वर्षा, वायु गुणवत्ता (AQI) व स्थानीय जलवायु</h2>' +
+      '<h2>🌤️ Daily Weather, Rainfall, Air Quality (AQI) &amp; Local Climate</h2>' +
       '<p class="text-muted" style="margin:0;font-size:0.88rem;">' +
       escapeHtml(climate.zoneHi) +
-      (dist && dist.mapCoords ? ' • निर्देशांक: ' + dist.mapCoords.lat.toFixed(2) + '°N, ' + dist.mapCoords.lng.toFixed(2) + '°E' : '') +
+      (dist && dist.mapCoords ? ' • Coordinates: ' + dist.mapCoords.lat.toFixed(2) + '°N, ' + dist.mapCoords.lng.toFixed(2) + '°E' : '') +
       '</p>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
       updateBadge +
       '<button type="button" id="env-refresh-btn" class="btn btn-outline btn-sm" data-env-slug="' +
       escapeHtml(slug) +
-      '">🔄 ताज़ा करें</button>' +
+      '">🔄 Refresh</button>' +
       '</div>' +
       '</div>' +
 
       metricsHtml +
 
       '<div class="climate-strip">' +
-      '<div><strong>☀️ ग्रीष्म ऋतु:</strong> ' + escapeHtml(climate.summerHi) + '</div>' +
-      '<div><strong>🌧️ मानसून व वर्षा:</strong> ' + escapeHtml(climate.monsoonHi) + '</div>' +
-      '<div><strong>❄️ शीत ऋतु व सलाह:</strong> ' + escapeHtml(climate.winterHi) + '</div>' +
+      '<div><strong>☀️ Summer:</strong> ' + escapeHtml(climate.summerHi) + '</div>' +
+      '<div><strong>🌧️ Monsoon &amp; Rain:</strong> ' + escapeHtml(climate.monsoonHi) + '</div>' +
+      '<div><strong>❄️ Winter &amp; Guide:</strong> ' + escapeHtml(climate.winterHi) + '</div>' +
       '</div>' +
 
       '<div class="env-footer-bar">' +
-      '<span>🕒 <strong>अंतिम दैनिक अपडेट:</strong> ' + escapeHtml(lastUpdatedLabel) + ' (स्रोत: Open-Meteo लाइव मौसम/वायु मॉडल)</span>' +
+      '<span>🕒 <strong>Last daily update:</strong> ' + escapeHtml(lastUpdatedLabel) + ' (Source: Open-Meteo live weather &amp; air model)</span>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-      '<a href="https://mausam.imd.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌡️ IMD मौसम पोर्टल</a>' +
-      '<a href="https://airquality.cpcb.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">💨 CPCB AQI पोर्टल</a>' +
+      '<a href="https://mausam.imd.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌡️ IMD Weather Portal</a>' +
+      '<a href="https://airquality.cpcb.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">💨 CPCB AQI Portal</a>' +
       '</div>' +
       '</div>'
     );
@@ -1171,7 +1455,7 @@
         };
       }
 
-      const nowLabel = new Date().toLocaleString('hi-IN', {
+      const nowLabel = new Date().toLocaleString('en-IN', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -1207,55 +1491,55 @@
   }
 
   const PLACE_SPECIFIC_PHOTOS = {
-    'indore-rajwada': { src: 'assets/photos/rajwada-indore.jpg', caption: 'Wikimedia: राजवाड़ा पैलेस, इंदौर', isExact: true },
-    'indore-lalbagh': { src: 'assets/photos/lalbagh-indore.jpg', caption: 'Wikimedia: लाल बाग पैलेस, इंदौर', isExact: true },
-    'place-gwalior-fort': { src: 'assets/photos/gwalior-fort.jpg', caption: 'Wikimedia: ग्वालियर किला', isExact: true },
-    'place-sanchi': { src: 'assets/photos/sanchi-stupa.jpg', caption: 'Wikimedia: सांची स्तूप', isExact: true },
-    'place-khajuraho': { src: 'assets/photos/khajuraho-temples.jpg', caption: 'Wikimedia: खजुराहो मंदिर समूह', isExact: true },
-    'place-mandu': { src: 'assets/photos/jahaz-mahal-mandu.jpg', caption: 'Wikimedia: जहाज़ महल, मांडू', isExact: true },
-    'place-orchha': { src: 'assets/photos/orchha-palace.jpg', caption: 'Wikimedia: ओरछा महल व मंदिर', isExact: true },
-    'place-mahakal': { src: 'assets/photos/mahakaleshwar-ujjain.jpg', caption: 'Wikimedia: श्री महाकालेश्वर मंदिर', isExact: true },
-    'place-omkareshwar': { src: 'assets/photos/temple-mp.jpg', caption: 'Wikimedia: ओंकारेश्वर मंदिर, खंडवा', isExact: true },
-    'place-chanderi': { src: 'assets/photos/chanderi-fort.jpg', caption: 'Wikimedia: चंदेरी किला', isExact: true },
-    'place-bandhavgarh': { src: 'assets/photos/bandhavgarh-park.jpg', caption: 'Wikimedia: बांधवगढ़ नेशनल पार्क', isExact: true },
-    'place-kanha': { src: 'assets/photos/wildlife-mp.jpg', caption: 'Wikimedia: कान्हा राष्ट्रीय उद्यान', isExact: true },
-    'place-dhuandhar': { src: 'assets/photos/nature-mp.jpg', caption: 'Wikimedia: धुआंधार जलप्रपात, भेड़ाघाट', isExact: true },
-    'place-mitawali-bateshwar': { src: 'assets/photos/hidden-gem-mp.jpg', caption: 'Wikimedia: मितावली चौसठ योगिनी मंदिर', isExact: true },
-    'place-pachmarhi': { src: 'assets/photos/hotel-resort-mp.jpg', caption: 'Wikimedia: पचमढ़ी सतपुड़ा घाटी', isExact: true },
-    'place-bhojtal': { src: 'assets/photos/upper-lake-bhopal.jpg', caption: 'Wikimedia: बड़ा तालाब (भोजताल), भोपाल', isExact: true },
-    'place-tribal-museum': { src: 'assets/photos/tribal-museum-bhopal.jpg', caption: 'Wikimedia: जनजातीय संग्रहालय, भोपाल', isExact: true },
-    'indore-kanchmandir': { src: 'assets/photos/kanch-mandir-indore.jpg', caption: 'Wikimedia: कांच मंदिर, इंदौर', isExact: true },
-    'indore-sarafa': { src: 'assets/photos/sarafa-indore.jpg', caption: 'Wikimedia: सराफा बाज़ार, इंदौर', isExact: true },
-    'rest-sarafa-indore': { src: 'assets/photos/sarafa-indore.jpg', caption: 'Wikimedia: सराफा बाज़ार, इंदौर', isExact: true },
-    'indore-chappan': { src: 'assets/photos/chappan-dukan-indore.jpg', caption: 'Wikimedia: छप्पन दुकान, इंदौर', isExact: true },
-    'rest-chappan-indore': { src: 'assets/photos/chappan-dukan-indore.jpg', caption: 'Wikimedia: छप्पन दुकान, इंदौर', isExact: true },
-    'dish-poha-jalebi': { src: 'assets/photos/food-street-mp.jpg', caption: 'Wikimedia: इंदौरी पोहा-जलेबी', isExact: true },
-    'place-bhimbetka': { src: 'assets/photos/bhimbetka.jpg', caption: 'Wikimedia: भीमबेटका शैलाश्रय', isExact: true },
-    'place-maheshwar': { src: 'assets/photos/maheshwar.jpg', caption: 'Wikimedia: महेश्वर किला व नर्मदा घाट', isExact: true },
-    'place-bhojpur': { src: 'assets/photos/bhojpur-temple.jpg', caption: 'Wikimedia: भोजेश्वर मंदिर, भोजपुर', isExact: true },
-    'place-patalpani': { src: 'assets/photos/patalpani.jpg', caption: 'Wikimedia: पातालपानी जलप्रपात', isExact: true },
-    'place-patalkot': { src: 'assets/photos/patalkot.jpg', caption: 'Wikimedia: पातालकोट घाटी, छिंदवाड़ा', isExact: true },
-    'place-kakanmath': { src: 'assets/photos/kakanmath.jpg', caption: 'Wikimedia: ककनमठ मंदिर, मुरैना', isExact: true },
-    'place-pench': { src: 'assets/photos/pench.jpg', caption: 'Wikimedia: पेंच राष्ट्रीय उद्यान', isExact: true },
-    'place-panna': { src: 'assets/photos/panna.jpg', caption: 'Wikimedia: पन्ना राष्ट्रीय उद्यान व केन घाटी', isExact: true },
-    'place-kuno': { src: 'assets/photos/kuno.jpg', caption: 'Wikimedia: कूनो राष्ट्रीय उद्यान', isExact: true },
-    'place-chitrakoot': { src: 'assets/photos/chitrakoot.jpg', caption: 'Wikimedia: चित्रकूट रामघाट', isExact: true },
-    'place-amarkantak': { src: 'assets/photos/amarkantak.jpg', caption: 'Wikimedia: अमरकंटक नर्मदा उद्गम क्षेत्र', isExact: true },
-    'place-gujari-mahal': { src: 'assets/photos/gujari-mahal.jpg', caption: 'Wikimedia: गुजरी महल संग्रहालय, ग्वालियर', isExact: true },
-    'edu-iit-indore': { src: 'assets/photos/iit-indore.jpg', caption: 'Wikimedia: IIT इंदौर परिसर', isExact: true },
-    'edu-iim-indore': { src: 'assets/photos/iim-indore.jpg', caption: 'Wikimedia: IIM इंदौर परिसर', isExact: true },
-    'edu-daly-indore': { src: 'assets/photos/daly-college.jpg', caption: 'Wikimedia: डेली कॉलेज, इंदौर', isExact: true },
-    'edu-manit-bhopal': { src: 'assets/photos/manit-bhopal.jpg', caption: 'Wikimedia: MANIT भोपाल भवन', isExact: true },
-    'edu-aiims-bhopal-edu': { src: 'assets/photos/aiims-bhopal.jpg', caption: 'Wikimedia: AIIMS भोपाल', isExact: true },
-    'hosp-aiims-bhopal': { src: 'assets/photos/aiims-bhopal.jpg', caption: 'Wikimedia: AIIMS भोपाल', isExact: true },
-    'edu-dhsgsu-sagar': { src: 'assets/photos/dhsgsu-sagar.jpg', caption: 'Wikimedia: डॉ. हरीसिंह गौर वि.वि., सागर', isExact: true },
-    'edu-iiitm-gwalior': { src: 'assets/photos/iiitm-gwalior.jpg', caption: 'Wikimedia: ABV-IIITM ग्वालियर', isExact: true },
-    'edu-iiitdm-jabalpur': { src: 'assets/photos/iiitdm-jabalpur.jpg', caption: 'Wikimedia: PDPM IIITDM जबलपुर', isExact: true },
-    'edu-mits-gwalior': { src: 'assets/photos/mits-gwalior.jpg', caption: 'Wikimedia: MITS ग्वालियर', isExact: true },
-    'edu-rgpv-bhopal': { src: 'assets/photos/rgpv-bhopal.jpg', caption: 'Wikimedia: RGPV भोपाल', isExact: true },
-    'edu-iiser-bhopal': { src: 'assets/photos/iiser-bhopal.jpg', caption: 'Wikimedia: IISER भोपाल परिसर', isExact: true },
-    'edu-jec-jabalpur': { src: 'assets/photos/jec-jabalpur.jpg', caption: 'Wikimedia: जबलपुर इंजीनियरिंग कॉलेज (JEC)', isExact: true },
-    'hotel-taj-usha-kiran-gwalior': { src: 'assets/photos/hotel-heritage-mp.jpg', caption: 'Wikimedia: ताज उषा किरण पैलेस, ग्वालियर', isExact: true }
+    'indore-rajwada': { src: 'assets/photos/rajwada-indore.jpg', caption: 'Wikimedia: Rajwada Palace, Indore', isExact: true },
+    'indore-lalbagh': { src: 'assets/photos/lalbagh-indore.jpg', caption: 'Wikimedia: Lal Bagh Palace, Indore', isExact: true },
+    'place-gwalior-fort': { src: 'assets/photos/gwalior-fort.jpg', caption: 'Wikimedia: Gwalior Fort', isExact: true },
+    'place-sanchi': { src: 'assets/photos/sanchi-stupa.jpg', caption: 'Wikimedia: Sanchi Stupa', isExact: true },
+    'place-khajuraho': { src: 'assets/photos/khajuraho-temples.jpg', caption: 'Wikimedia: Khajuraho Temples', isExact: true },
+    'place-mandu': { src: 'assets/photos/jahaz-mahal-mandu.jpg', caption: 'Wikimedia: Jahaz Mahal, Mandu', isExact: true },
+    'place-orchha': { src: 'assets/photos/orchha-palace.jpg', caption: 'Wikimedia: Orchha Heritage Town', isExact: true },
+    'place-mahakal': { src: 'assets/photos/mahakaleshwar-ujjain.jpg', caption: 'Wikimedia: Mahakaleshwar Temple, Ujjain', isExact: true },
+    'place-omkareshwar': { src: 'assets/photos/temple-mp.jpg', caption: 'Wikimedia: Omkareshwar Temple, Khandwa', isExact: true },
+    'place-chanderi': { src: 'assets/photos/chanderi-fort.jpg', caption: 'Wikimedia: Chanderi Fort', isExact: true },
+    'place-bandhavgarh': { src: 'assets/photos/bandhavgarh-park.jpg', caption: 'Wikimedia: Bandhavgarh National Park', isExact: true },
+    'place-kanha': { src: 'assets/photos/wildlife-mp.jpg', caption: 'Wikimedia: Kanha National Park', isExact: true },
+    'place-dhuandhar': { src: 'assets/photos/nature-mp.jpg', caption: 'Wikimedia: Dhuandhar Falls, Bhedaghat', isExact: true },
+    'place-mitawali-bateshwar': { src: 'assets/photos/hidden-gem-mp.jpg', caption: 'Wikimedia: Mitawali Chausath Yogini Temple', isExact: true },
+    'place-pachmarhi': { src: 'assets/photos/hotel-resort-mp.jpg', caption: 'Wikimedia: Pachmarhi Satpura Valley', isExact: true },
+    'place-bhojtal': { src: 'assets/photos/upper-lake-bhopal.jpg', caption: 'Wikimedia: Upper Lake (Bhojtal), Bhopal', isExact: true },
+    'place-tribal-museum': { src: 'assets/photos/tribal-museum-bhopal.jpg', caption: 'Wikimedia: MP Tribal Museum, Bhopal', isExact: true },
+    'indore-kanchmandir': { src: 'assets/photos/kanch-mandir-indore.jpg', caption: 'Wikimedia: Kanch Mandir, Indore', isExact: true },
+    'indore-sarafa': { src: 'assets/photos/sarafa-indore.jpg', caption: 'Wikimedia: Sarafa Bazaar, Indore', isExact: true },
+    'rest-sarafa-indore': { src: 'assets/photos/sarafa-indore.jpg', caption: 'Wikimedia: Sarafa Bazaar, Indore', isExact: true },
+    'indore-chappan': { src: 'assets/photos/chappan-dukan-indore.jpg', caption: 'Wikimedia: Chappan Dukan, Indore', isExact: true },
+    'rest-chappan-indore': { src: 'assets/photos/chappan-dukan-indore.jpg', caption: 'Wikimedia: Chappan Dukan, Indore', isExact: true },
+    'dish-poha-jalebi': { src: 'assets/photos/food-street-mp.jpg', caption: 'Wikimedia: Indori Poha & Jalebi', isExact: true },
+    'place-bhimbetka': { src: 'assets/photos/bhimbetka.jpg', caption: 'Wikimedia: Bhimbetka Rock Shelters', isExact: true },
+    'place-maheshwar': { src: 'assets/photos/maheshwar.jpg', caption: 'Wikimedia: Maheshwar Fort & Narmada Ghats', isExact: true },
+    'place-bhojpur': { src: 'assets/photos/bhojpur-temple.jpg', caption: 'Wikimedia: Bhojeshwar Temple, Bhojpur', isExact: true },
+    'place-patalpani': { src: 'assets/photos/patalpani.jpg', caption: 'Wikimedia: Patalpani Waterfall, Indore', isExact: true },
+    'place-patalkot': { src: 'assets/photos/patalkot.jpg', caption: 'Wikimedia: Patalkot Valley, Chhindwara', isExact: true },
+    'place-kakanmath': { src: 'assets/photos/kakanmath.jpg', caption: 'Wikimedia: Kakanmath Temple, Morena', isExact: true },
+    'place-pench': { src: 'assets/photos/pench.jpg', caption: 'Wikimedia: Pench National Park', isExact: true },
+    'place-panna': { src: 'assets/photos/panna.jpg', caption: 'Wikimedia: Panna National Park & Ken Gorge', isExact: true },
+    'place-kuno': { src: 'assets/photos/kuno.jpg', caption: 'Wikimedia: Kuno National Park', isExact: true },
+    'place-chitrakoot': { src: 'assets/photos/chitrakoot.jpg', caption: 'Wikimedia: Chitrakoot Ramghat', isExact: true },
+    'place-amarkantak': { src: 'assets/photos/amarkantak.jpg', caption: 'Wikimedia: Amarkantak Narmada Origin', isExact: true },
+    'place-gujari-mahal': { src: 'assets/photos/gujari-mahal.jpg', caption: 'Wikimedia: Gujari Mahal Museum, Gwalior', isExact: true },
+    'edu-iit-indore': { src: 'assets/photos/iit-indore.jpg', caption: 'Wikimedia: IIT Indore Campus', isExact: true },
+    'edu-iim-indore': { src: 'assets/photos/iim-indore.jpg', caption: 'Wikimedia: IIM Indore Campus', isExact: true },
+    'edu-daly-indore': { src: 'assets/photos/daly-college.jpg', caption: 'Wikimedia: The Daly College, Indore', isExact: true },
+    'edu-manit-bhopal': { src: 'assets/photos/manit-bhopal.jpg', caption: 'Wikimedia: MANIT Bhopal Building', isExact: true },
+    'edu-aiims-bhopal-edu': { src: 'assets/photos/aiims-bhopal.jpg', caption: 'Wikimedia: AIIMS Bhopal', isExact: true },
+    'hosp-aiims-bhopal': { src: 'assets/photos/aiims-bhopal.jpg', caption: 'Wikimedia: AIIMS Bhopal', isExact: true },
+    'edu-dhsgsu-sagar': { src: 'assets/photos/dhsgsu-sagar.jpg', caption: 'Wikimedia: Dr. Hari Singh Gour Univ, Sagar', isExact: true },
+    'edu-iiitm-gwalior': { src: 'assets/photos/iiitm-gwalior.jpg', caption: 'Wikimedia: ABV-IIITM Gwalior', isExact: true },
+    'edu-iiitdm-jabalpur': { src: 'assets/photos/iiitdm-jabalpur.jpg', caption: 'Wikimedia: PDPM IIITDM Jabalpur', isExact: true },
+    'edu-mits-gwalior': { src: 'assets/photos/mits-gwalior.jpg', caption: 'Wikimedia: MITS Gwalior', isExact: true },
+    'edu-rgpv-bhopal': { src: 'assets/photos/rgpv-bhopal.jpg', caption: 'Wikimedia: RGPV Bhopal', isExact: true },
+    'edu-iiser-bhopal': { src: 'assets/photos/iiser-bhopal.jpg', caption: 'Wikimedia: IISER Bhopal Campus', isExact: true },
+    'edu-jec-jabalpur': { src: 'assets/photos/jec-jabalpur.jpg', caption: 'Wikimedia: Jabalpur Engineering College (JEC)', isExact: true },
+    'hotel-taj-usha-kiran-gwalior': { src: 'assets/photos/hotel-heritage-mp.jpg', caption: 'Wikimedia: Taj Usha Kiran Palace, Gwalior', isExact: true }
   };
 
   function getCachedGmapsPhoto(id) {
@@ -1276,7 +1560,7 @@
     if (itemId) {
       const gmUrl = getCachedGmapsPhoto(itemId);
       if (gmUrl) {
-        return { src: gmUrl, caption: '📸 Google Maps लाइव फ़ोटो', isGoogleMaps: true };
+        return { src: gmUrl, caption: '📸 Google Maps Live Photo', isGoogleMaps: true };
       }
       if (PLACE_SPECIFIC_PHOTOS[itemId]) {
         return PLACE_SPECIFIC_PHOTOS[itemId];
@@ -1294,25 +1578,25 @@
       return {
         isPlaceholder: true,
         icon: iconMap[subCatOrKind] || '🏞️',
-        caption: 'सत्यापित फ़ोटो हेतु Google Maps देखें या API कुंजी जोड़ें'
+        caption: 'View verified listing photos on Google Maps or add a Places API key'
       };
     }
     if (kind === 'restaurants') {
       return {
         isPlaceholder: true,
         icon: subCatOrKind === 'street_food' ? '🍢' : '🍽️',
-        caption: 'व्यंजन व स्थान की वास्तविक फ़ोटो Google Maps पर देखें'
+        caption: 'View authentic food & storefront photos on Google Maps'
       };
     }
     if (kind === 'hotels') {
       return {
         isPlaceholder: true,
         icon: subCatOrKind === 'resort' ? '🏕️' : subCatOrKind === 'guesthouse' ? '🛏️' : '🏨',
-        caption: 'कमरे व संपत्ति की वास्तविक फ़ोटो Google Maps पर देखें'
+        caption: 'View property & room photos on Google Maps'
       };
     }
     if (kind === 'education') {
-      return { isPlaceholder: true, icon: '🎓', caption: 'परिसर की वास्तविक फ़ोटो Google Maps पर देखें (या API कुंजी जोड़ें)' };
+      return { isPlaceholder: true, icon: '🎓', caption: 'View campus photos on Google Maps (or add API key)' };
     }
     if (kind === 'hospitals') {
       return null;
@@ -1327,13 +1611,13 @@
         '<div class="card-media-side" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;gap:6px;">' +
         '<span style="font-size:2rem;" aria-hidden="true">' + escapeHtml(photoInfo.icon || '📸') + '</span>' +
         '<span style="font-size:0.78rem;color:var(--text-muted);line-height:1.35;">' + escapeHtml(photoInfo.caption) + '</span>' +
-        '<a href="' + escapeHtml(fallbackHref || item.mapUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:0.74rem;padding:4px 8px;">📸 Maps पर देखें ↗</a>' +
+        '<a href="' + escapeHtml(fallbackHref || item.mapUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="font-size:0.74rem;padding:4px 8px;">📸 View on Maps ↗</a>' +
         '</div>'
       );
     }
     return (
       '<div class="card-media-side">' +
-      '<img data-gmaps-photo-id="' + escapeHtml(item.id) + '" src="' + escapeHtml(photoInfo.src) + '" alt="' + escapeHtml(item.nameHi) + '" class="card-photo" loading="lazy" />' +
+      '<img data-gmaps-photo-id="' + escapeHtml(item.id) + '" src="' + escapeHtml(photoInfo.src) + '" alt="' + escapeHtml(item.nameEn || item.nameHi) + '" class="card-photo" loading="lazy" />' +
       '<span class="card-photo-caption" data-gmaps-cap-id="' + escapeHtml(item.id) + '">' + escapeHtml(photoInfo.caption) + '</span>' +
       '</div>'
     );
@@ -1345,22 +1629,22 @@
       '<div class="gmaps-photo-bar">' +
       '<div>' +
       (hasKey
-        ? '<span>📸 <strong>Google Maps Places API सक्रिय:</strong> होटल, कॉलेज व पर्यटन स्थलों के लाइव Google Maps फ़ोटो लोड किए जा रहे हैं।</span>'
-        : '<span>📸 <strong>Google Maps फ़ोटो स्थिति:</strong> बिना Google Places API कुंजी के Google Maps से सीधे लाइव फ़ोटो स्वचालित लोड नहीं हो सकते — अभी प्रमुख स्थानों के सत्यापित <strong>Wikimedia Commons</strong> वास्तविक फ़ोटो और सीधे Google Maps फ़ोटो लिंक दिखाए जा रहे हैं।</span>') +
+        ? '<span>📸 <strong>Google Maps Places API Active:</strong> Live photos are being fetched for listed hotels, colleges, and attractions.</span>'
+        : '<span>📸 <strong>Photo Verification Status:</strong> Live Google Maps photos require a Places API key; key landmarks show verified <strong>Wikimedia Commons</strong> photos with direct Google Maps links for all listings.</span>') +
       '</div>' +
       '<button type="button" id="toggle-gmaps-key-btn" class="btn btn-outline btn-sm">' +
-      (hasKey ? '🔑 Google Maps API कुंजी बदलें' : '🗝️ Google Maps API कुंजी जोड़ें') +
+      (hasKey ? '🔑 Update Places API Key' : '🗝️ Add Google Places API Key') +
       '</button>' +
       '</div>' +
       (state.gmapsKeyPanelOpen
         ? '<div class="gmaps-key-box" id="gmaps-key-panel">' +
-          '<label for="gmaps-key-input" style="font-weight:700;font-size:0.86rem;color:var(--indigo);">Google Cloud Places API (New) Key (केवल आपके ब्राउज़र में सुरक्षित रहेगी):</label>' +
+          '<label for="gmaps-key-input" style="font-weight:700;font-size:0.86rem;color:var(--indigo);">Google Cloud Places API (New) Key (stored locally in your browser only):</label>' +
           '<div class="gmaps-key-row">' +
-          '<input id="gmaps-key-input" type="password" class="input-control" placeholder="AIza... Google Places API (New) Key दर्ज करें" value="' + escapeHtml(state.gmapsApiKey) + '" autocomplete="off" />' +
-          '<button type="button" id="gmaps-key-save-btn" class="btn btn-primary btn-sm">सेव करें व फ़ोटो लाएं</button>' +
-          (hasKey ? '<button type="button" id="gmaps-key-clear-btn" class="btn btn-outline btn-sm">हटाएं</button>' : '') +
+          '<input id="gmaps-key-input" type="password" class="input-control" placeholder="Enter AIza... Google Places API (New) Key" value="' + escapeHtml(state.gmapsApiKey) + '" autocomplete="off" />' +
+          '<button type="button" id="gmaps-key-save-btn" class="btn btn-primary btn-sm">Save &amp; Load Photos</button>' +
+          (hasKey ? '<button type="button" id="gmaps-key-clear-btn" class="btn btn-outline btn-sm">Remove</button>' : '') +
           '</div>' +
-          '<small class="text-muted">नोट: Google Cloud Console में “Places API (New)” सक्षम होना आवश्यक है।</small>' +
+          '<small class="text-muted">Note: Enable “Places API (New)” in Google Cloud Console for automatic in-card photos.</small>' +
           '</div>'
         : '')
     );
@@ -1412,7 +1696,7 @@
           const img = document.querySelector('[data-gmaps-photo-id="' + it.id + '"]');
           const cap = document.querySelector('[data-gmaps-cap-id="' + it.id + '"]');
           if (img) img.src = mediaUrl;
-          if (cap) cap.textContent = '📸 Google Maps लाइव फ़ोटो';
+          if (cap) cap.textContent = '📸 Google Maps Live Photo';
         })
         .catch(function () {
           // keep fallback silently on individual lookup miss or invalid key
@@ -1427,13 +1711,36 @@
         '<span class="rating-pill' +
         topCls +
         '" title="' +
-        escapeHtml(item.ratingSource || 'अनुमानित सार्वजनिक रेटिंग') +
+        escapeHtml(item.ratingSource || 'Crowd-sourced public guest review average') +
         '">⭐ ' +
         item.rating.toFixed(1) +
-        ' / 5</span>'
+        ' / 5 Guest Score</span>'
       );
     }
-    return '<span class="rating-pill is-unrated">⭐ रेटिंग वेरिफाई करना बाकी</span>';
+    return '<span class="rating-pill is-unrated">⭐ Guest rating pending verification</span>';
+  }
+
+  function renderRatingMetaHtml(item) {
+    if (!item) return '';
+    const hasRating = typeof item.rating === 'number' && !isNaN(item.rating);
+    const platformUrl = item.ratingUrl || item.mapUrl || '';
+    const checkedDate = item.ratingCheckedDate || LAST_UPDATED_GLOBAL;
+    const classBadge = item.officialClassification
+      ? '<span class="class-badge">🏷️ ' + escapeHtml(item.officialClassification) + '</span>'
+      : '';
+    if (!hasRating && !classBadge) return '';
+    return (
+      '<div class="rating-meta-row">' +
+      classBadge +
+      (hasRating
+        ? '<span>Platform: ' +
+          (platformUrl
+            ? '<a href="' + escapeHtml(platformUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.ratingSource || 'Public Review Platform ↗') + '</a>'
+            : escapeHtml(item.ratingSource || 'Public Review Platform')) +
+          ' • Checked: <strong>' + escapeHtml(checkedDate) + '</strong> (scores vary by platform &amp; date)</span>'
+        : '') +
+      '</div>'
+    );
   }
 
   function sortItemsByRating(list, sortMode) {
@@ -1441,7 +1748,7 @@
     const arr = (list || []).slice();
     arr.sort(function (a, b) {
       if (mode === 'name_asc') {
-        return (a.nameHi || '').localeCompare(b.nameHi || '', 'hi');
+        return (a.nameEn || a.nameHi || '').localeCompare(b.nameEn || b.nameHi || '', 'en');
       }
       const ra = typeof a.rating === 'number' && !isNaN(a.rating) ? a.rating : null;
       const rb = typeof b.rating === 'number' && !isNaN(b.rating) ? b.rating : null;
@@ -1450,7 +1757,7 @@
       if (ra !== null && rb !== null && ra !== rb) {
         return mode === 'rating_asc' ? ra - rb : rb - ra;
       }
-      return (a.nameHi || '').localeCompare(b.nameHi || '', 'hi');
+      return (a.nameEn || a.nameHi || '').localeCompare(b.nameEn || b.nameHi || '', 'en');
     });
     return arr;
   }
@@ -1466,15 +1773,18 @@
       items.push({
         id: h.id,
         kind: 'hospitals',
-        kindLabel: '🏥 अस्पताल',
+        kindLabel: '🏥 Hospital',
         subLabel: h.category,
-        nameHi: h.nameHi,
-        nameEn: h.nameEn,
+        nameHi: h.nameEn || h.nameHi,
+        nameEn: h.nameHi || h.nameEn,
         area: h.address,
         tags: h.specialties || [],
         extraInfo: h.phone ? '📞 ' + h.phone : '',
         rating: typeof h.rating === 'number' ? h.rating : null,
         ratingSource: h.ratingSource || '',
+        ratingUrl: h.ratingUrl || h.mapUrl,
+        ratingCheckedDate: h.ratingCheckedDate || LAST_UPDATED_GLOBAL,
+        officialClassification: h.category,
         officialUrl: h.officialUrl,
         mapUrl: h.mapUrl,
         pendingNote: h.pendingNote,
@@ -1488,19 +1798,22 @@
       items.push({
         id: e.id,
         kind: 'education',
-        kindLabel: '🎓 कॉलेज / स्कूल',
+        kindLabel: '🎓 College / School',
         subLabel: e.type,
-        nameHi: e.nameHi,
-        nameEn: e.nameEn,
+        nameHi: e.nameEn || e.nameHi,
+        nameEn: e.nameHi || e.nameEn,
         area: e.cityHi,
-        openingHours: e.openingHours || 'प्रवेश व कार्यालय समय आधिकारिक पोर्टल पर देखें',
-        priceRange: e.priceRange || 'शुल्क संरचना आधिकारिक पोर्टल पर वेरिफाई करना बाकी है',
-        contact: e.contact || 'सीधा संपर्क वेबसाइट पर देखें',
+        openingHours: e.openingHours || 'Check admissions & office hours on official portal',
+        priceRange: e.priceRange || 'Fee structure pending verification on official portal',
+        contact: e.contact || 'See official website for direct contact',
         tags: e.streams || [],
         extraInfo: '',
         photoInfo: getPhotoForItem('education', e.category, e.id),
         rating: typeof e.rating === 'number' ? e.rating : null,
         ratingSource: e.ratingSource || '',
+        ratingUrl: e.ratingUrl || e.mapUrl,
+        ratingCheckedDate: e.ratingCheckedDate || LAST_UPDATED_GLOBAL,
+        officialClassification: e.type,
         officialUrl: e.officialUrl,
         mapUrl: e.mapUrl,
         pendingNote: e.pendingNote,
@@ -1511,11 +1824,12 @@
 
     (DATA.hotels || []).forEach(function (h) {
       if (h.districtSlug !== districtSlug) return;
+      const stLower = (h.subType || '').toLowerCase();
       const inferredStayKind =
         h.stayKind ||
-        ((h.subType || '').includes('रिसॉर्ट') || (h.subType || '').includes('लॉज')
+        (stLower.includes('resort') || stLower.includes('lodge')
           ? 'resort'
-          : (h.subType || '').includes('गेस्टहाउस')
+          : stLower.includes('guesthouse')
             ? 'guesthouse'
             : 'hotel');
       const isMptUnit = (h.subType || '').includes('MPSTDC') || (h.nameEn || '').includes('MPT');
@@ -1523,19 +1837,22 @@
         id: h.id,
         kind: 'hotels',
         subKind: inferredStayKind,
-        kindLabel: inferredStayKind === 'resort' ? '🏕️ रिसॉर्ट / लॉज' : inferredStayKind === 'guesthouse' ? '🛏️ गेस्टहाउस / आवास' : '🏨 होटल',
+        kindLabel: inferredStayKind === 'resort' ? '🏕️ Resort / Lodge' : inferredStayKind === 'guesthouse' ? '🛏️ Guesthouse' : '🏨 Hotel',
         subLabel: h.subType,
-        nameHi: h.nameHi,
-        nameEn: h.nameEn,
+        nameHi: h.nameEn || h.nameHi,
+        nameEn: h.nameHi || h.nameEn,
         area: h.area,
-        openingHours: h.openingHours || '24 घंटे रिसेप्शन (चेक-इन नियम पोर्टल पर देखें)',
-        priceRange: h.priceRange || (isMptUnit ? 'मध्यम / सरकारी मानक दरें (mpstdc.mponline.gov.in पर देखें)' : 'ताज़ा किराया उपलब्ध नहीं — वेबसाइट पर वेरिफाई करें'),
-        contact: h.contact || (isMptUnit ? 'MP पर्यटन हेल्पलाइन: 1800-233-7777' : 'सीधा फोन नंबर उपलब्ध नहीं (वेबसाइट पर देखें)'),
+        openingHours: h.openingHours || '24-hour reception (verify check-in policy on portal)',
+        priceRange: h.priceRange || (isMptUnit ? 'Moderate / Govt standard tariffs (check mpstdc.mponline.gov.in)' : 'Live room tariffs pending verification on website'),
+        contact: h.contact || (isMptUnit ? 'MP Tourism Helpline: 1800-233-7777' : 'Direct phone unavailable (check website)'),
         tags: h.amenities || [],
         extraInfo: '',
         photoInfo: getPhotoForItem('hotels', inferredStayKind, h.id),
         rating: typeof h.rating === 'number' ? h.rating : null,
         ratingSource: h.ratingSource || '',
+        ratingUrl: h.ratingUrl || h.mapUrl,
+        ratingCheckedDate: h.ratingCheckedDate || LAST_UPDATED_GLOBAL,
+        officialClassification: h.officialClassification || h.subType,
         officialUrl: h.officialUrl,
         mapUrl: h.mapUrl,
         pendingNote: h.pendingNote,
@@ -1546,28 +1863,32 @@
 
     (DATA.restaurants || []).forEach(function (r) {
       if (r.districtSlug !== districtSlug) return;
+      const rtLower = (r.subType || '').toLowerCase();
       const inferredFoodKind =
         r.foodKind ||
-        ((r.subType || '').includes('स्ट्रीट') || (r.subType || '').includes('चाट')
+        (rtLower.includes('street') || rtLower.includes('chaat')
           ? 'street_food'
           : 'restaurant');
       items.push({
         id: r.id,
         kind: 'restaurants',
         subKind: inferredFoodKind,
-        kindLabel: inferredFoodKind === 'street_food' ? '🍢 स्ट्रीट फूड' : '🍽️ रेस्टोरेंट / भोजन',
+        kindLabel: inferredFoodKind === 'street_food' ? '🍢 Street Food' : '🍽️ Restaurant',
         subLabel: r.subType,
-        nameHi: r.nameHi,
-        nameEn: r.nameEn,
+        nameHi: r.nameEn || r.nameHi,
+        nameEn: r.nameHi || r.nameEn,
         area: r.area,
-        openingHours: r.openingHours || 'दैनिक समय उपलब्ध नहीं (वेरिफाई करना बाकी है)',
-        priceRange: r.priceRange || 'ताज़ा मेन्यू दरें उपलब्ध नहीं (वेरिफाई करना बाकी है)',
-        contact: r.contact || 'सीधा फोन नंबर उपलब्ध नहीं (मैप/वेबसाइट पर देखें)',
+        openingHours: r.openingHours || 'Daily hours pending verification',
+        priceRange: r.priceRange || 'Current menu prices pending verification',
+        contact: r.contact || 'Direct phone unavailable (check Maps/website)',
         tags: r.specialties || [],
-        extraInfo: '',
+        extraInfo: r.cuisine ? 'Cuisine: ' + r.cuisine : '',
         photoInfo: getPhotoForItem('restaurants', inferredFoodKind, r.id),
         rating: typeof r.rating === 'number' ? r.rating : null,
         ratingSource: r.ratingSource || '',
+        ratingUrl: r.ratingUrl || r.mapUrl,
+        ratingCheckedDate: r.ratingCheckedDate || LAST_UPDATED_GLOBAL,
+        officialClassification: r.officialClassification || r.subType,
         officialUrl: r.officialUrl,
         mapUrl: r.mapUrl,
         pendingNote: r.pendingNote,
@@ -1592,15 +1913,15 @@
         id: p.id,
         kind: 'places',
         subKind: placeSubKind,
-        kindLabel: p.category === 'hidden_gems' ? '🗺️ कम चर्चित स्थल' : '🏞️ पर्यटन स्थल',
-        subLabel: p.bestTime || 'दर्शनीय स्थल',
-        nameHi: p.nameHi,
-        nameEn: p.nameEn,
+        kindLabel: p.category === 'hidden_gems' ? '🗺️ Lesser-Known Gem' : '🏞️ Attraction',
+        subLabel: p.bestTime || 'Sightseeing',
+        nameHi: p.nameEn || p.nameHi,
+        nameEn: p.nameHi || p.nameEn,
         area: p.locationHi,
-        openingHours: p.openingHours || p.bestTime || 'प्रवेश समय वेरिफाई करना बाकी है',
-        priceRange: p.priceRange || 'प्रवेश शुल्क विवरण वेरिफाई करना बाकी है',
-        contact: p.contact || 'MP पर्यटन सहायता: 1800-233-7777',
-        tags: [p.category === 'heritage' ? 'धरोहर' : p.category === 'temples' ? 'मंदिर' : p.category === 'national_parks' ? 'नेशनल पार्क' : p.category === 'hidden_gems' ? 'कम चर्चित स्थल' : 'पर्यटन'],
+        openingHours: p.openingHours || p.bestTime || 'Timings pending verification',
+        priceRange: p.priceRange || 'Entry fees pending verification',
+        contact: p.contact || 'MP Tourism Support: 1800-233-7777',
+        tags: [p.category === 'heritage' ? 'Heritage' : p.category === 'temples' ? 'Temple' : p.category === 'national_parks' ? 'National Park' : p.category === 'hidden_gems' ? 'Lesser-Known' : 'Tourism'],
         extraInfo: p.description,
         photoInfo: getPhotoForItem('places', p.category, p.id),
         rating: typeof p.rating === 'number' ? p.rating : null,
@@ -1623,15 +1944,15 @@
           id: pp.id,
           kind: 'places',
           subKind: isTemple ? 'temples' : 'heritage',
-          kindLabel: '🏞️ पर्यटन स्थल',
+          kindLabel: '🏞️ Attraction',
           subLabel: pp.type,
-          nameHi: pp.nameHi,
-          nameEn: pp.nameEn,
+          nameHi: pp.nameEn || pp.nameHi,
+          nameEn: pp.nameHi || pp.nameEn,
           area: pp.location,
-          openingHours: pp.timings || 'समय वेरिफाई करना बाकी है',
-          priceRange: pp.entryFee || 'प्रवेश शुल्क वेरिफाई करना बाकी है',
-          contact: 'ज़िला पोर्टल indore.nic.in / 1800-233-7777',
-          tags: [pp.timings ? 'समय: ' + pp.timings.split('.')[0] : 'इंदौर दर्शन'],
+          openingHours: pp.timings || 'Timings pending verification',
+          priceRange: pp.entryFee || 'Entry fee pending verification',
+          contact: 'District Portal indore.nic.in / 1800-233-7777',
+          tags: [pp.timings ? 'Hours: ' + pp.timings.split('.')[0] : 'Indore Sightseeing'],
           extraInfo: pp.description,
           photoInfo: getPhotoForItem('places', isTemple ? 'temples' : 'heritage', pp.id),
           rating: typeof pp.rating === 'number' ? pp.rating : null,
@@ -1682,32 +2003,32 @@
     });
 
     const catDefs = [
-      { id: 'all', label: '✨ सभी (' + counts.all + ')' },
-      { id: 'places', label: '🏞️ आकर्षण व स्थल (' + counts.places + ')' },
-      { id: 'restaurants', label: '🍽️ भोजन व रेस्टोरेंट (' + counts.restaurants + ')' },
-      { id: 'hotels', label: '🏨 होटल व आवास (' + counts.hotels + ')' },
-      { id: 'hospitals', label: '🏥 अस्पताल (' + counts.hospitals + ')' },
-      { id: 'education', label: '🎓 कॉलेज व स्कूल (' + counts.education + ')' }
+      { id: 'all', label: '✨ All (' + counts.all + ')' },
+      { id: 'places', label: '🏞️ Attractions (' + counts.places + ')' },
+      { id: 'restaurants', label: '🍽️ Food & Dining (' + counts.restaurants + ')' },
+      { id: 'hotels', label: '🏨 Hotels & Stays (' + counts.hotels + ')' },
+      { id: 'hospitals', label: '🏥 Hospitals (' + counts.hospitals + ')' },
+      { id: 'education', label: '🎓 Colleges & Schools (' + counts.education + ')' }
     ];
 
     const subDefsMap = {
       places: [
-        { id: 'all', label: 'सभी आकर्षण' },
-        { id: 'heritage', label: '🏛️ ऐतिहासिक व सांस्कृतिक' },
-        { id: 'temples', label: '🛕 मंदिर व आध्यात्म' },
-        { id: 'nature', label: '🌿 प्रकृति, पार्क व झरने' },
-        { id: 'hidden_gems', label: '🗺️ कम चर्चित स्थल' }
+        { id: 'all', label: 'All Attractions' },
+        { id: 'heritage', label: '🏛️ Heritage & Culture' },
+        { id: 'temples', label: '🛕 Temples & Sacred Sites' },
+        { id: 'nature', label: '🌿 Nature, Parks & Falls' },
+        { id: 'hidden_gems', label: '🗺️ Lesser-Known Gems' }
       ],
       restaurants: [
-        { id: 'all', label: 'सभी भोजन व रेस्टोरेंट' },
-        { id: 'restaurant', label: '🥘 रेस्टोरेंट व थाली' },
-        { id: 'street_food', label: '🍢 स्ट्रीट फूड व विशेष स्वाद' }
+        { id: 'all', label: 'All Dining' },
+        { id: 'restaurant', label: '🥘 Restaurants & Thalis' },
+        { id: 'street_food', label: '🍢 Street Food & Specialties' }
       ],
       hotels: [
-        { id: 'all', label: 'सभी आवास विकल्प' },
-        { id: 'hotel', label: '🏨 होटल व हेरिटेज स्टे' },
-        { id: 'resort', label: '🏕️ रिसॉर्ट व जंगल लॉज' },
-        { id: 'guesthouse', label: '🛏️ गेस्टहाउस व बजट आवास' }
+        { id: 'all', label: 'All Stays' },
+        { id: 'hotel', label: '🏨 Hotels & Heritage Stays' },
+        { id: 'resort', label: '🏕️ Resorts & Jungle Lodges' },
+        { id: 'guesthouse', label: '🛏️ Guesthouses & Budget Stays' }
       ]
     };
     const activeSubs = subDefsMap[state.districtPlaceFinder.category] || null;
@@ -1806,25 +2127,23 @@
               ' • ' +
               escapeHtml(item.subLabel) +
               '</div>' +
-              (item.ratingSource
-                ? '<div class="rating-source-note">रेटिंग स्रोत: ' + escapeHtml(item.ratingSource) + '</div>'
-                : '') +
+              renderRatingMetaHtml(item) +
               '</div>' +
               favButtonHtml(favObj) +
               '</div>' +
               '<div class="compact-info-grid">' +
-              '<div class="compact-info-line"><span>📍</span><div><strong>पता:</strong> ' +
+              '<div class="compact-info-line"><span>📍</span><div><strong>Address:</strong> ' +
               escapeHtml(item.area) +
               '</div></div>' +
               (item.openingHours || item.priceRange
                 ? '<div class="compact-info-line"><span>🕒</span><div>' +
-                  (item.openingHours ? '<strong>समय:</strong> ' + escapeHtml(item.openingHours) : '') +
+                  (item.openingHours ? '<strong>Hours:</strong> ' + escapeHtml(item.openingHours) : '') +
                   (item.openingHours && item.priceRange ? ' • ' : '') +
-                  (item.priceRange ? '<strong>शुल्क:</strong> ' + escapeHtml(item.priceRange) : '') +
+                  (item.priceRange ? '<strong>Fee / Tariff:</strong> ' + escapeHtml(item.priceRange) : '') +
                   '</div></div>'
                 : '') +
               (item.contact
-                ? '<div class="compact-info-line"><span>📞</span><div><strong>संपर्क:</strong> ' +
+                ? '<div class="compact-info-line"><span>📞</span><div><strong>Contact:</strong> ' +
                   escapeHtml(item.contact) +
                   '</div></div>'
                 : '') +
@@ -1840,20 +2159,20 @@
                   '</div>'
                 : '') +
               (item.pendingNote
-                ? '<div style="font-size:0.78rem;color:var(--warn-text);"><span class="badge badge-verify-pending">⚠️ वेरिफाई करना बाकी है</span></div>'
+                ? '<div style="font-size:0.78rem;color:var(--warn-text);"><span class="badge badge-verify-pending">⚠️ Pending verification</span></div>'
                 : '') +
               (item.extraInfo || item.tags.length > 3 || item.pendingNote
                 ? '<details class="more-details-toggle">' +
-                  '<summary>📋 अधिक जानकारी (सुविधाएं, विवरण व नोट)</summary>' +
+                  '<summary>📋 More Details (Facilities, Notes &amp; Description)</summary>' +
                   '<div class="more-details-body">' +
                   (item.extraInfo
-                    ? '<div><strong>विवरण:</strong> ' + escapeHtml(item.extraInfo) + '</div>'
+                    ? '<div><strong>Description:</strong> ' + escapeHtml(item.extraInfo) + '</div>'
                     : '') +
                   (item.tags.length > 3
-                    ? '<div><strong>सुविधाएं / विशेषताएं:</strong> ' + escapeHtml(item.tags.join(' • ')) + '</div>'
+                    ? '<div><strong>Facilities / Highlights:</strong> ' + escapeHtml(item.tags.join(' • ')) + '</div>'
                     : '') +
                   (item.pendingNote
-                    ? '<div class="text-muted"><strong>नोट:</strong> ' + escapeHtml(item.pendingNote) + '</div>'
+                    ? '<div class="text-muted"><strong>Note:</strong> ' + escapeHtml(item.pendingNote) + '</div>'
                     : '') +
                   '</div>' +
                   '</details>'
@@ -1861,11 +2180,11 @@
               '<div class="card-actions">' +
               '<a href="' +
               escapeHtml(item.mapUrl) +
-              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps फ़ोटो व पता</a>' +
+              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps Photos &amp; Map</a>' +
               (item.officialUrl
                 ? '<a href="' +
                   escapeHtml(item.officialUrl) +
-                  '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 वेबसाइट</a>'
+                  '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Website</a>'
                 : '') +
               '</div>' +
               '</div>';
@@ -1880,12 +2199,12 @@
       : '<div class="empty-state mt-2">' +
         '<h3>' +
         (allItems.length
-          ? 'इस खोज या श्रेणी के लिए कोई स्थानीय प्रविष्टि नहीं मिली'
-          : escapeHtml(distHi) + ' ज़िले के लिए सत्यापित लाइव प्रविष्टियाँ अभी सूचीबद्ध नहीं हैं — काल्पनिक विवरण नहीं जोड़े गए हैं') +
+          ? 'No local listings match this search or category'
+          : 'No verified individual listings added yet for ' + escapeHtml(distEn || distHi) + ' — no invented entries are shown') +
         '</h3>' +
-        '<p class="text-muted">आप ऊपर की खोज बदल सकते हैं या नीचे दिए आधिकारिक Google Maps व सरकारी पोर्टल बटन से इस ज़िले के अस्पताल, कॉलेज, होटल, गेस्टहाउस और रेस्टोरेंट देख सकते हैं।</p>' +
+        '<p class="text-muted">Try adjusting your filters above or use the official Google Maps and government portal links below to explore hospitals, colleges, hotels, guesthouses, and restaurants in this district.</p>' +
         (q || state.districtPlaceFinder.category !== 'all' || state.districtPlaceFinder.subFilter !== 'all'
-          ? '<button type="button" id="dist-finder-reset" class="btn btn-secondary btn-sm mt-1">फ़िल्टर रीसेट करें</button>'
+          ? '<button type="button" id="dist-finder-reset" class="btn btn-secondary btn-sm mt-1">Reset Filters</button>'
           : '') +
         '</div>';
 
@@ -1896,39 +2215,37 @@
       '<section class="district-finder-card" id="district-place-finder">' +
       '<div class="district-finder-head">' +
       '<div>' +
-      '<h2>🔍 ' +
-      escapeHtml(distHi) +
-      ' (' +
-      escapeHtml(distEn) +
-      ') ज़िले के भीतर जगहें खोजें</h2>' +
-      '<p class="text-muted" style="margin:0;font-size:0.9rem;">आकर्षण, कम चर्चित स्थल, भोजन/स्ट्रीट फूड, होटल-गेस्टहाउस-रिसॉर्ट, अस्पताल व कॉलेज खोजें — उच्चतम रेटिंग (Highest Rated) सबसे पहले।</p>' +
+      '<h2>🔍 Explore Places Inside ' +
+      escapeHtml(distEn || distHi) +
+      ' District</h2>' +
+      '<p class="text-muted" style="margin:0;font-size:0.9rem;">Search attractions, lesser-known gems, food/restaurants, hotels &amp; guesthouses, hospitals, and colleges — sorted Highest Rated first.</p>' +
       '</div>' +
-      '<span class="badge badge-verified">⭐ रेटिंग अनुसार क्रमबद्ध: ' +
+      '<span class="badge badge-verified">⭐ Sorted by rating: ' +
       sorted.length +
-      ' परिणाम</span>' +
+      ' results</span>' +
       '</div>' +
 
       '<div class="district-finder-controls">' +
       '<div class="finder-input-wrap">' +
-      '<input id="dist-finder-search" type="search" class="input-control" placeholder="' +
-      escapeHtml(distHi) +
-      ' में खोजें: आकर्षण, भोजन, होटल, गेस्टहाउस, अस्पताल, कॉलेज..." value="' +
+      '<input id="dist-finder-search" type="search" class="input-control" placeholder="Search ' +
+      escapeHtml(distEn || distHi) +
+      ': attractions, food, hotels, guesthouses, hospitals, colleges..." value="' +
       escapeHtml(state.districtPlaceFinder.query) +
       '" />' +
       (state.districtPlaceFinder.query
-        ? '<button type="button" id="dist-finder-clear" class="finder-clear-btn" aria-label="खोज साफ़ करें">✕</button>'
+        ? '<button type="button" id="dist-finder-clear" class="finder-clear-btn" aria-label="Clear search">✕</button>'
         : '') +
       '</div>' +
-      '<select id="dist-finder-sort" class="select-control" aria-label="रेटिंग के अनुसार क्रमबद्ध करें">' +
+      '<select id="dist-finder-sort" class="select-control" aria-label="Sort results by">' +
       '<option value="rating_desc" ' +
       (state.districtPlaceFinder.sort === 'rating_desc' ? 'selected' : '') +
-      '>⭐ उच्चतम रेटिंग पहले (Highest Rated First)</option>' +
+      '>⭐ Highest Rated First</option>' +
       '<option value="rating_asc" ' +
       (state.districtPlaceFinder.sort === 'rating_asc' ? 'selected' : '') +
-      '>⭐ न्यूनतम रेटिंग पहले</option>' +
+      '>⭐ Lowest Rated First</option>' +
       '<option value="name_asc" ' +
       (state.districtPlaceFinder.sort === 'name_asc' ? 'selected' : '') +
-      '>🔤 नाम के अनुसार (A–Z / क–ज्ञ)</option>' +
+      '>🔤 Name (A–Z)</option>' +
       '</select>' +
       '</div>' +
 
@@ -1936,36 +2253,37 @@
       pillsHtml +
       '</div>' +
       subPillsHtml +
+      '<p class="text-muted mt-1" style="font-size:0.8rem;margin-bottom:4px;">ℹ️ <strong>Rating Note:</strong> Guest review scores reflect crowd averages on the linked platform as checked on <strong>' + escapeHtml(LAST_UPDATED_GLOBAL) + '</strong> and vary over time. Official classifications (such as star categories or accreditation) are shown separately.</p>' +
       renderGmapsPhotoBarHtml() +
 
       cardsHtml +
 
       '<div class="quick-maps-bar">' +
-      '<span class="quick-maps-bar-label">🗺️ ' +
-      escapeHtml(distHi) +
-      ' ज़िले के सभी लाइव स्थान Google Maps / सरकारी पोर्टल पर देखें:</span>' +
+      '<span class="quick-maps-bar-label">🗺️ Live ' +
+      escapeHtml(distEn || distHi) +
+      ' directories on Google Maps &amp; official portals:</span>' +
       '<a href="' +
       gmapsBase +
       'Hospitals+in+' +
       distQueryLoc +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏥 अस्पताल</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏥 Hospitals</a>' +
       '<a href="' +
       gmapsBase +
       'Colleges+and+Universities+in+' +
       distQueryLoc +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🎓 कॉलेज</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🎓 Colleges</a>' +
       '<a href="' +
       gmapsBase +
       'Best+Hotels+in+' +
       distQueryLoc +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏨 टॉप होटल</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏨 Top Hotels</a>' +
       '<a href="' +
       gmapsBase +
       'Best+Restaurants+in+' +
       distQueryLoc +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🍽️ रेस्टोरेंट</a>' +
-      '<a href="https://kys.udiseplus.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏫 UDISE+ स्कूल</a>' +
-      '<a href="https://aishe.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🎓 AISHE कॉलेज</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🍽️ Restaurants</a>' +
+      '<a href="https://kys.udiseplus.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🏫 UDISE+ Schools</a>' +
+      '<a href="https://aishe.gov.in" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🎓 AISHE Colleges</a>' +
       '</div>' +
       '</section>'
     );
@@ -1991,10 +2309,8 @@
           (d.slug === activeDist.slug ? 'selected' : '') +
           '>' +
           (d.cityId ? '★ ' : '') +
-          escapeHtml(d.hi) +
-          ' (' +
           escapeHtml(d.en) +
-          ')</option>'
+          '</option>'
         );
       })
       .join('');
@@ -2015,14 +2331,14 @@
       'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gmapQuery);
 
     const gmapFocusButtons = [
-      { label: 'पूरा मध्य प्रदेश', q: 'Madhya Pradesh, India' },
-      { label: 'इंदौर', q: 'Indore, Madhya Pradesh' },
-      { label: 'भोपाल', q: 'Bhopal, Madhya Pradesh' },
-      { label: 'ग्वालियर', q: 'Gwalior, Madhya Pradesh' },
-      { label: 'जबलपुर', q: 'Jabalpur, Madhya Pradesh' },
-      { label: 'उज्जैन', q: 'Ujjain, Madhya Pradesh' },
-      { label: 'सागर', q: 'Sagar, Madhya Pradesh' },
-      { label: 'रीवा', q: 'Rewa, Madhya Pradesh' }
+      { label: 'All Madhya Pradesh', q: 'Madhya Pradesh, India' },
+      { label: 'Indore', q: 'Indore, Madhya Pradesh' },
+      { label: 'Bhopal', q: 'Bhopal, Madhya Pradesh' },
+      { label: 'Gwalior', q: 'Gwalior, Madhya Pradesh' },
+      { label: 'Jabalpur', q: 'Jabalpur, Madhya Pradesh' },
+      { label: 'Ujjain', q: 'Ujjain, Madhya Pradesh' },
+      { label: 'Sagar', q: 'Sagar, Madhya Pradesh' },
+      { label: 'Rewa', q: 'Rewa, Madhya Pradesh' }
     ]
       .map(function (item) {
         const isAct = gmapQuery === item.q;
@@ -2063,7 +2379,7 @@
           escapeHtml(swatch) +
           ';"></span>' +
           '<span>' +
-          escapeHtml(div.nameHi.replace(' संभाग', '')) +
+          escapeHtml((div.nameEn || div.nameHi).replace(' Division', '')) +
           ' (' +
           div.districts.length +
           ')</span>' +
@@ -2078,21 +2394,21 @@
       '<div class="mp-map-photo-card">' +
       '<div class="mp-map-photo-head">' +
       '<div>' +
-      '<h3 class="card-title" style="margin:0;">🗺️ मध्य प्रदेश के संभाग और ज़िले मानचित्र (10 Divisions & 55 Districts)</h3>' +
-      '<p class="text-muted" style="margin:2px 0 0;font-size:0.88rem;">रंग-कोडित 10 संभाग और सभी 55 ज़िलों का स्पष्ट मानचित्र। ज़िले की जानकारी देखने के लिए नीचे सूची से चुनें।</p>' +
+      '<h3 class="card-title" style="margin:0;">🗺️ Madhya Pradesh Divisions &amp; Districts Map (10 Divisions &amp; 55 Districts)</h3>' +
+      '<p class="text-muted" style="margin:2px 0 0;font-size:0.88rem;">Color-coded map of all 10 divisions and 55 districts. Select any district below to inspect details.</p>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-      '<select id="map-district-select" class="select-control" style="min-width:210px;padding:7px 10px;font-size:0.86rem;" aria-label="ज़िला या शहर चुनें">' +
+      '<select id="map-district-select" class="select-control" style="min-width:210px;padding:7px 10px;font-size:0.86rem;" aria-label="Select district or city">' +
       sortedMapOpts +
       '</select>' +
-      '<button type="button" id="zoom-map-photo-btn" class="btn btn-primary btn-sm">🔍 बड़ा मैप देखें</button>' +
-      '<a href="assets/mp-55-districts-map.svg" download="mp-55-districts-map.svg" class="btn btn-outline btn-sm">⬇️ सेव करें</a>' +
+      '<button type="button" id="zoom-map-photo-btn" class="btn btn-primary btn-sm">🔍 Zoom Map</button>' +
+      '<a href="assets/mp-55-districts-map.svg" download="mp-55-districts-map.svg" class="btn btn-outline btn-sm">⬇️ Save Map</a>' +
       '</div>' +
       '</div>' +
       '<div class="mp-map-photo-frame">' +
-      '<img src="assets/mp-55-districts-map.svg" alt="मध्य प्रदेश के संभाग और ज़िले मानचित्र (Madhya Pradesh 55 Districts Map)" class="mp-map-photo-img" id="mp-map-photo-img" />' +
+      '<img src="assets/mp-55-districts-map.svg" alt="Madhya Pradesh 10 Divisions & 55 Districts Map" class="mp-map-photo-img" id="mp-map-photo-img" />' +
       '</div>' +
-      '<div class="division-legend-strip" aria-label="10 संभाग रंग सूचक">' +
+      '<div class="division-legend-strip" aria-label="10 Divisions Color Legend">' +
       divLegendHtml +
       '</div>' +
       '</div>' +
@@ -2102,15 +2418,13 @@
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">' +
       '<div>' +
       '<span class="badge badge-primary">' +
-      escapeHtml(activeDist.divisionHi) +
+      escapeHtml(activeDist.divisionEn || activeDist.divisionHi) +
       ' • ' +
       escapeHtml(activeDist.regionHi) +
       '</span>' +
       '<h3 class="card-title mt-1" style="font-size:1.45rem;">📍 ' +
-      escapeHtml(activeDist.hi) +
-      ' <span class="notranslate" translate="no">(' +
       escapeHtml(activeDist.en) +
-      ')</span></h3>' +
+      ' District</h3>' +
       '<p class="mt-1" style="margin-bottom:0;">' +
       escapeHtml(activeDist.highlights) +
       '</p>' +
@@ -2119,17 +2433,17 @@
       favButtonHtml({
         id: 'dist-' + activeDist.slug,
         type: 'city',
-        title: activeDist.hi + ' ज़िला (' + activeDist.en + ')',
-        subtitle: activeDist.divisionHi,
+        title: activeDist.en + ' District',
+        subtitle: activeDist.divisionEn || activeDist.divisionHi,
         route: targetPage
       }) +
       '<a href="#district/' +
       escapeHtml(activeDist.slug) +
-      '" class="btn btn-primary btn-sm">ज़िले की पूरी जानकारी देखें →</a>' +
+      '" class="btn btn-primary btn-sm">View Full District Guide →</a>' +
       (activeDist.cityId
         ? '<a href="#city/' +
           escapeHtml(activeDist.cityId) +
-          '" class="btn btn-secondary btn-sm">प्रमुख शहर गाइड</a>'
+          '" class="btn btn-secondary btn-sm">Major City Guide</a>'
         : '') +
       '<a href="' +
       escapeHtml(distMapUrl) +
@@ -2137,16 +2451,16 @@
       '</div>' +
       '</div>' +
       '<div class="map-info-grid-inner">' +
-      '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>प्रसिद्ध स्थान:</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>Famous Places:</strong> ' +
       escapeHtml((activeDist.famousPlaces || []).slice(0, 3).join(', ')) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>रेल:</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Rail:</strong> ' +
       escapeHtml(activeDist.train) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🛣️</span><div><strong>सड़क/बस:</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🛣️</span><div><strong>Road / Bus:</strong> ' +
       escapeHtml(activeDist.road) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>एयरपोर्ट & समय:</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>Airport &amp; Best Time:</strong> ' +
       escapeHtml(activeDist.airport) +
       ' • ' +
       escapeHtml(activeDist.bestTime) +
@@ -2158,24 +2472,507 @@
       '<div class="gmap-embed-card">' +
       '<div class="mp-map-photo-head">' +
       '<div>' +
-      '<h3 class="card-title" style="margin:0;">🌐 Google Map — मध्य प्रदेश (लाइव मानचित्र)</h3>' +
-      '<p class="text-muted" style="margin:2px 0 0;font-size:0.88rem;">सड़क मार्ग, दिशाएं और शहर खोजने के लिए नीचे किसी भी शहर को चुनें या मैप ज़ूम करें।</p>' +
+      '<h3 class="card-title" style="margin:0;">🌐 Google Map — Madhya Pradesh (Live Interactive Map)</h3>' +
+      '<p class="text-muted" style="margin:2px 0 0;font-size:0.88rem;">Select any major city below or zoom to explore roads, routes, and landmarks.</p>' +
       '</div>' +
       '<a href="' +
       escapeHtml(gmapExternalUrl) +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Google Maps में खोलें ↗</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps ↗</a>' +
       '</div>' +
       '<div class="filter-pills mb-2">' +
       gmapFocusButtons +
       '</div>' +
       '<div class="gmap-frame-wrap">' +
-      '<iframe class="gmap-iframe" title="मध्य प्रदेश Google Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' +
+      '<iframe class="gmap-iframe" title="Madhya Pradesh Google Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' +
       escapeHtml(gmapEmbedUrl) +
       '"></iframe>' +
       '</div>' +
-      '<p class="text-muted mt-1" style="font-size:0.8rem;margin-bottom:0;">नोट: लाइव Google Map देखने के लिए इंटरनेट कनेक्शन आवश्यक है; ऑफ़लाइन होने पर ऊपर दिया गया संभाग-ज़िला मानचित्र हमेशा काम करता है।</p>' +
+      '<p class="text-muted mt-1" style="font-size:0.8rem;margin-bottom:0;">Note: Live Google Maps embeds require internet access; the 10-division SVG map above also works offline.</p>' +
       '</div>' +
       '</div>'
+    );
+  }
+
+  function getDistrictHeadquarters(dist) {
+    if (!dist) return '';
+    const guide = DATA.stateGuide || {};
+    const specials = guide.specialHqBySlug || {};
+    return specials[dist.slug] || dist.hq || dist.en;
+  }
+
+  function getDistrictInstitutionalRecords() {
+    const guide = DATA.stateGuide || {};
+    const medDir = (guide.districtMedicalDirectory && guide.districtMedicalDirectory.byDistrict) || {};
+    const eduList = DATA.educationInstitutions || [];
+    const hospList = DATA.hospitals || [];
+    const rows = [];
+
+    (DATA.divisions || []).forEach(function (div) {
+      (div.districts || []).forEach(function (dist) {
+        const medEntry = medDir[dist.slug] || null;
+        const listedUnis = eduList.filter(function (e) {
+          return e.districtSlug === dist.slug && (e.category === 'universities' || e.category === 'national');
+        });
+        const listedEng = eduList.filter(function (e) {
+          return e.districtSlug === dist.slug && e.streams && e.streams.some(function (s) {
+            return /engineering|b\.tech|technology/i.test(s);
+          });
+        });
+        const listedHosp = hospList.filter(function (h) {
+          return h.districtSlug === dist.slug || (!h.districtSlug && dist.cityId && h.cityId === dist.cityId);
+        });
+
+        const medGovtVal = medEntry && typeof medEntry.govt === 'number'
+          ? String(medEntry.govt) + (medEntry.govtNames && medEntry.govtNames.length ? ' (' + medEntry.govtNames.join('; ') + ')' : '')
+          : '0 Govt MBBS (NMC 2025-26 list)';
+        const medPrivVal = medEntry && typeof medEntry.private === 'number'
+          ? String(medEntry.private) + (medEntry.privateNames && medEntry.privateNames.length ? ' (' + medEntry.privateNames.join('; ') + ')' : '')
+          : 'Not available (verify Private MBBS status on nmc.org.in; state total: ~14 private)';
+
+        rows.push({
+          slug: dist.slug,
+          district: dist.en,
+          headquarters: getDistrictHeadquarters(dist),
+          division: div.nameEn || div.nameHi,
+          region: div.regionHi,
+          description: dist.highlights,
+          localFoods: dist.foodAndCulture,
+          attractions: (dist.famousPlaces || []).join('; '),
+          transport: [dist.train, dist.road, dist.airport].filter(Boolean).join(' '),
+          schoolsGovt: 'Not available at district level (Nearest state figure: 92,250 Govt schools out of 122,120 total recognized schools — UDISE+ 2024-25)',
+          schoolsPrivate: 'Not available at district level (Nearest state figure: ~40.6% enrolment in Private Unaided schools out of 122,120 total — UDISE+ 2024-25)',
+          collegesGovt: 'Not available at district level (Nearest state figure: 2,742 total colleges in AISHE 2021-22; ~2,582-2,744 in 2022-23)',
+          collegesPrivate: 'Not available at district level (Nearest state figure: AISHE 2021-22 total 2,742 colleges; check unit data on aishe.gov.in)',
+          universitiesGovt: listedUnis.length
+            ? listedUnis.length + ' verified major campus(es): ' + listedUnis.map(function (u) { return u.nameEn || u.nameHi; }).join('; ')
+            : 'District total not available (State total: 78 Universities across MP — AISHE 2022-23)',
+          universitiesPrivate: 'District private-university total not separately verified here (Verify MPPURC list / 78 MP universities total in AISHE 2022-23)',
+          engineeringGovt: listedEng.length
+            ? listedEng.length + ' listed campus(es): ' + listedEng.map(function (u) { return u.nameEn || u.nameHi; }).join('; ') + ' (State total: ~170 AICTE institutes, 2025-26)'
+            : 'Not available at district level (State total: ~170 AICTE-approved institutes / ~77,568 seats, 2025-26)',
+          engineeringPrivate: 'Not available at district level (State total: ~170 AICTE institutes / ~140+ DTE MP counseling institutes, 2025-26)',
+          medicalGovt: medGovtVal,
+          medicalPrivate: medPrivVal,
+          hospitalsGovt: (listedHosp.length ? 'Curated listed: ' + listedHosp.map(function (h) { return h.nameEn || h.nameHi; }).join('; ') + ' • ' : '') +
+            'Full district facility total not published cleanly per 55 boundaries (State Govt tier: 52 DH, 119 SDH, 332 CHC, 1,266 PHC — MoHFW RHS 2022-23)',
+          hospitalsPrivate: 'Not available (no single consolidated state census of all private hospitals & nursing homes; verify NABH / Ayushman MP)',
+          sourcesAndDefinition: 'Primary sources: mpdistricts.nic.in, UDISE+ (2024-25), AISHE (2021-23), AICTE (2025-26), NMC/DME (2025-26), MoHFW RHS (2022-23). Categories exclude affiliated colleges from parent universities and keep MBBS medical colleges separate from general degree colleges to avoid double-counting.'
+        });
+      });
+    });
+
+    return rows;
+  }
+
+  function triggerDataDownload(filename, content, mimeType) {
+    if (typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      showToast('Download is supported in desktop and mobile browsers');
+      return;
+    }
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Downloaded ' + filename);
+  }
+
+  function renderStateOverviewSection() {
+    const guide = DATA.stateGuide;
+    if (!guide || !guide.overview) return '';
+    const ov = guide.overview;
+    const allDistricts = getAllDistrictsFlat().slice().sort(function (a, b) {
+      return a.en.localeCompare(b.en, 'en');
+    });
+    const listMatchesCount = allDistricts.length === ov.districtCount;
+
+    const regionsHtml = (ov.majorRegions || [])
+      .map(function (r) {
+        return (
+          '<div class="card" style="padding:14px;">' +
+          '<h4 class="card-title" style="font-size:0.98rem;">' + escapeHtml(r.name) + '</h4>' +
+          '<div class="text-muted" style="font-size:0.82rem;margin-bottom:4px;"><strong>Key Centres:</strong> ' + escapeHtml(r.hqCities) + '</div>' +
+          '<p style="margin:0;font-size:0.86rem;">' + escapeHtml(r.notes) + '</p>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    const historyHtml = (ov.history || [])
+      .map(function (h) {
+        return '<li><strong>' + escapeHtml(h.era) + ':</strong> ' + escapeHtml(h.detail) + '</li>';
+      })
+      .join('');
+
+    const districtBadgesHtml = allDistricts
+      .map(function (d, idx) {
+        const target = d.cityId ? '#city/' + d.cityId : '#district/' + d.slug;
+        return (
+          '<a href="' + escapeHtml(target) + '" class="district-chip" title="Headquarters: ' + escapeHtml(getDistrictHeadquarters(d)) + '">' +
+          '<span style="opacity:0.65;font-size:0.74rem;">' + (idx + 1) + '.</span> ' +
+          escapeHtml(d.en) +
+          '</a>'
+        );
+      })
+      .join('');
+
+    return (
+      '<section class="section" id="state-overview">' +
+      '<div class="container">' +
+      '<div class="section-head">' +
+      '<div>' +
+      '<span class="badge badge-primary">State Fact Sheet • Updated ' + escapeHtml(guide.lastUpdated) + '</span>' +
+      '<h2 class="section-title mt-1">Madhya Pradesh Overview (Facts, Regions, History &amp; Complete ' + allDistricts.length + '-District List)</h2>' +
+      '<p class="section-subtitle">Verified state profile compiled from primary Madhya Pradesh Government, Census of India, and Ministry portals — unverified post-2011 district splits are never guessed.</p>' +
+      '</div>' +
+      '<span class="badge ' + (listMatchesCount ? 'badge-verified' : 'badge-verify-pending') + '">' +
+      (listMatchesCount ? '✅ Count Verified: ' + ov.districtCount + ' Stated = ' + allDistricts.length + ' Listed Districts' : 'District count mismatch') +
+      '</span>' +
+      '</div>' +
+
+      '<div class="grid-2">' +
+      '<div class="card">' +
+      '<h3 class="card-title">📌 Core State Facts</h3>' +
+      '<div class="info-block-list">' +
+      '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>Capital:</strong> ' + escapeHtml(ov.capital) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>Location:</strong> ' + escapeHtml(ov.location) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">📐</span><div><strong>Area:</strong> ' + escapeHtml(ov.areaSqKm) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">👥</span><div><strong>Population (Census 2011):</strong> ' + escapeHtml(ov.population) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">🗣️</span><div><strong>Languages:</strong> ' + escapeHtml(ov.languages) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>Climate:</strong> ' + escapeHtml(ov.climate) + '</div></div>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+      '<h3 class="card-title">🚆 Statewide Transport &amp; Brief History</h3>' +
+      '<div class="info-block-list">' +
+      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Rail Network:</strong> ' + escapeHtml(ov.transport.rail) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>Airports:</strong> ' + escapeHtml(ov.transport.air) + '</div></div>' +
+      '<div class="info-row"><span class="info-row-icon">🛣️</span><div><strong>Highways &amp; Roadways:</strong> ' + escapeHtml(ov.transport.road) + '</div></div>' +
+      '</div>' +
+      '<h4 class="card-title mt-2" style="font-size:0.96rem;">📜 Historical Timeline</h4>' +
+      '<ul class="sources-list" style="font-size:0.86rem;">' + historyHtml + '</ul>' +
+      '</div>' +
+      '</div>' +
+
+      '<h3 class="card-title mt-3">🗺️ Major Cultural &amp; Geographic Regions of Madhya Pradesh</h3>' +
+      '<div class="grid-cards mt-1">' + regionsHtml + '</div>' +
+
+      '<div class="card mt-3">' +
+      '<div class="card-header">' +
+      '<div>' +
+      '<h3 class="card-title">📋 Complete Alphabetical List of All ' + allDistricts.length + ' Districts</h3>' +
+      '<p class="text-muted" style="margin:2px 0 0;font-size:0.86rem;">Stated district count: <strong>' + ov.districtCount + '</strong> • Listed below: <strong>' + allDistricts.length + '</strong> (click any district to open its dedicated guide).</p>' +
+      '</div>' +
+      '<a href="#districts" class="btn btn-primary btn-sm">Open Searchable Institutional Table &amp; CSV/JSON Download →</a>' +
+      '</div>' +
+      '<div class="tag-row mt-2">' + districtBadgesHtml + '</div>' +
+      '<div class="rating-meta-row mt-2">Primary sources: ' +
+      (ov.sources || []).map(function (s) {
+        return '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.label) + '</a>';
+      }).join(' • ') +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderEducationHealthcareSystemsSection() {
+    const guide = DATA.stateGuide;
+    if (!guide || !guide.systemsSummary) return '';
+    const sys = guide.systemsSummary;
+
+    const rowsHtml = (sys.rows || [])
+      .map(function (row) {
+        return (
+          '<tr>' +
+          '<td><strong>' + escapeHtml(row.category) + '</strong><br><span class="text-muted" style="font-size:0.78rem;">Year: ' + escapeHtml(row.reportingYear) + '</span></td>' +
+          '<td><strong>' + escapeHtml(row.totalState) + '</strong></td>' +
+          '<td>' + escapeHtml(row.government) + '</td>' +
+          '<td>' + escapeHtml(row.private) + '</td>' +
+          '<td>' + escapeHtml(row.definition) + '<div class="rating-meta-row"><a href="' + escapeHtml(row.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(row.sourceName) + ' ↗</a></div></td>' +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    const diffCardsHtml = (sys.whyCountsDiffer || [])
+      .map(function (item) {
+        return (
+          '<div class="card" style="padding:14px;">' +
+          '<h4 class="card-title" style="font-size:0.94rem;">' + escapeHtml(item.title) + '</h4>' +
+          '<p style="margin:0;font-size:0.86rem;">' + escapeHtml(item.text) + '</p>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    return (
+      '<section class="section section-alt" id="education-health-systems">' +
+      '<div class="container">' +
+      '<div class="section-head">' +
+      '<div>' +
+      '<span class="badge badge-indigo">Official State Totals • Updated ' + escapeHtml(sys.lastUpdated) + '</span>' +
+      '<h2 class="section-title mt-1">🎓🏥 Madhya Pradesh Education &amp; Healthcare Systems Summary</h2>' +
+      '<p class="section-subtitle">' + escapeHtml(sys.intro) + '</p>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="guide-table-wrap">' +
+      '<table class="guide-table">' +
+      '<thead><tr>' +
+      '<th>Category &amp; Year</th>' +
+      '<th>State Total</th>' +
+      '<th>Government / Public</th>' +
+      '<th>Private / Non-Govt</th>' +
+      '<th>Definition, Exclusions &amp; Primary Source</th>' +
+      '</tr></thead>' +
+      '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+      '</div>' +
+
+      '<h3 class="card-title mt-3">Why Institutional Counts Differ Across Official Statistics, Directories &amp; Accreditation Records</h3>' +
+      '<div class="grid-cards mt-1">' + diffCardsHtml + '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function getFilteredDistrictTableRows() {
+    const records = getDistrictInstitutionalRecords();
+    const f = state.districtTableFilter;
+    const q = (f.query || '').trim().toLowerCase();
+    return records.filter(function (r) {
+      if (f.district !== 'all' && r.slug !== f.district) return false;
+      if (q) {
+        const hay = (r.district + ' ' + r.headquarters + ' ' + r.division + ' ' + r.description + ' ' + r.localFoods + ' ' + r.attractions + ' ' + r.medicalGovt + ' ' + r.medicalPrivate).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderDistrictDirectoryTableSection() {
+    const records = getDistrictInstitutionalRecords();
+    const filtered = getFilteredDistrictTableRows();
+    const f = state.districtTableFilter;
+    const showGovt = f.ownership === 'all' || f.ownership === 'govt';
+    const showPriv = f.ownership === 'all' || f.ownership === 'private';
+
+    const distOptionsHtml =
+      '<option value="all">All 55 Districts</option>' +
+      records
+        .slice()
+        .sort(function (a, b) { return a.district.localeCompare(b.district, 'en'); })
+        .map(function (r) {
+          return '<option value="' + escapeHtml(r.slug) + '" ' + (f.district === r.slug ? 'selected' : '') + '>' + escapeHtml(r.district) + ' (HQ: ' + escapeHtml(r.headquarters) + ')</option>';
+        })
+        .join('');
+
+    const showCol = function (kind) {
+      return f.institutionType === 'all' || f.institutionType === kind;
+    };
+
+    const formatCell = function (govtVal, privVal) {
+      const parts = [];
+      if (showGovt) parts.push('<div><strong>Govt:</strong> ' + escapeHtml(govtVal) + '</div>');
+      if (showPriv) parts.push('<div><strong>Private:</strong> ' + escapeHtml(privVal) + '</div>');
+      return '<td>' + parts.join('<hr style="border:none;border-top:1px dashed var(--border);margin:5px 0;">') + '</td>';
+    };
+
+    const tableRowsHtml = filtered.length
+      ? filtered
+        .map(function (r) {
+          return (
+            '<tr>' +
+            '<td><a href="#district/' + escapeHtml(r.slug) + '" style="font-weight:700;">' + escapeHtml(r.district) + '</a><br><span class="text-muted" style="font-size:0.78rem;">HQ: <strong>' + escapeHtml(r.headquarters) + '</strong><br>' + escapeHtml(r.division) + '</span></td>' +
+            '<td style="min-width:220px;"><div>' + escapeHtml(r.description) + '</div><div class="text-muted mt-1" style="font-size:0.78rem;"><strong>Attractions:</strong> ' + escapeHtml(r.attractions) + '<br><strong>Food:</strong> ' + escapeHtml(r.localFoods) + '<br><strong>Transport:</strong> ' + escapeHtml(r.transport) + '</div></td>' +
+            (showCol('schools') ? formatCell(r.schoolsGovt, r.schoolsPrivate) : '') +
+            (showCol('colleges') ? formatCell(r.collegesGovt, r.collegesPrivate) : '') +
+            (showCol('universities') ? formatCell(r.universitiesGovt, r.universitiesPrivate) : '') +
+            (showCol('engineering') ? formatCell(r.engineeringGovt, r.engineeringPrivate) : '') +
+            (showCol('medical') ? formatCell(r.medicalGovt, r.medicalPrivate) : '') +
+            (showCol('hospitals') ? formatCell(r.hospitalsGovt, r.hospitalsPrivate) : '') +
+            '</tr>'
+          );
+        })
+        .join('')
+      : '<tr><td colspan="8" style="text-align:center;padding:24px;">No districts match your current search/filter criteria.</td></tr>';
+
+    return (
+      '<section class="section" id="district-institutional-table">' +
+      '<div class="container">' +
+      '<div class="section-head">' +
+      '<div>' +
+      '<span class="badge badge-primary">Searchable 55-District Directory • Updated ' + escapeHtml(LAST_UPDATED_GLOBAL) + '</span>' +
+      '<h2 class="section-title mt-1">📊 District-by-District Directory Table (Headquarters, Institutions &amp; Transparency)</h2>' +
+      '<p class="section-subtitle">Filter all 55 districts by District, Government vs. Private ownership, and Institution Type. Where verified district-level counts are unavailable in primary publications, entries explicitly state <em>“Not available”</em> and show the nearest verified state total.</p>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="download-bar">' +
+      '<div style="font-size:0.86rem;"><strong>Showing ' + filtered.length + ' of ' + records.length + ' districts</strong> • Non-overlapping definitions &amp; citations included in exports</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      '<button type="button" id="download-dir-csv" class="btn btn-primary btn-sm">⬇️ Download CSV Table</button>' +
+      '<button type="button" id="download-dir-json" class="btn btn-outline btn-sm">⬇️ Download JSON Data</button>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="filter-bar">' +
+      '<select id="dir-table-dist" class="select-control" aria-label="Filter table by district">' + distOptionsHtml + '</select>' +
+      '<select id="dir-table-own" class="select-control" aria-label="Filter by ownership">' +
+      '<option value="all" ' + (f.ownership === 'all' ? 'selected' : '') + '>All Ownership (Govt &amp; Private)</option>' +
+      '<option value="govt" ' + (f.ownership === 'govt' ? 'selected' : '') + '>Government Only</option>' +
+      '<option value="private" ' + (f.ownership === 'private' ? 'selected' : '') + '>Private Only</option>' +
+      '</select>' +
+      '<select id="dir-table-type" class="select-control" aria-label="Filter by institution type">' +
+      '<option value="all" ' + (f.institutionType === 'all' ? 'selected' : '') + '>All Institution Categories</option>' +
+      '<option value="schools" ' + (f.institutionType === 'schools' ? 'selected' : '') + '>Schools (UDISE+)</option>' +
+      '<option value="colleges" ' + (f.institutionType === 'colleges' ? 'selected' : '') + '>Colleges (AISHE)</option>' +
+      '<option value="universities" ' + (f.institutionType === 'universities' ? 'selected' : '') + '>Universities (AISHE / UGC)</option>' +
+      '<option value="engineering" ' + (f.institutionType === 'engineering' ? 'selected' : '') + '>Engineering (AICTE)</option>' +
+      '<option value="medical" ' + (f.institutionType === 'medical' ? 'selected' : '') + '>Medical Colleges (NMC)</option>' +
+      '<option value="hospitals" ' + (f.institutionType === 'hospitals' ? 'selected' : '') + '>Hospitals (MoHFW RHS)</option>' +
+      '</select>' +
+      '<input id="dir-table-search" type="search" class="input-control" style="flex:1;" placeholder="Search district, headquarters, hospital, college, food..." value="' + escapeHtml(f.query) + '" />' +
+      (f.district !== 'all' || f.ownership !== 'all' || f.institutionType !== 'all' || f.query
+        ? '<button type="button" id="dir-table-reset" class="btn btn-outline btn-sm">Reset</button>'
+        : '') +
+      '</div>' +
+
+      '<div class="guide-table-wrap">' +
+      '<table class="guide-table">' +
+      '<thead><tr>' +
+      '<th>District &amp; HQ</th>' +
+      '<th>Summary, Food, Attractions &amp; Transport</th>' +
+      (showCol('schools') ? '<th>Schools (UDISE+ 2024–25)</th>' : '') +
+      (showCol('colleges') ? '<th>Colleges (AISHE 2021–23)</th>' : '') +
+      (showCol('universities') ? '<th>Universities (AISHE 2022–23)</th>' : '') +
+      (showCol('engineering') ? '<th>Engineering (AICTE 2025–26)</th>' : '') +
+      (showCol('medical') ? '<th>Medical MBBS (NMC 2025–26)</th>' : '') +
+      (showCol('hospitals') ? '<th>Hospitals (MoHFW RHS 2022–23)</th>' : '') +
+      '</tr></thead>' +
+      '<tbody>' + tableRowsHtml + '</tbody>' +
+      '</table>' +
+      '</div>' +
+      '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderTravelGuideSection() {
+    const guide = DATA.stateGuide;
+    if (!guide || !guide.travelGuide) return '';
+    const tg = guide.travelGuide;
+
+    const dishesHtml = (tg.localDishes || [])
+      .map(function (d) {
+        return (
+          '<div class="card" style="padding:14px;">' +
+          '<h4 class="card-title" style="font-size:0.96rem;">🍲 ' + escapeHtml(d.dish) + '</h4>' +
+          '<div class="text-muted" style="font-size:0.82rem;margin-bottom:4px;"><strong>Commonly Found In:</strong> ' + escapeHtml(d.foundIn) + '</div>' +
+          '<p style="margin:0;font-size:0.86rem;">' + escapeHtml(d.notes) + '</p>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    const festivalsHtml = (tg.festivals || [])
+      .map(function (f) {
+        return (
+          '<div class="card" style="padding:14px;">' +
+          '<span class="badge badge-primary">' + escapeHtml(f.when) + '</span>' +
+          '<h4 class="card-title mt-1" style="font-size:0.96rem;">🎉 ' + escapeHtml(f.name) + '</h4>' +
+          '<div class="text-muted" style="font-size:0.82rem;margin-bottom:4px;"><strong>Location:</strong> ' + escapeHtml(f.where) + '</div>' +
+          '<p style="margin:0 0 6px;font-size:0.86rem;">' + escapeHtml(f.details) + '</p>' +
+          '<a href="' + escapeHtml(f.sourceUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;text-decoration:underline;">Official Portal ↗</a>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    const craftsHtml = (tg.craftsAndShopping || [])
+      .map(function (c) {
+        return (
+          '<tr>' +
+          '<td><strong>' + escapeHtml(c.craft) + '</strong></td>' +
+          '<td>' + escapeHtml(c.origin) + '</td>' +
+          '<td>' + escapeHtml(c.whereToBuy) + '</td>' +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    const itinerariesHtml = (tg.itineraries || [])
+      .map(function (it) {
+        return (
+          '<div class="card" style="padding:16px;">' +
+          '<span class="badge badge-indigo">Suggested Itinerary</span>' +
+          '<h4 class="card-title mt-1">' + escapeHtml(it.title) + '</h4>' +
+          '<div class="text-muted" style="font-size:0.84rem;margin-bottom:6px;"><strong>Route:</strong> ' + escapeHtml(it.route) + '</div>' +
+          '<p style="margin:0;font-size:0.88rem;">' + escapeHtml(it.highlights) + '</p>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    const seasonalHtml = (tg.seasonalAdvice || [])
+      .map(function (s) {
+        return (
+          '<div class="card" style="padding:14px;">' +
+          '<h4 class="card-title" style="font-size:0.96rem;">🌤️ ' + escapeHtml(s.season) + '</h4>' +
+          '<p style="margin:0;font-size:0.86rem;">' + escapeHtml(s.advice) + '</p>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    const safetyHtml = (tg.safetyAndAccessibility || [])
+      .map(function (tip) {
+        return '<li>' + escapeHtml(tip) + '</li>';
+      })
+      .join('');
+
+    return (
+      '<section class="section section-alt" id="travel-culture-guide">' +
+      '<div class="container">' +
+      '<div class="section-head">' +
+      '<div>' +
+      '<span class="badge badge-secondary">Travelers’ Field Guide • Updated ' + escapeHtml(tg.lastUpdated) + '</span>' +
+      '<h2 class="section-title mt-1">Local Food, Festivals, Crafts, Itineraries, Safety &amp; Seasonal Advice</h2>' +
+      '<p class="section-subtitle">Practical trip planning across Malwa, Nimar, Bundelkhand, Mahakoshal, Gwalior–Chambal, and Baghelkhand.</p>' +
+      '</div>' +
+      '</div>' +
+
+      '<h3 class="card-title">🍲 Signature Local Dishes Across Madhya Pradesh</h3>' +
+      '<div class="grid-cards mt-1">' + dishesHtml + '</div>' +
+
+      '<h3 class="card-title mt-3">🎭 Major Cultural Festivals &amp; Events</h3>' +
+      '<div class="grid-cards mt-1">' + festivalsHtml + '</div>' +
+
+      '<h3 class="card-title mt-3">🧶 Traditional Crafts (GI Tags) &amp; Shopping Hubs</h3>' +
+      '<div class="guide-table-wrap mt-1">' +
+      '<table class="guide-table"><thead><tr><th>Craft / Tradition</th><th>Origin District / Region</th><th>Where Visitors Commonly Buy</th></tr></thead>' +
+      '<tbody>' + craftsHtml + '</tbody></table>' +
+      '</div>' +
+
+      '<h3 class="card-title mt-3">🧭 Suggested Travel Itineraries</h3>' +
+      '<div class="grid-2 mt-1">' + itinerariesHtml + '</div>' +
+
+      '<h3 class="card-title mt-3">🗓️ Seasonal &amp; Regional Travel Advice</h3>' +
+      '<div class="grid-cards mt-1">' + seasonalHtml + '</div>' +
+
+      '<div class="card mt-3" style="border-color:#F5C2C7;background:#FFF8F8;">' +
+      '<h3 class="card-title">🛡️ Safety, Wildlife Permits, Accessibility &amp; Emergency Contacts</h3>' +
+      '<ul class="sources-list mt-1">' + safetyHtml + '</ul>' +
+      '</div>' +
+      '</div>' +
+      '</section>'
     );
   }
 
@@ -2189,7 +2986,7 @@
         const favObj = {
           id: 'city-' + c.id,
           type: 'city',
-          title: c.nameHi + ' (' + c.nameEn + ')',
+          title: c.nameEn,
           subtitle: c.tagline,
           route: '#city/' + c.id
         };
@@ -2200,10 +2997,8 @@
           '">' +
           '<div>' +
           '<div style="font-size:1.25rem;font-weight:800;">' +
-          escapeHtml(c.nameHi) +
-          ' <span style="font-weight:500;font-size:0.9rem;opacity:0.9;">(' +
           escapeHtml(c.nameEn) +
-          ')</span></div>' +
+          '</div>' +
           '<div style="font-size:0.82rem;opacity:0.92;">' +
           escapeHtml(c.region) +
           '</div>' +
@@ -2232,13 +3027,13 @@
           '<div class="card-actions">' +
           '<a href="#city/' +
           escapeHtml(c.id) +
-          '" class="btn btn-primary btn-sm">शहर गाइड देखें</a>' +
+          '" class="btn btn-primary btn-sm">Open City Guide</a>' +
           (c.hasSpecialPage
-            ? '<a href="#indore" class="btn btn-secondary btn-sm">इंदौर गाइड</a>'
+            ? '<a href="#indore" class="btn btn-secondary btn-sm">Indore Guide</a>'
             : '') +
           '<a href="' +
           escapeHtml(c.mapUrl) +
-          '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">मैप</a>' +
+          '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Map</a>' +
           '</div>' +
           '</article>'
         );
@@ -2259,30 +3054,30 @@
       '<div class="search-input-wrap">' +
       '<span class="search-icon" aria-hidden="true">🔍</span>' +
       '<input id="global-city-search" type="search" class="search-input" placeholder="' + escapeHtml(getUiText('searchPlaceholder')) + '" autocomplete="off" />' +
-      '<button type="button" id="global-search-clear" class="search-clear-btn" hidden aria-label="खोज साफ़ करें">✕</button>' +
+      '<button type="button" id="global-search-clear" class="search-clear-btn" hidden aria-label="Clear search">✕</button>' +
       '</div>' +
       '<button type="button" id="global-search-go" class="search-submit-btn">' + escapeHtml(getUiText('searchBtn')) + '</button>' +
       '</div>' +
       '<div id="global-search-dropdown" class="search-results-dropdown" hidden></div>' +
       '</div>' +
-      '<div class="quick-city-chips" aria-label="प्रमुख शहर त्वरित लिंक">' +
-      '<a href="#indore" class="chip-link">🍲 इंदौर</a>' +
-      '<a href="#city/bhopal" class="chip-link">🏞️ भोपाल</a>' +
-      '<a href="#city/ujjain" class="chip-link">🛕 उज्जैन</a>' +
-      '<a href="#city/gwalior" class="chip-link">🏰 ग्वालियर</a>' +
-      '<a href="#city/jabalpur" class="chip-link">🌊 जबलपुर</a>' +
-      '<a href="#city/sagar" class="chip-link">🦢 सागर</a>' +
-      '<a href="#city/rewa" class="chip-link">🐅 रीवा</a>' +
+      '<div class="quick-city-chips" aria-label="Major city quick links">' +
+      '<a href="#indore" class="chip-link">🍲 Indore</a>' +
+      '<a href="#city/bhopal" class="chip-link">🏞️ Bhopal</a>' +
+      '<a href="#city/ujjain" class="chip-link">🛕 Ujjain</a>' +
+      '<a href="#city/gwalior" class="chip-link">🏰 Gwalior</a>' +
+      '<a href="#city/jabalpur" class="chip-link">🌊 Jabalpur</a>' +
+      '<a href="#city/sagar" class="chip-link">🦢 Sagar</a>' +
+      '<a href="#city/rewa" class="chip-link">🐅 Rewa</a>' +
       '</div>' +
       '</div>' +
       '<div class="hero-stats-card">' +
-      '<h2 style="margin:0 0 6px;font-size:1.15rem;color:#FFE082;">एक नज़र में मध्य प्रदेश</h2>' +
-      '<p style="margin:0;font-size:0.9rem;color:#DCE6F2;">बाघ राज्य (Tiger State), 3 यूनेस्को विश्व धरोहरें, पवित्र नर्मदा-शिप्रा नदियाँ और मालवा से बघेलखंड तक समृद्ध संस्कृति।</p>' +
+      '<h2 style="margin:0 0 6px;font-size:1.15rem;color:#FFE082;">Madhya Pradesh at a Glance</h2>' +
+      '<p style="margin:0;font-size:0.9rem;color:#DCE6F2;">Tiger State of India, 3 UNESCO World Heritage Sites, sacred Narmada &amp; Shipra rivers, and heritage from Malwa to Baghelkhand.</p>' +
       '<div class="hero-stats-grid">' +
-      '<div class="stat-tile"><div class="stat-num">55 ज़िले</div><div class="stat-label">10 प्रशासनिक संभाग</div></div>' +
-      '<div class="stat-tile"><div class="stat-num">3 UNESCO</div><div class="stat-label">खजुराहो, सांची, भीमबेटका</div></div>' +
-      '<div class="stat-tile"><div class="stat-num">6 श्रेणियां</div><div class="stat-label">पार्क, मंदिर, झरने व संग्रहालय</div></div>' +
-      '<div class="stat-tile"><div class="stat-num">112 / 108</div><div class="stat-label">24x7 आपातकालीन सहायता</div></div>' +
+      '<div class="stat-tile"><div class="stat-num">55 Districts</div><div class="stat-label">10 Admin Divisions</div></div>' +
+      '<div class="stat-tile"><div class="stat-num">3 UNESCO</div><div class="stat-label">Khajuraho, Sanchi, Bhimbetka</div></div>' +
+      '<div class="stat-tile"><div class="stat-num">6 Categories</div><div class="stat-label">Parks, Temples, Falls, Museums</div></div>' +
+      '<div class="stat-tile"><div class="stat-num">112 / 108</div><div class="stat-label">24x7 Emergency Helplines</div></div>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -2293,10 +3088,10 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">मध्य प्रदेश के प्रमुख शहर (Major Cities)</h2>' +
-      '<p class="section-subtitle">हर शहर के पेज पर जानें: लोकेशन, ट्रेन/बस/एयरपोर्ट मार्ग, मशहूर जगहें, खाना, संस्कृति और घूमने का सही समय।</p>' +
+      '<h2 class="section-title">Major Cities of Madhya Pradesh</h2>' +
+      '<p class="section-subtitle">Explore every city guide for location, rail/road/air connectivity, top landmarks, local cuisine, culture, and best travel season.</p>' +
       '</div>' +
-      '<a href="#districts" class="btn btn-outline">सभी 55 ज़िले देखें →</a>' +
+      '<a href="#districts" class="btn btn-outline">View All 55 Districts →</a>' +
       '</div>' +
       '<div class="grid-cards">' +
       cityCardsHtml +
@@ -2309,24 +3104,26 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">🗺️ मध्य प्रदेश के सभी 55 ज़िले (All 55 Districts of MP)</h2>' +
-      '<p class="section-subtitle">सभी 10 संभागों के 55 ज़िले — अपना ज़िला चुनें, खोजें या किसी भी ज़िले के टैग पर क्लिक करके जानकारी देखें।</p>' +
+      '<h2 class="section-title">🗺️ All 55 Districts of Madhya Pradesh</h2>' +
+      '<p class="section-subtitle">Browse all 55 districts across 10 administrative divisions — filter by division, search, or click any district for full guides and directories.</p>' +
       '</div>' +
-      '<span class="badge badge-primary">कुल 55 ज़िले (नए ज़िलों सहित)</span>' +
+      '<span class="badge badge-primary">55 Total Districts (incl. Maihar, Mauganj &amp; Pandhurna)</span>' +
       '</div>' +
       renderHomeDistrictExplorer() +
       '</div>' +
       '</section>' +
+
+      renderStateOverviewSection() +
 
       '<!-- Interactive Map & Regional Highlights -->' +
       '<section class="section">' +
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">मध्य प्रदेश का नक्शा व क्षेत्रीय झलक</h2>' +
-      '<p class="section-subtitle">नक्शे पर किसी भी शहर को चुनकर तुरंत उसकी यात्रा और कनेक्टिविटी जानकारी देखें।</p>' +
+      '<h2 class="section-title">Madhya Pradesh Map &amp; Regional Highlights</h2>' +
+      '<p class="section-subtitle">Select any district on the map to preview highlights, rail/road links, and live Google Maps location.</p>' +
       '</div>' +
-      '<a href="#districts" class="btn btn-primary btn-sm">संभाग व ज़िला-वार सूची खोलें</a>' +
+      '<a href="#districts" class="btn btn-primary btn-sm">Open Full Division &amp; District Directory</a>' +
       '</div>' +
       renderMpMapSection() +
       '</div>' +
@@ -2337,62 +3134,62 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">खास सेक्शन्स (Explore Key Sections)</h2>' +
-      '<p class="section-subtitle">निवासियों और यात्रियों दोनों की रोज़मर्रा और यात्रा से जुड़ी ज़रूरतों के लिए तैयार।</p>' +
+      '<h2 class="section-title">Explore Key Sections</h2>' +
+      '<p class="section-subtitle">Designed for both daily local utilities and visitors traveling across Madhya Pradesh.</p>' +
       '</div>' +
       '</div>' +
       '<div class="grid-cards">' +
       '<div class="card">' +
-      '<span class="badge badge-primary">इंदौर गाइड</span>' +
-      '<h3 class="card-title">🍲 इंदौर: स्वाद और विरासत</h3>' +
-      '<p>राजवाड़ा, लाल बाग, सराफा बाज़ार, छप्पन दुकान, आसपास के शहरों से दूरी और सुबह-दोपहर-शाम का फूड प्लानर।</p>' +
-      '<div class="card-actions"><a href="#indore" class="btn btn-primary btn-sm">इंदौर ज़िला गाइड खोलें →</a></div>' +
+      '<span class="badge badge-primary">Indore Guide</span>' +
+      '<h3 class="card-title">🍲 Indore: Heritage &amp; Food Culture</h3>' +
+      '<p>Rajwada, Lal Bagh Palace, Sarafa night market, Chappan Dukan, distances from nearby towns, and full-day food planner.</p>' +
+      '<div class="card-actions"><a href="#indore" class="btn btn-primary btn-sm">Open Indore District Guide →</a></div>' +
       '</div>' +
       '<div class="card">' +
-      '<span class="badge badge-secondary">पर्यटन गाइड</span>' +
-      '<h3 class="card-title">🏞️ घूमने की जगहें (6 श्रेणियां)</h3>' +
-      '<p>नेशनल पार्क, ऐतिहासिक धरोहर, मंदिर, संग्रहालय, झरने और प्राकृतिक स्थल — फ़िल्टर व आधिकारिक लिंक के साथ।</p>' +
-      '<div class="card-actions"><a href="#places" class="btn btn-secondary btn-sm">घूमने की जगहें देखें →</a></div>' +
+      '<span class="badge badge-secondary">Tourism Directory</span>' +
+      '<h3 class="card-title">🏞️ Places to Visit (All Categories)</h3>' +
+      '<p>National parks, UNESCO heritage monuments, sacred temples, museums, waterfalls, nature spots, and lesser-known gems.</p>' +
+      '<div class="card-actions"><a href="#places" class="btn btn-secondary btn-sm">Explore Places →</a></div>' +
       '</div>' +
       '<div class="card">' +
-      '<span class="badge badge-indigo">स्वास्थ्य व सहायता</span>' +
-      '<h3 class="card-title">🏥 अस्पताल और ज़रूरी सेवाएं</h3>' +
-      '<p>इंदौर, भोपाल, ग्वालियर, जबलपुर, उज्जैन, सागर व रीवा के प्रमुख अस्पतालों के पते, स्पेशियलिटी, फोन और 108/112 आपातकालीन नंबर।</p>' +
-      '<div class="card-actions"><a href="#hospitals" class="btn btn-outline btn-sm">अस्पताल डायरेक्टरी खोलें →</a></div>' +
+      '<span class="badge badge-indigo">Health &amp; Emergency</span>' +
+      '<h3 class="card-title">🏥 Hospitals &amp; Essential Helplines</h3>' +
+      '<p>Verified hospital addresses, specialties, phone contacts across Indore, Bhopal, Gwalior, Jabalpur, Ujjain, Sagar &amp; Rewa plus 108/112 numbers.</p>' +
+      '<div class="card-actions"><a href="#hospitals" class="btn btn-outline btn-sm">Open Hospitals Directory →</a></div>' +
       '</div>' +
       '</div>' +
       '<div class="grid-2 mt-3">' +
       '<div class="card" style="background:var(--surface-soft);border-color:#C6D6EC;">' +
-      '<span class="badge badge-indigo">शिक्षा व क्षेत्रीय भाषाएं</span>' +
-      '<h3 class="card-title mt-1">🎓 स्कूल, कॉलेज, विश्वविद्यालय व म.प्र. की भाषाएं</h3>' +
-      '<p class="text-muted" style="margin:4px 0 0;">IIT, IIM, AIIMS, राज्य विश्वविद्यालय, प्रमुख स्कूल, आधिकारिक स्कूल/कॉलेज पोर्टल और मालवी-बुंदेली-बघेली-गोंडी भाषाएं।</p>' +
-      '<div class="card-actions"><a href="#education" class="btn btn-outline btn-sm">🎓 शिक्षा व भाषा डायरेक्टरी खोलें →</a></div>' +
+      '<span class="badge badge-indigo">Education &amp; Regional Languages</span>' +
+      '<h3 class="card-title mt-1">🎓 Schools, Colleges, Universities &amp; MP Tongues</h3>' +
+      '<p class="text-muted" style="margin:4px 0 0;">IIT, IIM, AIIMS, MANIT, state universities, schools, UDISE+/AISHE official portals, plus regional languages across MP.</p>' +
+      '<div class="card-actions"><a href="#education" class="btn btn-outline btn-sm">🎓 Open Education &amp; Languages →</a></div>' +
       '</div>' +
       '<div class="card" style="background:var(--surface-soft);border-color:#F7CBB4;">' +
-      '<span class="badge badge-primary">नागरिक सुविधा (Citizen Service)</span>' +
-      '<h3 class="card-title mt-1">🛣️ टूटी सड़क या गड्ढे की रिपोर्ट करें</h3>' +
-      '<p class="text-muted" style="margin:4px 0 0;">फ़ोटो अपलोड करें, पता लिखें या मैप पर पिन करें और समस्या की संक्षिप्त जानकारी जोड़ें।</p>' +
-      '<div class="card-actions"><a href="#road-report" class="btn btn-primary btn-sm">🛣️ सड़क रिपोर्ट दर्ज करें →</a></div>' +
+      '<span class="badge badge-primary">Citizen Service</span>' +
+      '<h3 class="card-title mt-1">🛣️ Report Damaged Roads or Potholes</h3>' +
+      '<p class="text-muted" style="margin:4px 0 0;">Upload a photo, type a road address or pin exact GPS coordinates on the map, and submit with Supabase cloud sync.</p>' +
+      '<div class="card-actions"><a href="#road-report" class="btn btn-primary btn-sm">🛣️ Report Damaged Road →</a></div>' +
       '</div>' +
       '</div>' +
       '<div class="card mt-3" style="background:var(--surface-soft);border-color:#F2D07B;">' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
       '<div>' +
-      '<span class="badge badge-indigo">आपकी राय महत्वपूर्ण है</span>' +
-      '<h3 class="card-title mt-1">💬 वेबसाइट कैसी लगी? सुझाव साझा करें</h3>' +
-      '<p class="text-muted" style="margin:4px 0 0;">स्टार रेटिंग दें, बताएं कि क्या पसंद आया और हम इसे और बेहतर कैसे बना सकते हैं।</p>' +
+      '<span class="badge badge-indigo">Your Voice Matters</span>' +
+      '<h3 class="card-title mt-1">💬 Share Feedback About This Website</h3>' +
+      '<p class="text-muted" style="margin:4px 0 0;">Rate your experience, highlight what worked well, and suggest improvements.</p>' +
       '</div>' +
-      '<a href="#feedback" class="btn btn-secondary btn-sm">💬 फ़ीडबैक दें →</a>' +
+      '<a href="#feedback" class="btn btn-secondary btn-sm">💬 Give Feedback →</a>' +
       '</div>' +
       '</div>' +
       renderSourcesBox(
         [
-          { label: 'मध्य प्रदेश पर्यटन आधिकारिक पोर्टल (mptourism.com)', url: 'https://www.mptourism.com' },
-          { label: 'मध्य प्रदेश शासन पोर्टल (mp.gov.in)', url: 'https://mp.gov.in' },
-          { label: 'इंदौर, भोपाल, ग्वालियर, जबलपुर, उज्जैन, सागर व रीवा ज़िला पोर्टल्स (.nic.in)', url: 'https://indore.nic.in' }
+          { label: 'MP Tourism Official Portal (mptourism.com)', url: 'https://www.mptourism.com' },
+          { label: 'Government of Madhya Pradesh (mp.gov.in)', url: 'https://mp.gov.in' },
+          { label: 'Official District NIC Portals (indore.nic.in, bhopal.nic.in, etc.)', url: 'https://indore.nic.in' }
         ],
         LAST_UPDATED_GLOBAL,
-        'टिकट कीमतें, बस समय सारणी और लाइव फ्लाइट शेड्यूल समय के साथ बदलते रहते हैं — ऐसे विवरणों पर “वेरिफाई करना बाकी है” दर्शाया गया है।'
+        'Ticket prices, bus timetables, and daily flight schedules change frequently — unverified live figures are marked “Pending verification”.'
       ) +
       '</div>' +
       '</section>';
@@ -2407,15 +3204,15 @@
     if (!city) {
       return (
         '<section class="section"><div class="container"><div class="empty-state">' +
-        '<h2>शहर नहीं मिला</h2><p>कृपया होम पेज से सही शहर चुनें।</p>' +
-        '<a href="#home" class="btn btn-primary mt-2">होम पर लौटें</a></div></div></section>'
+        '<h2>City Not Found</h2><p>Please select a valid city from the Home page.</p>' +
+        '<a href="#home" class="btn btn-primary mt-2">Back to Home</a></div></div></section>'
       );
     }
 
     const favObj = {
       id: 'city-' + city.id,
       type: 'city',
-      title: city.nameHi + ' (' + city.nameEn + ')',
+      title: city.nameEn,
       subtitle: city.tagline,
       route: '#city/' + city.id
     };
@@ -2430,18 +3227,16 @@
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>शहर गाइड</span> / <span>' +
-      escapeHtml(city.nameHi) +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>City Guide</span> / <span>' +
+      escapeHtml(city.nameEn) +
       '</span></div>' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">' +
       '<div>' +
       '<h1>' +
       escapeHtml(city.icon) +
       ' ' +
-      escapeHtml(city.nameHi) +
-      ' (' +
       escapeHtml(city.nameEn) +
-      ')</h1>' +
+      '</h1>' +
       '<p>' +
       escapeHtml(city.tagline) +
       ' • ' +
@@ -2455,7 +3250,7 @@
       '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📍 Google Map</a>' +
       '<a href="' +
       escapeHtml(city.officialUrl) +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 आधिकारिक पोर्टल</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Official Portal</a>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -2467,8 +3262,8 @@
       (city.hasSpecialPage
         ? '<div class="notice-box notice-guide">' +
         '<span>🍲</span>' +
-        '<div style="flex:1;"><strong>इंदौर फूड व ट्रैवल गाइड:</strong> राजवाड़ा, सराफा बाज़ार, छप्पन दुकान, दूरी तालिका और सुबह-दोपहर-शाम के खान-पान सुझाव विस्तार से देखें।</div>' +
-        '<a href="#indore" class="btn btn-primary btn-sm">इंदौर फूड व स्थान खोलें →</a>' +
+        '<div style="flex:1;"><strong>Indore Food &amp; Travel Guide:</strong> Explore Rajwada, Sarafa Bazaar, Chappan Dukan, city distances, and morning-to-night food recommendations.</div>' +
+        '<a href="#indore" class="btn btn-primary btn-sm">Open Indore Food &amp; Places →</a>' +
         '</div>'
         : '') +
 
@@ -2477,35 +3272,35 @@
         return renderDistrictDailyEnvCard(meta.dist || { slug: city.id, hi: city.nameHi, en: city.nameEn }, meta.div);
       })() +
 
-      renderDistrictPlaceFinder(city.id, city.id, city.nameHi, city.nameEn, '#city/' + city.id, routeQuery) +
+      renderDistrictPlaceFinder(city.id, city.id, city.nameEn, city.nameEn, '#city/' + city.id, routeQuery) +
 
       '<div class="notice-box notice-emergency mt-2">' +
       '<span>🚨</span>' +
-      '<div><strong>आपातकालीन व स्थानीय यात्री सहायता:</strong> पुलिस/फायर/सहायता: <strong>112</strong> • एम्बुलेंस: <strong>108</strong> • स्वास्थ्य हेल्पलाइन: <strong>104</strong> • सीएम हेल्पलाइन: <strong>181</strong> • म.प्र. पर्यटन सहायता: <strong>1800-233-7777</strong> • रेल मदद: <strong>139</strong> • महिला सहायता: <strong>1091</strong></div>' +
+      '<div><strong>Emergency &amp; Traveler Helplines:</strong> Police/Fire/SOS: <strong>112</strong> • Ambulance: <strong>108</strong> • Health Helpline: <strong>104</strong> • CM Helpline: <strong>181</strong> • MP Tourism: <strong>1800-233-7777</strong> • Rail Madad: <strong>139</strong> • Women Helpline: <strong>1091</strong></div>' +
       '</div>' +
 
       '<div class="grid-2">' +
       '<div class="card">' +
-      '<h2 class="card-title">📍 मध्य प्रदेश में स्थिति (Location in MP)</h2>' +
+      '<h2 class="card-title">📍 Location in Madhya Pradesh</h2>' +
       '<p>' +
       escapeHtml(city.locationInMp) +
       '</p>' +
-      '<h3 class="card-title mt-2">🌤️ घूमने का अच्छा समय (Best Time to Visit)</h3>' +
+      '<h3 class="card-title mt-2">🌤️ Best Time to Visit</h3>' +
       '<p>' +
       escapeHtml(city.bestTime) +
       '</p>' +
       '</div>' +
 
       '<div class="card">' +
-      '<h2 class="card-title">🚆 ट्रेन, बस व एयरपोर्ट से कैसे पहुंचें (How to Reach)</h2>' +
+      '<h2 class="card-title">🚆 How to Reach (Train, Road &amp; Airport)</h2>' +
       '<div class="info-block-list">' +
-      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>रेल मार्ग (Train):</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Rail:</strong> ' +
       escapeHtml(city.howToReach.train) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🚌</span><div><strong>सड़क व बस (Bus/Road):</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🚌</span><div><strong>Road &amp; Bus:</strong> ' +
       escapeHtml(city.howToReach.busRoad) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>हवाई मार्ग (Airport):</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>Air:</strong> ' +
       escapeHtml(city.howToReach.airport) +
       '</div></div>' +
       '</div>' +
@@ -2514,7 +3309,7 @@
 
       '<div class="grid-2 mt-3">' +
       '<div class="card">' +
-      '<h2 class="card-title">🏛️ मशहूर घूमने की जगहें (Famous Places)</h2>' +
+      '<h2 class="card-title">🏛️ Famous Places to Visit</h2>' +
       '<ul class="sources-list" style="font-size:0.96rem;color:var(--text);">' +
       city.famousPlaces
         .map(function (p) {
@@ -2525,16 +3320,16 @@
       (cityPlaces.length
         ? '<div class="card-actions"><a href="#places?city=' +
         escapeHtml(city.id) +
-        '" class="btn btn-secondary btn-sm">' +
-        escapeHtml(city.nameHi) +
-        ' के ' +
+        '" class="btn btn-secondary btn-sm">Explore ' +
         cityPlaces.length +
-        ' पर्यटन स्थल विस्तार से देखें →</a></div>'
+        ' Places in ' +
+        escapeHtml(city.nameEn) +
+        ' →</a></div>'
         : '') +
       '</div>' +
 
       '<div class="card">' +
-      '<h2 class="card-title">🍲 प्रसिद्ध खान-पान (Famous Food)</h2>' +
+      '<h2 class="card-title">🍲 Famous Local Food</h2>' +
       '<ul class="sources-list" style="font-size:0.96rem;color:var(--text);">' +
       city.famousFood
         .map(function (f) {
@@ -2542,7 +3337,7 @@
         })
         .join('') +
       '</ul>' +
-      '<h3 class="card-title mt-2">🎭 स्थानीय संस्कृति व त्योहार (Culture & Festivals)</h3>' +
+      '<h3 class="card-title mt-2">🎭 Local Culture &amp; Festivals</h3>' +
       '<p style="margin:0;">' +
       escapeHtml(city.cultureAndFestivals) +
       '</p>' +
@@ -2552,15 +3347,15 @@
       (cityHospitals.length
         ? '<div class="card mt-3">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
-        '<div><h2 class="card-title">🏥 ' +
-        escapeHtml(city.nameHi) +
-        ' के प्रमुख अस्पताल व आपातकालीन जानकारी</h2>' +
+        '<div><h2 class="card-title">🏥 Major Hospitals &amp; Emergency Info in ' +
+        escapeHtml(city.nameEn) +
+        '</h2>' +
         '<p class="text-muted" style="margin:2px 0 0;">' +
         cityHospitals.length +
-        ' सत्यापित अस्पताल सूचीबद्ध हैं (आपातकाल में 108 / 112 पर कॉल करें)।</p></div>' +
+        ' verified hospitals listed (dial 108 / 112 in emergencies).</p></div>' +
         '<a href="#hospitals?city=' +
         escapeHtml(city.id) +
-        '" class="btn btn-primary btn-sm">अस्पताल सूची देखें →</a>' +
+        '" class="btn btn-primary btn-sm">View Hospitals List →</a>' +
         '</div></div>'
         : '') +
 
@@ -2582,10 +3377,8 @@
         return (
           '<div class="distance-card">' +
           '<div style="font-weight:700;color:var(--indigo);">' +
-          escapeHtml(d.cityHi) +
-          ' <span class="card-subtitle-en">(' +
           escapeHtml(d.cityEn) +
-          ')</span></div>' +
+          '</div>' +
           '<div class="distance-km">' +
           escapeHtml(d.km) +
           '</div>' +
@@ -2594,7 +3387,7 @@
           '</div>' +
           '<a href="' +
           escapeHtml(dirUrl) +
-          '" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:700;margin-top:4px;">🧭 दिशाएं देखें ↗</a>' +
+          '" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:700;margin-top:4px;">🧭 Get Directions ↗</a>' +
           '</div>'
         );
       })
@@ -2605,7 +3398,7 @@
         const favObj = {
           id: p.id,
           type: 'place',
-          title: p.nameHi + ' (' + p.nameEn + ')',
+          title: p.nameEn || p.nameHi,
           subtitle: p.location,
           route: '#indore'
         };
@@ -2622,29 +3415,27 @@
           '<div><span class="badge badge-primary">' +
           escapeHtml(p.type) +
           '</span><h3 class="card-title mt-1">' +
-          escapeHtml(p.nameHi) +
-          '</h3><div class="card-subtitle-en">' +
-          escapeHtml(p.nameEn) +
-          '</div></div>' +
+          escapeHtml(p.nameEn || p.nameHi) +
+          '</h3></div>' +
           favButtonHtml(favObj) +
           '</div>' +
           '<div class="compact-info-grid">' +
-          '<div class="compact-info-line"><span>📍</span><div><strong>स्थान:</strong> ' +
+          '<div class="compact-info-line"><span>📍</span><div><strong>Location:</strong> ' +
           escapeHtml(p.location) +
           '</div></div>' +
-          '<div class="compact-info-line"><span>🕒</span><div><strong>समय:</strong> ' +
+          '<div class="compact-info-line"><span>🕒</span><div><strong>Hours:</strong> ' +
           escapeHtml(p.timings) +
-          ' • <strong>प्रवेश:</strong> ' +
+          ' • <strong>Entry:</strong> ' +
           escapeHtml(p.entryFee) +
           '</div></div>' +
           '</div>' +
           '<div class="card-actions">' +
           '<a href="' +
           escapeHtml(p.mapUrl) +
-          '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps फ़ोटो व पता</a>' +
+          '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps Photos &amp; Map</a>' +
           '<a href="' +
           escapeHtml(p.officialUrl) +
-          '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 लिंक</a>' +
+          '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Official Link</a>' +
           '</div>' +
           '</div>' +
           '</div>' +
@@ -2662,21 +3453,18 @@
           '<div class="card">' +
           (hasExactImg
             ? '<div class="card-photo-wrap">' +
-              '<img src="' + escapeHtml(photoInfo.src) + '" alt="' + escapeHtml(d.nameHi) + '" class="card-photo" loading="lazy" />' +
-              '<span class="card-photo-caption">' + escapeHtml(photoInfo.caption || d.nameHi) + '</span>' +
+              '<img src="' + escapeHtml(photoInfo.src) + '" alt="' + escapeHtml(d.nameEn) + '" class="card-photo" loading="lazy" />' +
+              '<span class="card-photo-caption">' + escapeHtml(photoInfo.caption || d.nameEn) + '</span>' +
               '</div>'
             : '') +
           '<h3 class="card-title">🍽️ ' +
-          escapeHtml(d.nameHi) +
-          '</h3>' +
-          '<div class="card-subtitle-en">' +
           escapeHtml(d.nameEn) +
-          '</div>' +
+          '</h3>' +
           '<p style="margin:0;font-size:0.88rem;">' +
           escapeHtml(d.desc) +
           '</p>' +
           (!hasExactImg
-            ? '<div class="mt-2"><a href="' + escapeHtml(gDishUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 Google Maps पर स्वाद व दुकानें देखें ↗</a></div>'
+            ? '<div class="mt-2"><a href="' + escapeHtml(gDishUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 View Food &amp; Stalls on Google Maps ↗</a></div>'
             : '') +
           '</div>'
         );
@@ -2696,7 +3484,7 @@
             const favObj = {
               id: s.id,
               type: 'food',
-              title: s.nameHi + ' (' + s.nameEn + ')',
+              title: s.nameEn || s.nameHi,
               subtitle: s.area,
               route: '#indore'
             };
@@ -2710,10 +3498,8 @@
               '<div class="card-media-body">' +
               '<div class="card-header">' +
               '<div><h4 class="card-title">' +
-              escapeHtml(s.nameHi) +
+              escapeHtml(s.nameEn || s.nameHi) +
               '</h4><div class="card-subtitle-en">' +
-              escapeHtml(s.nameEn) +
-              ' • ' +
               escapeHtml(s.area) +
               '</div></div>' +
               favButtonHtml(favObj) +
@@ -2726,17 +3512,17 @@
                 })
                 .join('') +
               '</div>' +
-              '<div style="font-size:0.78rem;color:var(--warn-text);"><span class="badge badge-verify-pending">⚠️ वेरिफाई करना बाकी है</span> ' +
+              '<div style="font-size:0.78rem;color:var(--warn-text);"><span class="badge badge-verify-pending">⚠️ Pending verification</span> ' +
               escapeHtml(s.pendingNote) +
               '</div>' +
               '<div class="card-actions">' +
               '<a href="' +
               escapeHtml(s.mapUrl) +
-              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps फ़ोटो व पता</a>' +
+              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📸 Google Maps Photos &amp; Map</a>' +
               (s.officialUrl
                 ? '<a href="' +
                 escapeHtml(s.officialUrl) +
-                '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 वेबसाइट</a>'
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Website</a>'
                 : '') +
               '</div>' +
               '</div>' +
@@ -2765,14 +3551,14 @@
     return (
       '<section class="page-hero indore-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <a href="#districts">55 ज़िले</a> / <span>इंदौर</span></div>' +
-      '<h1>🍲 इंदौर ज़िला (Indore District Guide)</h1>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <a href="#districts">55 Districts</a> / <span>Indore</span></div>' +
+      '<h1>🍲 Indore District Guide</h1>' +
       '<p>' +
       escapeHtml(ind.intro) +
       '</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">' +
-      '<a href="#city/indore" class="btn btn-outline btn-sm">🌦️ इंदौर मौसम, AQI व सभी संस्थान</a>' +
-      '<a href="#hospitals?city=indore" class="btn btn-outline btn-sm">🏥 इंदौर के अस्पताल</a>' +
+      '<a href="#city/indore" class="btn btn-outline btn-sm">🌦️ Indore Weather, AQI &amp; Directory</a>' +
+      '<a href="#hospitals?city=indore" class="btn btn-outline btn-sm">🏥 Indore Hospitals</a>' +
       '</div>' +
       '</div>' +
       '</section>' +
@@ -2781,7 +3567,7 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">📍 इंदौर की स्थिति व आसपास के शहरों से दूरी</h2>' +
+      '<h2 class="section-title">📍 Location &amp; Distances to Nearby Cities</h2>' +
       '<p class="section-subtitle">' +
       escapeHtml(ind.locationSummary) +
       '</p>' +
@@ -2797,8 +3583,8 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">🏛️ इंदौर की प्रमुख घूमने की जगहें (Popular Places)</h2>' +
-      '<p class="section-subtitle">राजवाड़ा, लाल बाग पैलेस, सराफा बाज़ार, छप्पन दुकान, कांच मंदिर और केंद्रीय संग्रहालय की सत्यापित जानकारी।</p>' +
+      '<h2 class="section-title">🏛️ Popular Places in Indore</h2>' +
+      '<p class="section-subtitle">Verified details for Rajwada, Lal Bagh Palace, Sarafa Bazaar, Chappan Dukan, Kanch Mandir, and Central Museum.</p>' +
       '</div>' +
       '</div>' +
       renderGmapsPhotoBarHtml() +
@@ -2812,8 +3598,8 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">😋 इंदौर के 4 सबसे मशहूर स्वाद (Iconic Dishes)</h2>' +
-      '<p class="section-subtitle">पोहा-जलेबी, कचौरी, भुट्टे का कीस और सर्दियों का गराडू — हर जायके की पहचान।</p>' +
+      '<h2 class="section-title">😋 4 Iconic Indore Dishes</h2>' +
+      '<p class="section-subtitle">Poha-Jalebi, Kachori, Bhutte ka Kees, and winter Garadu — the signature flavours of Indore.</p>' +
       '</div>' +
       '</div>' +
       '<div class="grid-4">' +
@@ -2826,29 +3612,29 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">🕒 दिन के समय के अनुसार खाने के सुझाव (Food Guide by Time of Day)</h2>' +
-      '<p class="section-subtitle">सुबह पोहा-जलेबी व चाय, दोपहर में थाली या दाल-बाफला, और शाम-रात में चाट, कचौरी, भुट्टे का कीस व सराफा के स्नैक्स।</p>' +
+      '<h2 class="section-title">🕒 Food Guide by Time of Day</h2>' +
+      '<p class="section-subtitle">Morning Poha-Jalebi &amp; tea, afternoon Dal-Bafla thali, and evening Chappan Dukan &amp; night Sarafa Bazaar.</p>' +
       '</div>' +
       '</div>' +
-      '<div class="tabs-row" role="tablist" aria-label="समय के अनुसार भोजन चुनें">' +
+      '<div class="tabs-row" role="tablist" aria-label="Filter food spots by time of day">' +
       '<button type="button" class="tab-btn ' +
       (state.indoreFoodTab === 'all' ? 'active' : '') +
-      '" data-food-tab="all">✨ पूरे दिन की गाइड</button>' +
+      '" data-food-tab="all">✨ Full-Day Guide</button>' +
       '<button type="button" class="tab-btn ' +
       (state.indoreFoodTab === 'morning' ? 'active' : '') +
-      '" data-food-tab="morning">🌅 सुबह (पोहा-जलेबी व चाय)</button>' +
+      '" data-food-tab="morning">🌅 Morning (Poha &amp; Chai)</button>' +
       '<button type="button" class="tab-btn ' +
       (state.indoreFoodTab === 'afternoon' ? 'active' : '') +
-      '" data-food-tab="afternoon">☀️ दोपहर (थाली / दाल-बाफला)</button>' +
+      '" data-food-tab="afternoon">☀️ Afternoon (Thali / Dal-Bafla)</button>' +
       '<button type="button" class="tab-btn ' +
       (state.indoreFoodTab === 'evening' ? 'active' : '') +
-      '" data-food-tab="evening">🌙 शाम व रात (छप्पन / सराफा)</button>' +
+      '" data-food-tab="evening">🌙 Evening &amp; Night (Chappan / Sarafa)</button>' +
       '</div>' +
       plannerSectionsHtml +
       renderSourcesBox(
         ind.sources,
         ind.lastUpdated,
-        'दुकानों की प्रति-प्लेट कीमतें, साप्ताहिक अवकाश और ताज़ा खुलने-बंद होने का समय बदल सकता है, जिसे प्रत्येक कार्ड पर “वेरिफाई करना बाकी है” के रूप में दिखाया गया है।'
+        'Per-plate shop prices, weekly holidays, and exact opening/closing hours can vary and are marked “Pending verification” on each card.'
       ) +
       '</div>' +
       '</section>'
@@ -2902,7 +3688,7 @@
       .join('');
 
     const cityOptsHtml =
-      '<option value="all">सभी शहर / क्षेत्र (All Cities)</option>' +
+      '<option value="all">All Cities &amp; Regions</option>' +
       cities
         .map(function (c) {
           return (
@@ -2911,10 +3697,8 @@
             '" ' +
             (state.placesFilter.city === c.id ? 'selected' : '') +
             '>' +
-            escapeHtml(c.nameHi) +
-            ' (' +
             escapeHtml(c.nameEn) +
-            ') क्षेत्र</option>'
+            ' Region</option>'
           );
         })
         .join('');
@@ -2929,7 +3713,7 @@
           const favObj = {
             id: p.id,
             type: 'place',
-            title: p.nameHi + ' (' + p.nameEn + ')',
+            title: p.nameEn || p.nameHi,
             subtitle: p.locationHi,
             route: '#places'
           };
@@ -2943,16 +3727,14 @@
             '<span class="badge badge-secondary">' +
             (catObj.icon || '') +
             ' ' +
-            escapeHtml(catObj.labelHi || '') +
+            escapeHtml(catObj.labelEn || catObj.labelHi || '') +
             '</span>' +
             renderRatingPillHtml(p) +
             '</div>' +
             '<h3 class="card-title mt-1">' +
-            escapeHtml(p.nameHi) +
+            escapeHtml(p.nameEn || p.nameHi) +
             '</h3>' +
-            '<div class="card-subtitle-en">' +
-            escapeHtml(p.nameEn) +
-            '</div>' +
+            renderRatingMetaHtml(p) +
             '</div>' +
             favButtonHtml(favObj) +
             '</div>' +
@@ -2960,33 +3742,33 @@
             escapeHtml(p.description) +
             '</p>' +
             '<div class="info-block-list">' +
-            '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>लोकेशन:</strong> ' +
+            '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>Location:</strong> ' +
             escapeHtml(p.locationHi) +
             '</div></div>' +
-            '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>अच्छा समय:</strong> ' +
+            '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>Best Time:</strong> ' +
             escapeHtml(p.bestTime) +
             '</div></div>' +
             (p.openingHours
-              ? '<div class="info-row"><span class="info-row-icon">🕒</span><div><strong>खुलने का समय:</strong> ' +
+              ? '<div class="info-row"><span class="info-row-icon">🕒</span><div><strong>Opening Hours:</strong> ' +
                 escapeHtml(p.openingHours) +
                 '</div></div>'
               : '') +
             (p.priceRange
-              ? '<div class="info-row"><span class="info-row-icon">💰</span><div><strong>प्रवेश शुल्क:</strong> ' +
+              ? '<div class="info-row"><span class="info-row-icon">💰</span><div><strong>Entry Fee:</strong> ' +
                 escapeHtml(p.priceRange) +
                 '</div></div>'
               : '') +
-            '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>लगभग यात्रा विवरण:</strong> ' +
+            '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>Travel Details:</strong> ' +
             escapeHtml(p.travelDetails) +
             '</div></div>' +
             '</div>' +
             '<div class="card-actions">' +
             '<a href="' +
             escapeHtml(p.officialUrl) +
-            '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🌐 आधिकारिक जानकारी</a>' +
+            '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🌐 Official Info</a>' +
             '<a href="' +
             escapeHtml(p.mapUrl) +
-            '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 Google Maps फ़ोटो व मैप</a>' +
+            '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 Google Maps Photos &amp; Map</a>' +
             '</div>' +
             '</div>';
           return (
@@ -2999,14 +3781,14 @@
           );
         })
         .join('')
-      : '<div class="empty-state"><h3>कोई पर्यटन स्थल नहीं मिला</h3><p>कृपया श्रेणी या शहर फ़िल्टर बदलकर पुनः प्रयास करें।</p></div>';
+      : '<div class="empty-state"><h3>No Places Found</h3><p>Try changing the category, city filter, or search term.</p></div>';
 
     return (
       '<section class="page-hero places-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>घूमने की जगहें</span></div>' +
-      '<h1>🏞️ मध्य प्रदेश में घूमने की जगहें (Places to Visit)</h1>' +
-      '<p>नेशनल पार्क, ऐतिहासिक धरोहर, मंदिर, संग्रहालय, झरने और प्राकृतिक स्थलों को श्रेणी व शहर के अनुसार खोजें।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Places to Visit</span></div>' +
+      '<h1>🏞️ Places to Visit Across Madhya Pradesh</h1>' +
+      '<p>Filter national parks, UNESCO heritage monuments, temples, museums, waterfalls, nature spots, and lesser-known gems.</p>' +
       '</div>' +
       '</section>' +
 
@@ -3016,21 +3798,21 @@
       '<div class="filter-pills" style="flex:1 1 100%;">' +
       catPillsHtml +
       '</div>' +
-      '<select id="places-city-select" class="select-control" aria-label="शहर के अनुसार फ़िल्टर करें">' +
+      '<select id="places-city-select" class="select-control" aria-label="Filter by city region">' +
       cityOptsHtml +
       '</select>' +
-      '<select id="places-sort-select" class="select-control" aria-label="रेटिंग अनुसार क्रमबद्ध करें">' +
-      '<option value="rating_desc" ' + (state.placesFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ उच्चतम रेटिंग पहले</option>' +
-      '<option value="name_asc" ' + (state.placesFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 नाम अनुसार (A–Z)</option>' +
+      '<select id="places-sort-select" class="select-control" aria-label="Sort results">' +
+      '<option value="rating_desc" ' + (state.placesFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ Highest Rated First</option>' +
+      '<option value="name_asc" ' + (state.placesFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 Name (A–Z)</option>' +
       '</select>' +
-      '<input id="places-search-input" type="search" class="input-control" style="flex:1;" placeholder="जगह का नाम लिखें (जैसे: कान्हा, सांची, धुआंधार, संग्रहालय)..." value="' +
+      '<input id="places-search-input" type="search" class="input-control" style="flex:1;" placeholder="Search places (e.g. Kanha, Sanchi, Dhuandhar, Museum)..." value="' +
       escapeHtml(state.placesFilter.query) +
       '" />' +
       '</div>' +
 
-      '<p class="text-muted mb-2">कुल <strong>' +
+      '<p class="text-muted mb-2">Showing <strong>' +
       filtered.length +
-      '</strong> स्थान दिखाए जा रहे हैं</p>' +
+      '</strong> destinations</p>' +
       renderGmapsPhotoBarHtml() +
       '<div class="grid-cards grid-listings-wide mt-2">' +
       cardsHtml +
@@ -3043,10 +3825,11 @@
           { label: 'MP Directorate of Archaeology (mparchaeology.com)', url: 'https://mparchaeology.com' }
         ],
         LAST_UPDATED_GLOBAL,
-        'जंगल सफारी परमिट शुल्क, बोटिंग/रोपवे किराया और मंदिर विशेष दर्शन स्लॉट मौसमी व प्रशासनिक नियमों पर निर्भर करते हैं — जहाँ लिखा है वहाँ “वेरिफाई करना बाकी है”।'
+        'Safari permit rates, boating/ropeway charges, and special temple darshan slots depend on seasonal regulations and are marked “Pending verification”.'
       ) +
       '</div>' +
-      '</section>'
+      '</section>' +
+      renderTravelGuideSection()
     );
   }
 
@@ -3063,10 +3846,12 @@
       hospitals.filter(function (h) {
         const cityOk =
           state.hospitalsFilter.city === 'all' || h.cityId === state.hospitalsFilter.city;
+        const catLower = (h.category || '').toLowerCase();
+        const isGovt = catLower.includes('government') || catLower.includes('govt');
         const typeOk =
           state.hospitalsFilter.type === 'all' ||
-          (state.hospitalsFilter.type === 'govt' && h.category.includes('सरकारी')) ||
-          (state.hospitalsFilter.type === 'private' && !h.category.includes('सरकारी'));
+          (state.hospitalsFilter.type === 'govt' && isGovt) ||
+          (state.hospitalsFilter.type === 'private' && !isGovt);
         const q = state.hospitalsFilter.query.trim().toLowerCase();
         const qOk =
           !q ||
@@ -3079,7 +3864,7 @@
     );
 
     const cityOptsHtml =
-      '<option value="all">सभी शहर (All Cities)</option>' +
+      '<option value="all">All Cities</option>' +
       cities
         .map(function (c) {
           return (
@@ -3088,10 +3873,8 @@
             '" ' +
             (state.hospitalsFilter.city === c.id ? 'selected' : '') +
             '>' +
-            escapeHtml(c.nameHi) +
-            ' (' +
             escapeHtml(c.nameEn) +
-            ')</option>'
+            '</option>'
           );
         })
         .join('');
@@ -3102,7 +3885,7 @@
           const favObj = {
             id: h.id,
             type: 'hospital',
-            title: h.nameHi,
+            title: h.nameEn || h.nameHi,
             subtitle: h.cityHi + ' • ' + h.address,
             route: '#hospitals?city=' + h.cityId
           };
@@ -3115,7 +3898,7 @@
                 '<img src="' +
                 escapeHtml(photoInfo.src) +
                 '" alt="' +
-                escapeHtml(h.nameHi) +
+                escapeHtml(h.nameEn || h.nameHi) +
                 '" class="card-photo" loading="lazy" />' +
                 '<span class="card-photo-caption">' +
                 escapeHtml(photoInfo.caption) +
@@ -3133,24 +3916,22 @@
             renderRatingPillHtml(h) +
             '</div>' +
             '<h3 class="card-title mt-1">' +
-            escapeHtml(h.nameHi) +
+            escapeHtml(h.nameEn || h.nameHi) +
             '</h3>' +
-            '<div class="card-subtitle-en">' +
-            escapeHtml(h.nameEn) +
-            '</div>' +
+            renderRatingMetaHtml(h) +
             '</div>' +
             favButtonHtml(favObj) +
             '</div>' +
             '<div class="info-block-list">' +
-            '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>पता:</strong> ' +
+            '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>Address:</strong> ' +
             escapeHtml(h.address) +
             '</div></div>' +
-            '<div class="info-row"><span class="info-row-icon">📞</span><div><strong>संपर्क:</strong> ' +
+            '<div class="info-row"><span class="info-row-icon">📞</span><div><strong>Contact:</strong> ' +
             escapeHtml(h.phone) +
-            (h.email ? '<br><span class="text-muted">ईमेल: ' + escapeHtml(h.email) + '</span>' : '') +
+            (h.email ? '<br><span class="text-muted">Email: ' + escapeHtml(h.email) + '</span>' : '') +
             '</div></div>' +
             '</div>' +
-            '<div><strong style="font-size:0.88rem;">उपलब्ध स्पेशियलिटी (Specialties):</strong>' +
+            '<div><strong style="font-size:0.88rem;">Specialties:</strong>' +
             '<div class="tag-row mt-1">' +
             h.specialties
               .map(function (sp) {
@@ -3158,28 +3939,28 @@
               })
               .join('') +
             '</div></div>' +
-            '<div><strong style="font-size:0.88rem;">सुविधाएं:</strong> <span class="text-muted" style="font-size:0.88rem;">' +
+            '<div><strong style="font-size:0.88rem;">Facilities:</strong> <span class="text-muted" style="font-size:0.88rem;">' +
             escapeHtml(h.facilities.join(' • ')) +
             '</span></div>' +
             '<div><span class="badge badge-verified">✓ ' +
             escapeHtml(h.verifiedSource) +
             '</span></div>' +
-            '<div><span class="badge badge-verify-pending">⚠️ वेरिफाई करना बाकी है</span> <span style="font-size:0.82rem;color:var(--warn-text);">' +
+            '<div><span class="badge badge-verify-pending">⚠️ Pending verification</span> <span style="font-size:0.82rem;color:var(--warn-text);">' +
             escapeHtml(h.pendingNote) +
             '</span></div>' +
             '<div class="card-actions">' +
             '<a href="' +
             escapeHtml(h.mapUrl) +
-            '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📍 मैप लिंक</a>' +
+            '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📍 Map Link</a>' +
             '<a href="' +
             escapeHtml(h.officialUrl) +
-            '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 आधिकारिक वेबसाइट</a>' +
+            '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Official Website</a>' +
             '</div>' +
             '</article>'
           );
         })
         .join('')
-      : '<div class="empty-state"><h3>कोई अस्पताल नहीं मिला</h3><p>फ़िल्टर या खोज शब्द बदलकर पुनः प्रयास करें।</p></div>';
+      : '<div class="empty-state"><h3>No Hospitals Found</h3><p>Try changing your filters or search query.</p></div>';
 
     const servicesHtml = services
       .map(function (s) {
@@ -3187,14 +3968,11 @@
           '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
           '<h3 class="card-title">' +
-          escapeHtml(s.nameHi) +
+          escapeHtml(s.nameEn || s.nameHi) +
           '</h3>' +
           '<span class="badge badge-primary" style="font-size:0.95rem;">' +
           escapeHtml(s.number) +
           '</span>' +
-          '</div>' +
-          '<div class="card-subtitle-en">' +
-          escapeHtml(s.nameEn) +
           '</div>' +
           '<p style="margin:0;">' +
           escapeHtml(s.desc) +
@@ -3207,9 +3985,9 @@
     return (
       '<section class="page-hero hospitals-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>अस्पताल व ज़रूरी सेवाएं</span></div>' +
-      '<h1>🏥 अस्पताल और ज़रूरी सेवाएं (Hospitals & Essential Services)</h1>' +
-      '<p>इंदौर व मध्य प्रदेश के अन्य प्रमुख शहरों के सरकारी, ट्रस्ट और निजी अस्पतालों की सत्यापित पते, स्पेशियलिटी व संपर्क जानकारी।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Hospitals &amp; Emergency Services</span></div>' +
+      '<h1>🏥 Hospitals &amp; Essential Emergency Services</h1>' +
+      '<p>Verified addresses, specialties, and contact numbers for government, trust, and private hospitals across Madhya Pradesh.</p>' +
       '</div>' +
       '</section>' +
 
@@ -3218,52 +3996,52 @@
       '<div class="notice-box notice-emergency">' +
       '<span style="font-size:1.5rem;">🚨</span>' +
       '<div>' +
-      '<strong>आपातकालीन सलाह (Emergency Advisory):</strong> किसी भी गंभीर चिकित्सा संकट, दुर्घटना या जीवन-रक्षक स्थिति में वेबसाइट खोजने में समय न गंवाएं — तुरंत स्थानीय आपातकालीन सेवाओं <strong>108 (एम्बुलेंस)</strong>, <strong>112 (एकीकृत आपातकालीन सहायता)</strong> या <strong>104 (स्वास्थ्य हेल्पलाइन)</strong> पर कॉल करें।' +
+      '<strong>Emergency Advisory:</strong> In any critical medical emergency, accident, or life-threatening situation, do not wait to browse listings — immediately dial <strong>108 (Ambulance)</strong>, <strong>112 (Emergency Response)</strong>, or <strong>104 (Health Helpline)</strong>.' +
       '</div>' +
       '</div>' +
 
       '<div class="notice-box notice-guide">' +
       '<span style="font-size:1.4rem;">🧭</span>' +
       '<div>' +
-      '<strong>सही अस्पताल कैसे चुनें? (हम किसी को “सबसे अच्छा” घोषित नहीं करते):</strong> बिना ठोस तुलनात्मक प्रमाण के किसी एक अस्पताल को “सर्वश्रेष्ठ” कहना सही नहीं है। कृपया अपनी आवश्यकता के अनुसार <strong>(1) ज़रूरी स्पेशियलिटी</strong> (जैसे कार्डियक, ट्रॉमा, जनरल), <strong>(2) नज़दीकी लोकेशन</strong>, <strong>(3) उपलब्ध सुविधाएं</strong> (ICU, ब्लड बैंक, आयुष्मान/बीमा पैनल) और <strong>(4) सत्यापित रोगी अनुभव व NABH/सरकारी मान्यता</strong> के आधार पर निर्णय लें।' +
+      '<strong>How to Choose the Right Hospital (We Never Rank Any Single Hospital as “Best”):</strong> Base your choice on <strong>(1) Required specialty</strong> (cardiac, trauma, general), <strong>(2) Distance/travel time</strong>, <strong>(3) Available facilities</strong> (ICU, blood bank, Ayushman/insurance panel), and <strong>(4) Verified accreditation (NABH / Govt status)</strong>.' +
       '</div>' +
       '</div>' +
 
       '<div class="filter-bar">' +
-      '<select id="hosp-city-select" class="select-control" aria-label="शहर चुनें">' +
+      '<select id="hosp-city-select" class="select-control" aria-label="Select city">' +
       cityOptsHtml +
       '</select>' +
-      '<select id="hosp-type-select" class="select-control" aria-label="अस्पताल प्रकार चुनें">' +
+      '<select id="hosp-type-select" class="select-control" aria-label="Select hospital type">' +
       '<option value="all" ' +
       (state.hospitalsFilter.type === 'all' ? 'selected' : '') +
-      '>सभी प्रकार (सरकारी / ट्रस्ट / निजी)</option>' +
+      '>All Types (Govt / Trust / Private)</option>' +
       '<option value="govt" ' +
       (state.hospitalsFilter.type === 'govt' ? 'selected' : '') +
-      '>सरकारी मेडिकल कॉलेज / अस्पताल</option>' +
+      '>Government Medical Colleges / Hospitals</option>' +
       '<option value="private" ' +
       (state.hospitalsFilter.type === 'private' ? 'selected' : '') +
-      '>ट्रस्ट व निजी अस्पताल</option>' +
+      '>Trust &amp; Private Hospitals</option>' +
       '</select>' +
-      '<select id="hosp-sort-select" class="select-control" aria-label="रेटिंग अनुसार क्रमबद्ध करें">' +
-      '<option value="rating_desc" ' + (state.hospitalsFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ उच्चतम रेटिंग पहले</option>' +
-      '<option value="name_asc" ' + (state.hospitalsFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 नाम अनुसार</option>' +
+      '<select id="hosp-sort-select" class="select-control" aria-label="Sort results">' +
+      '<option value="rating_desc" ' + (state.hospitalsFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ Highest Rated First</option>' +
+      '<option value="name_asc" ' + (state.hospitalsFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 Name (A–Z)</option>' +
       '</select>' +
-      '<input id="hosp-search-input" type="search" class="input-control" style="flex:1;" placeholder="अस्पताल का नाम या स्पेशियलिटी खोजें (जैसे: कार्डियोलॉजी, MY, AIIMS, भोपाल)..." value="' +
+      '<input id="hosp-search-input" type="search" class="input-control" style="flex:1;" placeholder="Search hospital or specialty (e.g. Cardiology, MY, AIIMS, Bhopal)..." value="' +
       escapeHtml(state.hospitalsFilter.query) +
       '" />' +
       '</div>' +
 
-      '<p class="text-muted mb-2"><strong>' +
+      '<p class="text-muted mb-2">Showing <strong>' +
       filtered.length +
-      '</strong> अस्पताल प्रदर्शित किए जा रहे हैं</p>' +
+      '</strong> hospitals</p>' +
       '<div class="grid-cards">' +
       hospitalCardsHtml +
       '</div>' +
 
       '<div class="section-head mt-3" style="margin-top:36px;">' +
       '<div>' +
-      '<h2 class="section-title">☎️ मध्य प्रदेश की ज़रूरी हेल्पलाइन सेवाएं (Essential Services)</h2>' +
-      '<p class="section-subtitle">यात्रा, स्वास्थ्य, सुरक्षा और नागरिक सहायता के आधिकारिक टोल-फ्री नंबर।</p>' +
+      '<h2 class="section-title">☎️ Essential Madhya Pradesh Helplines</h2>' +
+      '<p class="section-subtitle">Official toll-free numbers for medical, police, travel, and civic support.</p>' +
       '</div>' +
       '</div>' +
       '<div class="grid-cards">' +
@@ -3272,16 +4050,17 @@
 
       renderSourcesBox(
         [
-          { label: 'इंदौर ज़िला अस्पताल व स्वास्थ्य सूची (indore.nic.in)', url: 'https://indore.nic.in' },
+          { label: 'Indore District Hospital Directory (indore.nic.in)', url: 'https://indore.nic.in' },
           { label: 'AIIMS Bhopal (aiimsbhopal.edu.in)', url: 'https://www.aiimsbhopal.edu.in' },
           { label: 'GMC Bhopal / GRMC Gwalior / NSCBMC Jabalpur / BMC Sagar / SSMC Rewa', url: 'https://www.nscbmc.ac.in' },
           { label: 'Bombay Hospital / Choithram / Medanta / CARE CHL Official Portals', url: 'https://www.medanta.org' }
         ],
         LAST_UPDATED_GLOBAL,
-        'लाइव बेड उपलब्धता, डॉक्टर ओपीडी समय, परामर्श शुल्क और सत्यापित यूज़र रेटिंग समय के साथ बदलते हैं — इन्हें कॉल करके वेरिफाई करना बाकी है।'
+        'Live bed availability, doctor OPD timings, consultation fees, and verified reviews vary daily — confirm by calling hospital helpdesks.'
       ) +
       '</div>' +
-      '</section>'
+      '</section>' +
+      renderEducationHealthcareSystemsSection()
     );
   }
 
@@ -3305,7 +4084,7 @@
     });
 
     const selectOpts =
-      '<option value="">-- 55 ज़िलों में से कोई ज़िला चुनें (Select Any District) --</option>' +
+      '<option value="">-- Select Any of 55 Districts --</option>' +
       sortedDistricts
         .map(function (d) {
           const target = d.cityId ? '#city/' + d.cityId : '#district/' + d.slug;
@@ -3313,10 +4092,8 @@
             '<option value="' +
             escapeHtml(target) +
             '">' +
-            escapeHtml(d.hi) +
-            ' (' +
             escapeHtml(d.en) +
-            ') — ' +
+            ' — ' +
             escapeHtml(d.divisionHi) +
             '</option>'
           );
@@ -3326,7 +4103,7 @@
     const divTabsHtml =
       '<button type="button" class="division-pill ' +
       (state.homeDistrictDivision === 'all' ? 'active' : '') +
-      '" data-home-div="all">सभी 10 संभाग (' +
+      '" data-home-div="all">All 10 Divisions (' +
       allDistricts.length +
       ')</button>' +
       divisions
@@ -3340,7 +4117,7 @@
             '<span class="district-chip-dot" style="background:' +
             escapeHtml(div.color || '#E85D26') +
             ';"></span>' +
-            escapeHtml(div.nameHi.replace(' संभाग', '')) +
+            escapeHtml((div.nameEn || div.nameHi).replace(' Division', '')) +
             ' (' +
             div.districts.length +
             ')</button>'
@@ -3371,12 +4148,9 @@
           .map(function (d) {
             const target = d.cityId ? '#city/' + d.cityId : '#district/' + d.slug;
             const displayName =
-              state.lang === 'en'
-                ? escapeHtml(d.en)
-                : escapeHtml(d.hi) +
-                ' <span class="text-muted notranslate" translate="no" style="font-size:0.75rem;">(' +
-                escapeHtml(d.en) +
-                ')</span>';
+              state.lang === 'hi'
+                ? escapeHtml(d.hi) + ' (' + escapeHtml(d.en) + ')'
+                : escapeHtml(d.en);
             return (
               '<a href="' +
               escapeHtml(target) +
@@ -3395,26 +4169,26 @@
           })
           .join('') +
         '</div>' +
-        '<p class="text-muted mt-2" style="font-size:0.82rem;margin-bottom:0;">मिले ज़िले: <strong>' +
+        '<p class="text-muted mt-2" style="font-size:0.82rem;margin-bottom:0;">Districts matched: <strong>' +
         visibleDistricts.length +
-        '</strong> • किसी भी ज़िले पर क्लिक करके उसके भीतर <strong>अस्पताल, कॉलेज, होटल, रेस्टोरेंट (उच्चतम रेटिंग अनुसार)</strong> व पूरी जानकारी देखें।</p>'
-        : '<p class="text-muted" style="margin:8px 0 0;">“' +
+        '</strong> • Click any district to explore its <strong>hospitals, colleges, hotels, restaurants (sorted by rating)</strong> and travel guide.</p>'
+        : '<p class="text-muted" style="margin:8px 0 0;">No district found for “' +
         escapeHtml(state.homeDistrictQuery) +
-        '” के लिए कोई ज़िला नहीं मिला — अन्य नाम लिखकर खोजें।</p>'
+        '” — try another name.</p>'
       : '<div class="district-search-hint">' +
-      '<span>🔍 ऊपर सर्च बॉक्स में किसी भी ज़िले का नाम लिखें (जैसे: <strong>इंदौर, धार, मैहर, सागर, रीवा</strong>), या ड्रॉपडाउन / संभाग चुनें।</span>' +
+      '<span>🔍 Type any district above (e.g. <strong>Indore, Dhar, Maihar, Sagar, Rewa</strong>), or pick from the dropdown / divisions.</span>' +
       '</div>';
 
     return (
       '<div class="district-explorer-box">' +
       '<div class="district-picker-bar">' +
-      '<input id="home-district-search" type="search" class="input-control" placeholder="ज़िला खोजें... (55 ज़िलों में से नाम लिखें)" value="' +
+      '<input id="home-district-search" type="search" class="input-control" placeholder="Search any of the 55 districts..." value="' +
       escapeHtml(state.homeDistrictQuery) +
       '" />' +
-      '<select id="home-district-select" class="select-control" aria-label="मध्य प्रदेश के सभी 55 ज़िलों में से चुनें">' +
+      '<select id="home-district-select" class="select-control" aria-label="Choose from all 55 MP districts">' +
       selectOpts +
       '</select>' +
-      '<a href="#districts" class="btn btn-secondary">सभी 55 ज़िले व नक्शा →</a>' +
+      '<a href="#districts" class="btn btn-secondary">All 55 Districts &amp; Map →</a>' +
       '</div>' +
       '<div class="filter-pills mb-2">' +
       divTabsHtml +
@@ -3441,8 +4215,8 @@
     if (!foundDist || !foundDiv) {
       return (
         '<section class="section"><div class="container"><div class="empty-state">' +
-        '<h2>ज़िला नहीं मिला</h2><p>कृपया मध्य प्रदेश के 55 ज़िलों की सूची से सही ज़िला चुनें।</p>' +
-        '<a href="#districts" class="btn btn-primary mt-2">सभी 55 ज़िले देखें</a></div></div></section>'
+        '<h2>District Not Found</h2><p>Please select a district from the list of 55 Madhya Pradesh districts.</p>' +
+        '<a href="#districts" class="btn btn-primary mt-2">View All 55 Districts</a></div></div></section>'
       );
     }
 
@@ -3455,32 +4229,57 @@
     const favObj = {
       id: 'dist-' + foundDist.slug,
       type: 'city',
-      title: foundDist.hi + ' ज़िला (' + foundDist.en + ')',
-      subtitle: foundDiv.nameHi + ' • ' + foundDiv.regionHi,
+      title: foundDist.en + ' District',
+      subtitle: (foundDiv.nameEn || foundDiv.nameHi) + ' • ' + foundDiv.regionHi,
       route: '#district/' + foundDist.slug
     };
+
+    const districtInstRec = getDistrictInstitutionalRecords().find(function (rec) {
+      return rec.slug === foundDist.slug;
+    });
+    const instSummaryCardHtml = districtInstRec
+      ? '<div class="card mt-3" id="district-inst-summary">' +
+        '<div class="card-header">' +
+        '<div>' +
+        '<span class="badge badge-indigo">District Directory Profile • Updated ' + escapeHtml(LAST_UPDATED_GLOBAL) + '</span>' +
+        '<h2 class="card-title mt-1">📊 Education &amp; Healthcare Counts — ' + escapeHtml(foundDist.en) + ' District (HQ: ' + escapeHtml(districtInstRec.headquarters) + ')</h2>' +
+        '</div>' +
+        '<a href="#districts" class="btn btn-outline btn-sm">Open Full 55-District Table &amp; CSV ↗</a>' +
+        '</div>' +
+        '<div class="guide-table-wrap mt-2">' +
+        '<table class="guide-table">' +
+        '<thead><tr><th>Category</th><th>Government</th><th>Private / Non-Govt</th><th>Reporting Source, Year &amp; Definition</th></tr></thead>' +
+        '<tbody>' +
+        '<tr><td><strong>Schools (K–12)</strong></td><td>' + escapeHtml(districtInstRec.schoolsGovt) + '</td><td>' + escapeHtml(districtInstRec.schoolsPrivate) + '</td><td>UDISE+ (2024–25) • Pre-Primary to Class 12</td></tr>' +
+        '<tr><td><strong>Colleges</strong></td><td>' + escapeHtml(districtInstRec.collegesGovt) + '</td><td>' + escapeHtml(districtInstRec.collegesPrivate) + '</td><td>AISHE (2021–23) • Excludes Universities</td></tr>' +
+        '<tr><td><strong>Universities</strong></td><td>' + escapeHtml(districtInstRec.universitiesGovt) + '</td><td>' + escapeHtml(districtInstRec.universitiesPrivate) + '</td><td>AISHE (2022–23) / UGC / MPPURC</td></tr>' +
+        '<tr><td><strong>Engineering</strong></td><td>' + escapeHtml(districtInstRec.engineeringGovt) + '</td><td>' + escapeHtml(districtInstRec.engineeringPrivate) + '</td><td>AICTE / DTE MP (2025–26)</td></tr>' +
+        '<tr><td><strong>Medical (MBBS)</strong></td><td>' + escapeHtml(districtInstRec.medicalGovt) + '</td><td>' + escapeHtml(districtInstRec.medicalPrivate) + '</td><td>NMC / DME MP (2025–26) • MBBS institutions</td></tr>' +
+        '<tr><td><strong>Hospitals</strong></td><td>' + escapeHtml(districtInstRec.hospitalsGovt) + '</td><td>' + escapeHtml(districtInstRec.hospitalsPrivate) + '</td><td>MoHFW RHS (2022–23) / Public directories</td></tr>' +
+        '</tbody></table></div></div>'
+      : '';
 
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <a href="#districts">55 ज़िले</a> / <span>' +
-      escapeHtml(foundDist.hi) +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <a href="#districts">55 Districts</a> / <span>' +
+      escapeHtml(foundDist.en) +
       '</span></div>' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">' +
       '<div>' +
       '<span class="badge" style="background:rgba(255,255,255,0.18);color:#FFE082;margin-bottom:8px;">' +
-      escapeHtml(foundDiv.nameHi) +
+      escapeHtml(foundDiv.nameEn || foundDiv.nameHi) +
       ' • ' +
       escapeHtml(foundDiv.regionHi) +
       '</span>' +
       '<h1>📍 ' +
-      escapeHtml(foundDist.hi) +
-      ' ज़िला (' +
       escapeHtml(foundDist.en) +
-      ' District)</h1>' +
-      '<p>संभागीय मुख्यालय: ' +
+      ' District</h1>' +
+      '<p>District Headquarters: ' +
+      escapeHtml(getDistrictHeadquarters(foundDist)) +
+      ' • Division HQ: ' +
       escapeHtml(foundDiv.hq) +
-      ' • मध्य प्रदेश के 55 ज़िलों में से एक</p>' +
+      ' • One of 55 Districts of Madhya Pradesh</p>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
       favButtonHtml(favObj) +
@@ -3489,7 +4288,7 @@
       '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📍 Google Map</a>' +
       '<a href="' +
       escapeHtml(foundDist.nicUrl || 'https://mp.gov.in') +
-      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 आधिकारिक पोर्टल</a>' +
+      '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 Official Portal</a>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -3499,50 +4298,48 @@
       '<div class="container">' +
       renderDistrictSwitcherBar(foundDist.slug) +
       renderDistrictDailyEnvCard(foundDist, foundDiv) +
-      renderDistrictPlaceFinder(foundDist.slug, foundDist.cityId || foundDiv.cityPageId || '', foundDist.hi, foundDist.en, '#district/' + foundDist.slug, routeQuery) +
+      renderDistrictPlaceFinder(foundDist.slug, foundDist.cityId || foundDiv.cityPageId || '', foundDist.en, foundDist.en, '#district/' + foundDist.slug, routeQuery) +
       '<div class="notice-box notice-emergency mt-2">' +
       '<span>🚨</span>' +
-      '<div><strong>आपातकालीन व स्थानीय सहायता:</strong> पुलिस/फायर: <strong>112</strong> • एम्बुलेंस: <strong>108</strong> • स्वास्थ्य: <strong>104</strong> • सीएम हेल्पलाइन: <strong>181</strong> • पर्यटन: <strong>1800-233-7777</strong> • रेल: <strong>139</strong> • महिला: <strong>1091</strong> | <em>सुझाव: ' +
+      '<div><strong>Emergency &amp; Local Helplines:</strong> Police/Fire: <strong>112</strong> • Ambulance: <strong>108</strong> • Health: <strong>104</strong> • CM Helpline: <strong>181</strong> • Tourism: <strong>1800-233-7777</strong> • Rail: <strong>139</strong> • Women: <strong>1091</strong> | <em>Tip: ' +
       escapeHtml(getRegionalClimateProfile(foundDiv.id).tipsHi) +
       '</em></div>' +
       '</div>' +
       '<div class="grid-2">' +
       '<div class="card">' +
-      '<h2 class="card-title">✨ ज़िले का परिचय व प्रमुख पहचान</h2>' +
+      '<h2 class="card-title">✨ District Overview &amp; Highlights</h2>' +
       '<p>' +
       escapeHtml(
         foundDist.highlights ||
-        'यह मध्य प्रदेश के ' + foundDiv.nameHi + ' का एक महत्वपूर्ण ज़िला है।'
+        'A key district in ' + (foundDiv.nameEn || foundDiv.nameHi) + ' of Madhya Pradesh.'
       ) +
       '</p>' +
       '<div class="info-block-list mt-2">' +
-      '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>संभाग (Division):</strong> ' +
-      escapeHtml(foundDiv.nameHi) +
-      ' (' +
-      escapeHtml(foundDiv.nameEn) +
-      ') • मुख्यालय: ' +
+      '<div class="info-row"><span class="info-row-icon">🏛️</span><div><strong>Division:</strong> ' +
+      escapeHtml(foundDiv.nameEn || foundDiv.nameHi) +
+      ' • HQ: ' +
       escapeHtml(foundDiv.hq) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>अंचल (Region):</strong> ' +
+      '<div class="info-row"><span class="info-row-icon">🧭</span><div><strong>Region:</strong> ' +
       escapeHtml(foundDiv.regionHi) +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>घूमने का अच्छा समय (Best Time):</strong> ' +
-      escapeHtml(foundDist.bestTime || 'अक्टूबर से मार्च') +
+      '<div class="info-row"><span class="info-row-icon">🌤️</span><div><strong>Best Time to Visit:</strong> ' +
+      escapeHtml(foundDist.bestTime || 'October to March') +
       '</div></div>' +
       '</div>' +
       '</div>' +
 
       '<div class="card">' +
-      '<h2 class="card-title">🚆 कैसे पहुंचें (Train, Road & Airport)</h2>' +
+      '<h2 class="card-title">🚆 How to Reach (Train, Road &amp; Airport)</h2>' +
       '<div class="info-block-list">' +
-      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>रेल मार्ग (Train):</strong> ' +
-      escapeHtml(foundDist.train || 'समीपस्थ रेलवे जंक्शन से जुड़ा।') +
+      '<div class="info-row"><span class="info-row-icon">🚆</span><div><strong>Rail:</strong> ' +
+      escapeHtml(foundDist.train || 'Accessible via nearby railway junction.') +
       '</div></div>' +
-      '<div class="info-row"><span class="info-row-icon">🚌</span><div><strong>सड़क व बस मार्ग (Road/Bus):</strong> ' +
-      escapeHtml(foundDist.road || 'राज्य व राष्ट्रीय राजमार्गों से जुड़ा।') +
-      ' <span class="text-muted">(ताज़ा बस समय व किराया वेरिफाई करना बाकी है।)</span></div></div>' +
-      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>निकटतम एयरपोर्ट (Airport):</strong> ' +
-      escapeHtml(foundDist.airport || 'नज़दीकी प्रमुख शहर एयरपोर्ट से सड़क द्वारा जुड़ा।') +
+      '<div class="info-row"><span class="info-row-icon">🚌</span><div><strong>Road &amp; Bus:</strong> ' +
+      escapeHtml(foundDist.road || 'Connected via state and national highways.') +
+      ' <span class="text-muted">(Live bus fares &amp; schedules pending verification.)</span></div></div>' +
+      '<div class="info-row"><span class="info-row-icon">✈️</span><div><strong>Nearest Airport:</strong> ' +
+      escapeHtml(foundDist.airport || 'Connected by road to nearest regional airport.') +
       '</div></div>' +
       '</div>' +
       '</div>' +
@@ -3550,7 +4347,7 @@
 
       '<div class="grid-2 mt-3">' +
       '<div class="card">' +
-      '<h2 class="card-title">🏞️ प्रसिद्ध स्थान व पर्यटन (Famous Places)</h2>' +
+      '<h2 class="card-title">🏞️ Famous Places &amp; Attractions</h2>' +
       '<ul class="sources-list" style="font-size:0.96rem;color:var(--text);">' +
       (foundDist.famousPlaces || [])
         .map(function (fp) {
@@ -3559,43 +4356,45 @@
         .join('') +
       '</ul>' +
       '<div class="card-actions">' +
-      '<a href="#places" class="btn btn-secondary btn-sm">सभी पर्यटन स्थल देखें →</a>' +
+      '<a href="#places" class="btn btn-secondary btn-sm">Explore All Places to Visit →</a>' +
       '</div>' +
       '</div>' +
 
       '<div class="card">' +
-      '<h2 class="card-title">🍲 खान-पान, स्थानीय संस्कृति व त्योहार</h2>' +
+      '<h2 class="card-title">🍲 Local Food, Culture &amp; Festivals</h2>' +
       '<p>' +
-      escapeHtml(foundDist.foodAndCulture || 'पारंपरिक मध्य भारतीय संस्कृति व स्थानीय उत्सव।') +
+      escapeHtml(foundDist.foodAndCulture || 'Traditional central Indian culture and local festivals.') +
       '</p>' +
       '<div class="notice-box notice-verify" style="margin-bottom:10px;">' +
-      '<span>⚠️</span><div>स्थानीय भोजनालयों के सटीक पते, टिकट दरें व जिला अस्पतालों की लाइव ओपीडी जानकारी <strong>वेरिफाई करना बाकी है</strong>।</div>' +
+      '<span>⚠️</span><div>Street-level eatery addresses, ticket rates, and district hospital OPD slots are <strong>Pending verification</strong>.</div>' +
       '</div>' +
       '<div class="card-actions">' +
       (foundDist.cityId
         ? '<a href="#city/' +
           escapeHtml(foundDist.cityId) +
-          '" class="btn btn-primary btn-sm">इस शहर का पूरा पेज खोलें →</a>'
+          '" class="btn btn-primary btn-sm">Open Full City Guide →</a>'
         : hubCity
           ? '<a href="#city/' +
             escapeHtml(hubCity.id) +
-            '" class="btn btn-primary btn-sm">संभागीय शहर: ' +
-            escapeHtml(hubCity.nameHi) +
-            ' देखें →</a>'
+            '" class="btn btn-primary btn-sm">Divisional City: ' +
+            escapeHtml(hubCity.nameEn) +
+            ' →</a>'
           : '') +
-      '<a href="#hospitals" class="btn btn-outline btn-sm">अस्पताल व 108/112 सेवाएं</a>' +
+      '<a href="#hospitals" class="btn btn-outline btn-sm">Hospitals &amp; 108/112 Services</a>' +
       '</div>' +
       '</div>' +
       '</div>' +
 
+      instSummaryCardHtml +
+
       renderSourcesBox(
         [
-          { label: foundDist.hi + ' आधिकारिक ज़िला/शासन पोर्टल', url: foundDist.nicUrl || 'https://mp.gov.in' },
-          { label: 'मध्य प्रदेश शासन पोर्टल (mp.gov.in)', url: 'https://mp.gov.in' },
-          { label: 'मध्य प्रदेश पर्यटन बोर्ड (mptourism.com)', url: 'https://www.mptourism.com' }
+          { label: foundDist.en + ' Official District Portal', url: foundDist.nicUrl || 'https://mp.gov.in' },
+          { label: 'Government of Madhya Pradesh (mp.gov.in)', url: 'https://mp.gov.in' },
+          { label: 'MP Tourism Board (mptourism.com)', url: 'https://www.mptourism.com' }
         ],
         LAST_UPDATED_GLOBAL,
-        'ज़िले के प्रमुख स्थान व रेल/सड़क मार्ग सत्यापित हैं; विशिष्ट स्थानीय दुकानों के पते, ताज़ा बस समय सारणी और लाइव अस्पताल विवरण वेरिफाई करना बाकी है।'
+        'Major landmarks and rail/highway routes are verified; local shop addresses, live bus timetables, and district hospital schedules are pending verification.'
       ) +
       '</div>' +
       '</section>'
@@ -3607,7 +4406,7 @@
     const q = state.districtsFilter.query.trim().toLowerCase();
 
     const divOptions =
-      '<option value="all">सभी 10 संभाग (All 10 Divisions)</option>' +
+      '<option value="all">All 10 Divisions</option>' +
       divisions
         .map(function (d) {
           return (
@@ -3616,10 +4415,10 @@
             '" ' +
             (state.districtsFilter.division === d.id ? 'selected' : '') +
             '>' +
-            escapeHtml(d.nameHi) +
+            escapeHtml(d.nameEn || d.nameHi) +
             ' (' +
             d.districts.length +
-            ' ज़िले)</option>'
+            ' Districts)</option>'
           );
         })
         .join('');
@@ -3631,7 +4430,7 @@
       .map(function (d) {
         const matchedDistricts = d.districts.filter(function (dist) {
           if (!q) return true;
-          return (dist.hi + ' ' + dist.en + ' ' + d.nameHi + ' ' + d.regionHi)
+          return (dist.hi + ' ' + dist.en + ' ' + d.nameEn + ' ' + d.regionHi)
             .toLowerCase()
             .includes(q);
         });
@@ -3652,29 +4451,24 @@
             escapeHtml(d.regionHi) +
             '</span>' +
             '<h3 class="card-title mt-1">' +
-            escapeHtml(d.nameHi) +
+            escapeHtml(d.nameEn || d.nameHi) +
             '</h3>' +
-            '<div class="card-subtitle-en">' +
-            escapeHtml(d.nameEn) +
-            ' • मुख्यालय: ' +
+            '<div class="card-subtitle-en">HQ: ' +
             escapeHtml(d.hq) +
             '</div>' +
             '</div>' +
             '<span class="badge badge-primary">' +
             d.matchedDistricts.length +
-            ' ज़िले</span>' +
+            ' Districts</span>' +
             '</div>' +
             '<div class="tag-row">' +
             d.matchedDistricts
               .map(function (dist) {
                 const targetHash = dist.cityId ? '#city/' + dist.cityId : '#district/' + dist.slug;
                 const distLabel =
-                  state.lang === 'en'
-                    ? escapeHtml(dist.en)
-                    : escapeHtml(dist.hi) +
-                    ' <span class="text-muted notranslate" translate="no" style="font-size:0.76rem;">(' +
-                    escapeHtml(dist.en) +
-                    ')</span>';
+                  state.lang === 'hi'
+                    ? escapeHtml(dist.hi) + ' (' + escapeHtml(dist.en) + ')'
+                    : escapeHtml(dist.en);
                 return (
                   '<a href="' +
                   escapeHtml(targetHash) +
@@ -3694,20 +4488,20 @@
             (d.cityPageId
               ? '<div class="card-actions"><a href="#city/' +
               escapeHtml(d.cityPageId) +
-              '" class="btn btn-outline btn-sm">प्रमुख संभागीय शहर गाइड देखें →</a></div>'
+              '" class="btn btn-outline btn-sm">Open Major Divisional City →</a></div>'
               : '') +
             '</article>'
           );
         })
         .join('')
-      : '<div class="empty-state"><h3>कोई ज़िला नहीं मिला</h3><p>अन्य नाम लिखकर खोजें।</p></div>';
+      : '<div class="empty-state"><h3>No Districts Found</h3><p>Try searching another district name.</p></div>';
 
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>ज़िले व नक्शा</span></div>' +
-      '<h1>🗺️ मध्य प्रदेश के 10 संभाग और 55 ज़िले</h1>' +
-      '<p>संवादात्मक नक्शे और संभाग-वार ज़िला सूची (नए ज़िलों मऊगंज, मैहर व पांढुर्णा सहित) के माध्यम से अपने क्षेत्र को खोजें।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Districts &amp; Map</span></div>' +
+      '<h1>🗺️ 10 Divisions &amp; 55 Districts of Madhya Pradesh</h1>' +
+      '<p>Explore your region via the interactive map and division-wise district directory (including Maihar, Mauganj &amp; Pandhurna).</p>' +
       '</div>' +
       '</section>' +
 
@@ -3721,15 +4515,15 @@
       '<div class="container">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">संभाग और ज़िला-वार संपूर्ण सूची (55 Districts)</h2>' +
-      '<p class="section-subtitle">तारांकित (★) ज़िलों पर क्लिक करके सीधे उनका विस्तृत शहर पेज खोला जा सकता है।</p>' +
+      '<h2 class="section-title">Complete Division &amp; District Directory (55 Districts)</h2>' +
+      '<p class="section-subtitle">Click starred (★) districts for full major-city guides, or click any district for its dedicated page.</p>' +
       '</div>' +
       '</div>' +
       '<div class="filter-bar">' +
-      '<select id="dist-div-select" class="select-control" aria-label="संभाग चुनें">' +
+      '<select id="dist-div-select" class="select-control" aria-label="Select division">' +
       divOptions +
       '</select>' +
-      '<input id="dist-search-input" type="search" class="input-control" style="flex:1;" placeholder="ज़िले का नाम खोजें (जैसे: मऊगंज, धार, सतना, पन्ना, रतलाम)..." value="' +
+      '<input id="dist-search-input" type="search" class="input-control" style="flex:1;" placeholder="Search district (e.g. Mauganj, Dhar, Satna, Panna, Ratlam)..." value="' +
       escapeHtml(state.districtsFilter.query) +
       '" />' +
       '</div>' +
@@ -3738,12 +4532,14 @@
       '</div>' +
       renderMpLanguagesSection() +
       renderSourcesBox(
-        [{ label: 'मध्य प्रदेश शासन आधिकारिक पोर्टल (mp.gov.in)', url: 'https://mp.gov.in' }],
+        [{ label: 'Government of Madhya Pradesh Official Portal (mp.gov.in)', url: 'https://mp.gov.in' }],
         LAST_UPDATED_GLOBAL,
-        'प्रत्येक छोटे ज़िले की विस्तृत तहसील-वार स्थानीय गाइड आगे जोड़ी जाएगी (विस्तृत ज़िला प्रोफाइल वेरिफाई करना बाकी है)।'
+        'Granular tehsil-level local guides for smaller districts are pending verification.'
       ) +
       '</div>' +
-      '</section>'
+      '</section>' +
+
+      renderDistrictDirectoryTableSection()
     );
   }
 
@@ -3753,11 +4549,11 @@
     });
     const draft = state.roadDraft;
     const issueTypes = [
-      'बड़े गड्ढे (Potholes)',
-      'टूटी डामर / उखड़ी सड़क',
-      'जलभराव (Waterlogging)',
-      'धंसी हुई सड़क / किनारा कटाव',
-      'खुला मैनहोल / नाली समस्या'
+      'Deep Potholes',
+      'Broken / Stripped Asphalt',
+      'Waterlogging / Flooding',
+      'Sunken Road / Shoulder Erosion',
+      'Open Manhole / Drain Hazard'
     ];
 
     const distOpts = allDistricts
@@ -3768,10 +4564,8 @@
           '" ' +
           (draft.districtSlug === d.slug ? 'selected' : '') +
           '>' +
-          escapeHtml(d.hi) +
-          ' (' +
           escapeHtml(d.en) +
-          ')</option>'
+          '</option>'
         );
       })
       .join('');
@@ -3792,13 +4586,13 @@
       .join('');
 
     const pinMapJumpButtons = [
-      { label: 'इंदौर', lat: 22.7196, lng: 75.8577, slug: 'indore' },
-      { label: 'भोपाल', lat: 23.2599, lng: 77.4126, slug: 'bhopal' },
-      { label: 'ग्वालियर', lat: 26.2183, lng: 78.1828, slug: 'gwalior' },
-      { label: 'जबलपुर', lat: 23.1815, lng: 79.9864, slug: 'jabalpur' },
-      { label: 'उज्जैन', lat: 23.1765, lng: 75.7885, slug: 'ujjain' },
-      { label: 'सागर', lat: 23.8388, lng: 78.7378, slug: 'sagar' },
-      { label: 'रीवा', lat: 24.5362, lng: 81.3037, slug: 'rewa' }
+      { label: 'Indore', lat: 22.7196, lng: 75.8577, slug: 'indore' },
+      { label: 'Bhopal', lat: 23.2599, lng: 77.4126, slug: 'bhopal' },
+      { label: 'Gwalior', lat: 26.2183, lng: 78.1828, slug: 'gwalior' },
+      { label: 'Jabalpur', lat: 23.1815, lng: 79.9864, slug: 'jabalpur' },
+      { label: 'Ujjain', lat: 23.1765, lng: 75.7885, slug: 'ujjain' },
+      { label: 'Sagar', lat: 23.8388, lng: 78.7378, slug: 'sagar' },
+      { label: 'Rewa', lat: 24.5362, lng: 81.3037, slug: 'rewa' }
     ]
       .map(function (c) {
         return (
@@ -3823,18 +4617,18 @@
       const latest = state.roadReports[0];
       formHtml =
         '<div class="card" style="border-color:#A5D6A7;background:#F3FBF4;">' +
-        '<span class="badge badge-verified">✓ आपकी टूटी सड़क रिपोर्ट सेव हो गई!</span>' +
-        '<h2 class="card-title mt-1">रिपोर्ट दर्ज हो गई (Report Saved)</h2>' +
-        '<p>यह रिपोर्ट आपके डिवाइस में सुरक्षित सहेजी गई है। आधिकारिक सरकारी कार्रवाई हेतु आप नीचे दिए बटन से विवरण कॉपी करके <strong>CM हेल्पलाइन 181</strong> या अपने स्थानीय नगर निगम / PWD को भेज सकते हैं।</p>' +
+        '<span class="badge badge-verified">✓ Road Report Submitted!</span>' +
+        '<h2 class="card-title mt-1">Report Saved</h2>' +
+        '<p>Your report is saved locally and queued for Supabase cloud sync when connected. You can also copy the details below and forward them to <strong>CM Helpline 181</strong> or your local municipal corporation / PWD.</p>' +
         (latest
           ? '<div class="road-report-item">' +
-            (latest.photoDataUrl ? '<img src="' + escapeHtml(latest.photoDataUrl) + '" alt="टूटी सड़क की फ़ोटो" class="road-thumb" />' : '') +
-            '<div><strong>ज़िला:</strong> ' +
+            (latest.photoDataUrl ? '<img src="' + escapeHtml(latest.photoDataUrl) + '" alt="Damaged road photo" class="road-thumb" />' : '') +
+            '<div><strong>District:</strong> ' +
             escapeHtml(latest.districtName) +
             '</div>' +
-            (latest.manualAddress ? '<div><strong>स्थान / पता:</strong> ' + escapeHtml(latest.manualAddress) + '</div>' : '') +
+            (latest.manualAddress ? '<div><strong>Location / Address:</strong> ' + escapeHtml(latest.manualAddress) + '</div>' : '') +
             (latest.pinPlaced
-              ? '<div><strong>पिन लोकेशन:</strong> ' +
+              ? '<div><strong>Map Pin:</strong> ' +
                 latest.pinLat.toFixed(5) +
                 ', ' +
                 latest.pinLng.toFixed(5) +
@@ -3842,9 +4636,9 @@
                 latest.pinLat.toFixed(5) +
                 ',' +
                 latest.pinLng.toFixed(5) +
-                '" target="_blank" rel="noopener noreferrer">Google Map में देखें</a>)</div>'
+                '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>)</div>'
               : '') +
-            '<div><strong>समस्या:</strong> ' +
+            '<div><strong>Issue:</strong> ' +
             escapeHtml(latest.issueType) +
             ' — ' +
             escapeHtml(latest.description) +
@@ -3852,49 +4646,49 @@
             '</div>'
           : '') +
         '<div class="card-actions">' +
-        '<button type="button" id="road-copy-latest" class="btn btn-secondary btn-sm">📋 रिपोर्ट विवरण कॉपी करें</button>' +
-        '<a href="tel:181" class="btn btn-outline btn-sm">📞 CM हेल्पलाइन 181</a>' +
-        '<button type="button" id="road-new-btn" class="btn btn-primary btn-sm">➕ नई सड़क रिपोर्ट लिखें</button>' +
+        '<button type="button" id="road-copy-latest" class="btn btn-secondary btn-sm">📋 Copy Report Details</button>' +
+        '<a href="tel:181" class="btn btn-outline btn-sm">📞 Call CM Helpline 181</a>' +
+        '<button type="button" id="road-new-btn" class="btn btn-primary btn-sm">➕ Submit Another Report</button>' +
         '</div>' +
         '</div>';
     } else {
       formHtml =
         '<div class="card">' +
-        '<span class="badge badge-primary">सरल नागरिक रिपोर्ट फ़ॉर्म (Mobile & Desktop Friendly)</span>' +
-        '<h2 class="card-title mt-1">टूटी सड़क की जानकारी भरें</h2>' +
+        '<span class="badge badge-primary">Citizen Report Form (Mobile &amp; Desktop Friendly)</span>' +
+        '<h2 class="card-title mt-1">Report Damaged Road Details</h2>' +
 
         '<div class="feedback-form-group mt-2">' +
-        '<label for="road-photo-input" class="feedback-label">1. सड़क की फ़ोटो अपलोड करें या कैमरे से खींचें (Upload Photo)</label>' +
+        '<label for="road-photo-input" class="feedback-label">1. Upload Road Photo or Capture from Camera</label>' +
         (draft.photoDataUrl
           ? '<div class="photo-preview-box">' +
             '<img src="' +
             escapeHtml(draft.photoDataUrl) +
-            '" alt="अपलोड की गई सड़क की फ़ोटो" />' +
+            '" alt="Uploaded damaged road photo" />' +
             '</div>' +
             '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">' +
-            '<label for="road-photo-input" class="btn btn-outline btn-sm" style="cursor:pointer;">🔄 फ़ोटो बदलें</label>' +
-            '<button type="button" id="road-photo-remove" class="btn btn-outline btn-sm">🗑️ फ़ोटो हटाएं</button>' +
+            '<label for="road-photo-input" class="btn btn-outline btn-sm" style="cursor:pointer;">🔄 Change Photo</label>' +
+            '<button type="button" id="road-photo-remove" class="btn btn-outline btn-sm">🗑️ Remove Photo</button>' +
             '</div>'
           : '<label for="road-photo-input" class="photo-upload-zone" style="display:block;">' +
             '<div style="font-size:1.8rem;">📷</div>' +
-            '<strong>फ़ोटो चुनने या कैमरा खोलने के लिए यहाँ टैप करें</strong>' +
-            '<div class="text-muted" style="font-size:0.84rem;">JPG, PNG या मोबाइल कैमरा फ़ोटो (स्वतः हल्का व साफ़ आकार)</div>' +
+            '<strong>Tap here to select a photo or open mobile camera</strong>' +
+            '<div class="text-muted" style="font-size:0.84rem;">JPG, PNG, or mobile camera photo (auto-compressed cleanly)</div>' +
             '</label>') +
         '<input id="road-photo-input" type="file" accept="image/*" capture="environment" style="display:none;" />' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label class="feedback-label">2. सड़क की लोकेशन साझा करें (Enter Manually OR Pin on Map) *</label>' +
+        '<label class="feedback-label">2. Share Road Location (Enter Address OR Pin on Map) *</label>' +
         '<div class="grid-2">' +
         '<div>' +
-        '<label for="road-district-select" style="font-size:0.86rem;font-weight:700;">ज़िला चुनें (District):</label>' +
+        '<label for="road-district-select" style="font-size:0.86rem;font-weight:700;">District:</label>' +
         '<select id="road-district-select" class="select-control" style="width:100%;margin-top:4px;">' +
         distOpts +
         '</select>' +
         '</div>' +
         '<div>' +
-        '<label for="road-manual-address" style="font-size:0.86rem;font-weight:700;">सड़क का नाम / पता लिखें (Manual Location):</label>' +
-        '<input id="road-manual-address" type="text" class="input-control" style="width:100%;margin-top:4px;" placeholder="जैसे: विजय नगर चौराहा, ए.बी. रोड" value="' +
+        '<label for="road-manual-address" style="font-size:0.86rem;font-weight:700;">Road Name / Street Address (Manual):</label>' +
+        '<input id="road-manual-address" type="text" class="input-control" style="width:100%;margin-top:4px;" placeholder="e.g. Vijay Nagar Square, A.B. Road" value="' +
         escapeHtml(draft.manualAddress) +
         '" />' +
         '</div>' +
@@ -3902,8 +4696,8 @@
 
         '<div class="mt-2">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-        '<span style="font-size:0.88rem;font-weight:700;color:var(--indigo);">या नक्शे पर सड़क पिन करें (Pin on Map):</span>' +
-        '<button type="button" id="road-gps-btn" class="btn btn-secondary btn-sm">📍 मेरी वर्तमान GPS लोकेशन लें</button>' +
+        '<span style="font-size:0.88rem;font-weight:700;color:var(--indigo);">Or Pin Location on the Map:</span>' +
+        '<button type="button" id="road-gps-btn" class="btn btn-secondary btn-sm">📍 Use My Current GPS Location</button>' +
         '</div>' +
         '<div class="filter-pills mb-2">' +
         pinMapJumpButtons +
@@ -3914,8 +4708,8 @@
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:0.85rem;">' +
         '<span>' +
         (draft.pinPlaced
-          ? '✅ <strong>पिन सेट है:</strong> ' + draft.pinLat.toFixed(5) + ', ' + draft.pinLng.toFixed(5)
-          : '💡 नक्शे पर किसी भी सड़क को क्लिक/टैप करके पिन लगाएं (वर्तमान केंद्र: ' +
+          ? '✅ <strong>Pin Placed:</strong> ' + draft.pinLat.toFixed(5) + ', ' + draft.pinLng.toFixed(5)
+          : '💡 Click or tap anywhere on the map to drop a pin (center: ' +
             draft.pinLat.toFixed(4) +
             ', ' +
             draft.pinLng.toFixed(4) +
@@ -3923,34 +4717,34 @@
         '</span>' +
         '<a href="' +
         escapeHtml(pinGmapLink) +
-        '" target="_blank" rel="noopener noreferrer">Google Map में जांचें ↗</a>' +
+        '" target="_blank" rel="noopener noreferrer">Verify in Google Maps ↗</a>' +
         '</div>' +
         '</div>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label class="feedback-label">3. समस्या का प्रकार चुनें (Problem Type)</label>' +
+        '<label class="feedback-label">3. Select Issue Type</label>' +
         '<div class="feedback-chip-group">' +
         issueChipsHtml +
         '</div>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label for="road-description" class="feedback-label">4. समस्या का संक्षिप्त विवरण (Short Description) *</label>' +
-        '<textarea id="road-description" class="feedback-textarea" placeholder="जैसे: मुख्य चौराहे के पास गहरे गड्ढे हैं जिससे दोपहिया वाहन फिसल रहे हैं...">' +
+        '<label for="road-description" class="feedback-label">4. Short Description of the Problem *</label>' +
+        '<textarea id="road-description" class="feedback-textarea" placeholder="e.g. Deep potholes near the main intersection causing hazards for two-wheelers...">' +
         escapeHtml(draft.description) +
         '</textarea>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label for="road-reporter-name" class="feedback-label">आपका नाम (Optional)</label>' +
-        '<input id="road-reporter-name" type="text" class="input-control" style="width:100%;" placeholder="वैकल्पिक नाम" value="' +
+        '<label for="road-reporter-name" class="feedback-label">Your Name (Optional)</label>' +
+        '<input id="road-reporter-name" type="text" class="input-control" style="width:100%;" placeholder="Optional name" value="' +
         escapeHtml(draft.reporterName) +
         '" />' +
         '</div>' +
 
         '<div class="card-actions">' +
-        '<button type="button" id="road-submit-btn" class="btn btn-primary">✓ सड़क रिपोर्ट सबमिट करें</button>' +
+        '<button type="button" id="road-submit-btn" class="btn btn-primary">✓ Submit Road Report</button>' +
         '</div>' +
         '</div>';
     }
@@ -3961,7 +4755,7 @@
           .map(function (rep, idx) {
             return (
               '<div class="road-report-item">' +
-              (rep.photoDataUrl ? '<img src="' + escapeHtml(rep.photoDataUrl) + '" alt="रिपोर्ट फ़ोटो" class="road-thumb" />' : '') +
+              (rep.photoDataUrl ? '<img src="' + escapeHtml(rep.photoDataUrl) + '" alt="Road report photo" class="road-thumb" />' : '') +
               '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">' +
               '<span class="badge badge-primary">' +
               escapeHtml(rep.districtName) +
@@ -3972,7 +4766,7 @@
               '</span>' +
               '<button type="button" class="btn btn-outline btn-sm" data-road-delete="' +
               idx +
-              '" style="padding:2px 7px;font-size:0.74rem;" aria-label="रिपोर्ट हटाएं">✕</button>' +
+              '" style="padding:2px 7px;font-size:0.74rem;" aria-label="Remove local entry">✕</button>' +
               '</div>' +
               '</div>' +
               '<div class="mt-1"><strong>' +
@@ -3987,20 +4781,20 @@
                   rep.pinLat.toFixed(5) +
                   ',' +
                   rep.pinLng.toFixed(5) +
-                  '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ पिन लोकेशन देखें</a>'
+                  '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ View Pinned Location</a>'
                 : '') +
               '</div>'
             );
           })
           .join('')
-      : '<p class="text-muted" style="margin:0;">अभी कोई सड़क रिपोर्ट दर्ज नहीं की गई है।</p>';
+      : '<p class="text-muted" style="margin:0;">No damaged road reports submitted yet.</p>';
 
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>टूटी सड़क रिपोर्ट</span></div>' +
-      '<h1>🛣️ टूटी सड़क की रिपोर्ट करें (Report Damaged Road)</h1>' +
-      '<p>फ़ोटो अपलोड करें, पता लिखें या नक्शे पर लोकेशन पिन करें और समस्या का संक्षिप्त विवरण जोड़ें।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Road Damage Report</span></div>' +
+      '<h1>🛣️ Report a Damaged Road</h1>' +
+      '<p>Upload a photo, type a street address or drop a pin on the map, and describe the issue.</p>' +
       '</div>' +
       '</section>' +
 
@@ -4009,7 +4803,7 @@
       renderSupabaseStatusBanner() +
       '<div class="notice-box notice-guide">' +
       '<span>ℹ️</span>' +
-      '<div><strong>सूचना:</strong> सड़क रिपोर्ट्स स्थानीय ब्राउज़र के साथ-साथ कॉन्फ़िगर किए गए Supabase क्लाउड प्रोजेक्ट में सहेजी जा सकती हैं। आधिकारिक सरकारी शिकायत दर्ज करने के लिए रिपोर्ट कॉपी करके <a href="tel:181"><strong>CM हेल्पलाइन 181</strong></a> या नगर निगम पोर्टल पर भेजें।</div>' +
+      '<div><strong>Notice:</strong> Road reports are stored locally and synced with Supabase when connected. To escalate an official municipal complaint, copy the report details and submit to <a href="tel:181"><strong>CM Helpline 181</strong></a> or your city municipal portal.</div>' +
       '</div>' +
       '<div class="road-report-grid">' +
       '<div>' +
@@ -4017,14 +4811,14 @@
       '</div>' +
       '<aside class="card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-      '<h3 class="card-title">📋 दर्ज की गई रिपोर्ट्स (' +
+      '<h3 class="card-title">📋 Recent Road Reports (' +
       state.roadReports.length +
       ')</h3>' +
       (state.roadReports.length
-        ? '<button type="button" id="road-clear-all" class="btn btn-outline btn-sm">साफ़ करें</button>'
+        ? '<button type="button" id="road-clear-all" class="btn btn-outline btn-sm">Clear Local</button>'
         : '') +
       '</div>' +
-      '<p class="text-muted" style="font-size:0.84rem;margin-top:0;">यहाँ आपकी हालिया सड़क रिपोर्ट्स फ़ोटो व लोकेशन पिन सहित दिखती हैं।</p>' +
+      '<p class="text-muted" style="font-size:0.84rem;margin-top:0;">Recent reports with uploaded photos and map pin links appear here.</p>' +
       reportsListHtml +
       '</aside>' +
       '</div>' +
@@ -4061,7 +4855,7 @@
           if (label) {
             const firstSpan = label.querySelector('span');
             if (firstSpan) {
-              firstSpan.innerHTML = '✅ <strong>पिन सेट है:</strong> ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+              firstSpan.innerHTML = '✅ <strong>Pin Placed:</strong> ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
             }
             const gLink = label.querySelector('a');
             if (gLink) {
@@ -4093,11 +4887,11 @@
     const py = ((maxLat - draft.pinLat) / (maxLat - minLat)) * 310;
     container.innerHTML =
       '<div class="fallback-pin-pad">' +
-      '<svg viewBox="0 0 600 310" width="100%" height="310" role="img" aria-label="मध्य प्रदेश लोकेशन पिन पैड">' +
+      '<svg viewBox="0 0 600 310" width="100%" height="310" role="img" aria-label="Madhya Pradesh Location Pin Pad">' +
       '<rect width="600" height="310" fill="#FFFDF8"/>' +
       '<path d="M245,28 L315,24 L345,58 L320,92 L370,112 L435,105 L530,102 L572,140 L540,198 L485,228 L442,272 L370,292 L310,265 L245,290 L180,278 L110,285 L68,242 L95,195 L130,155 L155,122 L212,110 L225,64 Z" fill="#F4EDE0" stroke="#E85D26" stroke-width="2"/>' +
       '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="8" fill="#C62828" stroke="#FFFFFF" stroke-width="2.5"/>' +
-      '<text x="14" y="24" font-size="12" font-weight="700" fill="#122B4A">मैप पर कहीं भी क्लिक करके लोकेशन पिन करें (Offline Pin Pad)</text>' +
+      '<text x="14" y="24" font-size="12" font-weight="700" fill="#122B4A">Click anywhere on the map to pin location (Offline Pin Pad)</text>' +
       '</svg></div>';
 
     const svgEl = container.querySelector('svg');
@@ -4117,35 +4911,35 @@
   function renderFeedbackPage() {
     const draft = state.feedbackDraft;
     const ratingLabels = {
-      1: '1/5 — सुधार ज़रूरी (Needs Work)',
-      2: '2/5 — ठीक-ठाक (Fair)',
-      3: '3/5 — अच्छा (Good)',
-      4: '4/5 — बहुत अच्छा (Very Good)',
-      5: '5/5 — शानदार! (Excellent)'
+      1: '1/5 — Needs Improvement',
+      2: '2/5 — Fair',
+      3: '3/5 — Good',
+      4: '4/5 — Very Good',
+      5: '5/5 — Excellent!'
     };
     const categories = [
-      'सामान्य अनुभव (General)',
-      'नक्शा व ज़िला जानकारी (Map & Districts)',
-      'इंदौर व खाना (Indore & Food)',
-      'घूमने की जगहें (Tourism)',
-      'अस्पताल व सेवाएं (Hospitals & Helplines)',
-      'त्रुटि / सुधार सुझाव (Report Issue)'
+      'General Experience',
+      'Map & District Guides',
+      'Indore & Food Culture',
+      'Places & Tourism',
+      'Hospitals & Helplines',
+      'Report Error / Suggest Update'
     ];
     const likedOptions = [
-      'साफ़ और रंगीन डिज़ाइन',
-      '55 ज़िलों का नक्शा व जानकारी',
-      'इंदौर फूड व शहर गाइड',
-      'अस्पताल व 108/112 सेवाएं',
-      'सरल हिंदी व भाषा विकल्प',
-      'मोबाइल पर आसान उपयोग'
+      'Clean & vibrant design',
+      '55 Districts map & details',
+      'Indore food & city guide',
+      'Hospitals & 108/112 helplines',
+      'Language switcher options',
+      'Easy mobile navigation'
     ];
     const improveOptions = [
-      'अधिक स्थानीय स्थान जोड़ें',
-      'बस/ट्रेन समय और स्पष्ट करें',
-      'नक्शा और सरल बनाएं',
-      'अन्य शहरों के अस्पताल जोड़ें',
-      'स्थानीय भाषा अनुवाद बेहतर करें',
-      'फोटो और विज़ुअल बढ़ाएं'
+      'Add more local listings',
+      'More transport schedules',
+      'Improve map interactivity',
+      'Add hospitals in more towns',
+      'Expand local translations',
+      'Add more verified photos'
     ];
 
     const starsHtml = [1, 2, 3, 4, 5]
@@ -4219,111 +5013,111 @@
       const latest = state.feedbackHistory[0];
       formBodyHtml =
         '<div class="card" style="border-color:#A5D6A7;background:#F3FBF4;">' +
-        '<span class="badge badge-verified">✓ आपका फ़ीडबैक सफलतापूर्वक सेव हो गया!</span>' +
-        '<h2 class="card-title mt-1">धन्यवाद! (Thank You for Your Feedback)</h2>' +
-        '<p>आपकी रेटिंग और सुझाव इस ब्राउज़र में सहेज लिए गए हैं। यदि आप इसे टीम के साथ साझा करना चाहते हैं तो नीचे से कॉपी भी कर सकते हैं।</p>' +
+        '<span class="badge badge-verified">✓ Your feedback has been saved!</span>' +
+        '<h2 class="card-title mt-1">Thank You for Your Feedback!</h2>' +
+        '<p>Your rating and comments are saved and synced with Supabase when connected. You can also copy a summary below.</p>' +
         (latest
           ? '<div class="feedback-review-list">' +
-            '<div><strong>रेटिंग:</strong> ' +
+            '<div><strong>Rating:</strong> ' +
             escapeHtml(ratingLabels[latest.rating] || latest.rating + '/5') +
             '</div>' +
-            (latest.category ? '<div><strong>श्रेणी:</strong> ' + escapeHtml(latest.category) + '</div>' : '') +
-            (latest.liked.length ? '<div><strong>क्या पसंद आया:</strong> ' + escapeHtml(latest.liked.join(', ')) + '</div>' : '') +
-            (latest.improve.length ? '<div><strong>सुधार सुझाव:</strong> ' + escapeHtml(latest.improve.join(', ')) + '</div>' : '') +
-            (latest.comments ? '<div><strong>टिप्पणी:</strong> ' + escapeHtml(latest.comments) + '</div>' : '') +
+            (latest.category ? '<div><strong>Category:</strong> ' + escapeHtml(latest.category) + '</div>' : '') +
+            (latest.liked.length ? '<div><strong>What You Liked:</strong> ' + escapeHtml(latest.liked.join(', ')) + '</div>' : '') +
+            (latest.improve.length ? '<div><strong>Suggestions:</strong> ' + escapeHtml(latest.improve.join(', ')) + '</div>' : '') +
+            (latest.comments ? '<div><strong>Comments:</strong> ' + escapeHtml(latest.comments) + '</div>' : '') +
             '</div>'
           : '') +
         '<div class="card-actions">' +
-        '<button type="button" id="fb-copy-btn" class="btn btn-secondary btn-sm">📋 फ़ीडबैक कॉपी करें</button>' +
-        '<button type="button" id="fb-reset-btn" class="btn btn-primary btn-sm">➕ नया फ़ीडबैक लिखें</button>' +
-        '<a href="#home" class="btn btn-outline btn-sm">होम पर लौटें</a>' +
+        '<button type="button" id="fb-copy-btn" class="btn btn-secondary btn-sm">📋 Copy Feedback</button>' +
+        '<button type="button" id="fb-reset-btn" class="btn btn-primary btn-sm">➕ Write New Feedback</button>' +
+        '<a href="#home" class="btn btn-outline btn-sm">Back to Home</a>' +
         '</div>' +
         '</div>';
     } else if (draft.step === 'review') {
       formBodyHtml =
         '<div class="feedback-review-box">' +
-        '<span class="badge badge-primary">चरण 2/2 — समीक्षा करें (Review Before Submit)</span>' +
-        '<h2 class="card-title mt-1">कृपया अपने फ़ीडबैक की जांच करें</h2>' +
+        '<span class="badge badge-primary">Step 2/2 — Review Before Submit</span>' +
+        '<h2 class="card-title mt-1">Please Review Your Feedback</h2>' +
         '<div class="feedback-review-list">' +
-        '<div><strong>अनुभव रेटिंग:</strong> ' +
-        escapeHtml(ratingLabels[draft.rating] || 'नहीं चुनी गई') +
+        '<div><strong>Experience Rating:</strong> ' +
+        escapeHtml(ratingLabels[draft.rating] || 'Not selected') +
         '</div>' +
-        '<div><strong>श्रेणी (वैकल्पिक):</strong> ' +
-        escapeHtml(draft.category || 'कोई श्रेणी नहीं चुनी') +
+        '<div><strong>Category (Optional):</strong> ' +
+        escapeHtml(draft.category || 'None selected') +
         '</div>' +
-        '<div><strong>क्या पसंद आया:</strong> ' +
-        escapeHtml(draft.liked.length ? draft.liked.join(', ') : 'कुछ नहीं चुना गया') +
+        '<div><strong>What You Liked:</strong> ' +
+        escapeHtml(draft.liked.length ? draft.liked.join(', ') : 'None selected') +
         '</div>' +
-        '<div><strong>क्या बेहतर हो सकता है:</strong> ' +
-        escapeHtml(draft.improve.length ? draft.improve.join(', ') : 'कुछ नहीं चुना गया') +
+        '<div><strong>Suggestions to Improve:</strong> ' +
+        escapeHtml(draft.improve.length ? draft.improve.join(', ') : 'None selected') +
         '</div>' +
-        '<div><strong>अतिरिक्त टिप्पणी:</strong> ' +
-        escapeHtml(draft.comments.trim() || 'कोई अतिरिक्त टिप्पणी नहीं') +
+        '<div><strong>Additional Comments:</strong> ' +
+        escapeHtml(draft.comments.trim() || 'No extra comments') +
         '</div>' +
         (draft.visitorName.trim()
-          ? '<div><strong>नाम / शहर:</strong> ' + escapeHtml(draft.visitorName.trim()) + '</div>'
+          ? '<div><strong>Name / City:</strong> ' + escapeHtml(draft.visitorName.trim()) + '</div>'
           : '') +
         '</div>' +
         '<div class="card-actions">' +
-        '<button type="button" id="fb-submit-btn" class="btn btn-primary">✓ फ़ीडबैक सबमिट करें (Submit)</button>' +
-        '<button type="button" id="fb-edit-btn" class="btn btn-outline">✏️ वापस बदलें (Edit)</button>' +
+        '<button type="button" id="fb-submit-btn" class="btn btn-primary">✓ Submit Feedback</button>' +
+        '<button type="button" id="fb-edit-btn" class="btn btn-outline">✏️ Edit Details</button>' +
         '</div>' +
         '</div>';
     } else {
       formBodyHtml =
         '<div class="card">' +
-        '<span class="badge badge-indigo">चरण 1/2 — सरल फ़ीडबैक फ़ॉर्म</span>' +
-        '<h2 class="card-title mt-1">अपना अनुभव साझा करें</h2>' +
+        '<span class="badge badge-indigo">Step 1/2 — Quick Feedback Form</span>' +
+        '<h2 class="card-title mt-1">Share Your Experience</h2>' +
 
         '<div class="feedback-form-group mt-2">' +
-        '<label class="feedback-label">1. वेबसाइट का अनुभव कैसा रहा? (Rate Your Experience) *</label>' +
+        '<label class="feedback-label">1. How was your experience? (Rate Your Experience) *</label>' +
         '<div class="star-rating-row">' +
         starsHtml +
         '</div>' +
         (draft.rating
-          ? '<div class="text-muted mt-1" style="font-size:0.85rem;">चयनित रेटिंग: <strong>' +
+          ? '<div class="text-muted mt-1" style="font-size:0.85rem;">Selected rating: <strong>' +
             escapeHtml(ratingLabels[draft.rating]) +
             '</strong></div>'
           : '') +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label class="feedback-label">2. फ़ीडबैक श्रेणी चुनें (Optional Category)</label>' +
+        '<label class="feedback-label">2. Feedback Category (Optional)</label>' +
         '<div class="feedback-chip-group">' +
         catChipsHtml +
         '</div>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label class="feedback-label">3. आपको क्या सबसे ज़्यादा पसंद आया? (What You Liked)</label>' +
+        '<label class="feedback-label">3. What did you like most?</label>' +
         '<div class="feedback-chip-group">' +
         likedChipsHtml +
         '</div>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label class="feedback-label">4. क्या बेहतर किया जा सकता है? (Suggestions to Improve)</label>' +
+        '<label class="feedback-label">4. What could be improved?</label>' +
         '<div class="feedback-chip-group">' +
         improveChipsHtml +
         '</div>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label for="fb-comments" class="feedback-label">5. अतिरिक्त टिप्पणी या सुझाव लिखें (Additional Comments)</label>' +
-        '<textarea id="fb-comments" class="feedback-textarea" placeholder="यहाँ अपना सुझाव, किसी ज़िले/शहर की जानकारी या सुधार टिप्पणी लिखें...">' +
+        '<label for="fb-comments" class="feedback-label">5. Additional Comments or Suggestions</label>' +
+        '<textarea id="fb-comments" class="feedback-textarea" placeholder="Share suggestions, district corrections, or feature requests here...">' +
         escapeHtml(draft.comments) +
         '</textarea>' +
         '</div>' +
 
         '<div class="feedback-form-group">' +
-        '<label for="fb-name" class="feedback-label">आपका नाम या शहर (Optional)</label>' +
-        '<input id="fb-name" type="text" class="input-control" style="width:100%;" placeholder="जैसे: रोहित, इंदौर (वैकल्पिक)" value="' +
+        '<label for="fb-name" class="feedback-label">Your Name or City (Optional)</label>' +
+        '<input id="fb-name" type="text" class="input-control" style="width:100%;" placeholder="e.g. Rohit, Indore (optional)" value="' +
         escapeHtml(draft.visitorName) +
         '" />' +
         '</div>' +
 
         '<div class="card-actions">' +
-        '<button type="button" id="fb-review-btn" class="btn btn-primary">समीक्षा करें और सबमिट करें →</button>' +
+        '<button type="button" id="fb-review-btn" class="btn btn-primary">Review &amp; Submit →</button>' +
         '</div>' +
         '</div>';
     }
@@ -4346,7 +5140,7 @@
               '</span>' +
               '<button type="button" class="btn btn-outline btn-sm" data-fb-delete="' +
               idx +
-              '" style="padding:2px 7px;font-size:0.74rem;" aria-label="फ़ीडबैक हटाएं">✕</button>' +
+              '" style="padding:2px 7px;font-size:0.74rem;" aria-label="Remove local feedback">✕</button>' +
               '</div>' +
               '</div>' +
               (item.category ? '<div class="text-muted" style="font-size:0.8rem;">' + escapeHtml(item.category) + '</div>' : '') +
@@ -4355,14 +5149,14 @@
             );
           })
           .join('')
-      : '<p class="text-muted" style="margin:0;">अभी तक कोई फ़ीडबैक सबमिट नहीं किया गया है।</p>';
+      : '<p class="text-muted" style="margin:0;">No feedback submitted yet.</p>';
 
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>सुझाव / फ़ीडबैक</span></div>' +
-      '<h1>💬 सुझाव और अनुभव (Feedback)</h1>' +
-      '<p>अपना मध्य प्रदेश को और बेहतर बनाने में हमारी मदद करें — रेटिंग दें, अपनी पसंद बताएं और सुधार सुझाव लिखें।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Feedback</span></div>' +
+      '<h1>💬 Feedback &amp; Reviews</h1>' +
+      '<p>Help us improve Apna Madhya Pradesh — rate your experience, share highlights, and suggest updates.</p>' +
       '</div>' +
       '</section>' +
 
@@ -4375,12 +5169,12 @@
       '</div>' +
       '<aside class="card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-      '<h3 class="card-title">📝 आपके हालिया फ़ीडबैक</h3>' +
+      '<h3 class="card-title">📝 Recent Feedback</h3>' +
       (state.feedbackHistory.length
-        ? '<button type="button" id="fb-clear-history" class="btn btn-outline btn-sm">साफ़ करें</button>'
+        ? '<button type="button" id="fb-clear-history" class="btn btn-outline btn-sm">Clear Local</button>'
         : '') +
       '</div>' +
-      '<p class="text-muted" style="font-size:0.84rem;margin-top:0;">सुझाव इस डिवाइस के ब्राउज़र में स्थानीय रूप से सुरक्षित रहते हैं।</p>' +
+      '<p class="text-muted" style="font-size:0.84rem;margin-top:0;">Feedback is saved locally in your browser and synced to Supabase when connected.</p>' +
       historyHtml +
       '</aside>' +
       '</div>' +
@@ -4403,16 +5197,14 @@
           escapeHtml(l.family) +
           '</span>' +
           '<h3 class="card-title mt-1">🗣️ ' +
-          escapeHtml(l.nameHi) +
-          ' (' +
           escapeHtml(l.nameEn) +
-          ')</h3>' +
+          '</h3>' +
           '</div>' +
           '</div>' +
           '<p style="margin:0;">' +
           escapeHtml(l.notes) +
           '</p>' +
-          '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>प्रमुख क्षेत्र / ज़िले:</strong> ' +
+          '<div class="info-row"><span class="info-row-icon">📍</span><div><strong>Key Regions / Districts:</strong> ' +
           escapeHtml(l.districts) +
           '</div></div>' +
           '</article>'
@@ -4424,8 +5216,8 @@
       '<div class="mt-3" style="margin-top:34px;">' +
       '<div class="section-head">' +
       '<div>' +
-      '<h2 class="section-title">🗣️ मध्य प्रदेश की क्षेत्रीय और जनजातीय भाषाएं व बोलियाँ</h2>' +
-      '<p class="section-subtitle">आधिकारिक हिंदी के साथ-साथ मालवा, निमाड़, बुंदेलखंड, बघेलखंड, चंबल और सतपुड़ा-महाकोशल में बोली जाने वाली प्रमुख भाषाएं।</p>' +
+      '<h2 class="section-title">🗣️ Regional &amp; Tribal Languages of Madhya Pradesh</h2>' +
+      '<p class="section-subtitle">Alongside Hindi and English, explore regional languages spoken across Malwa, Nimar, Bundelkhand, Baghelkhand, Chambal, and Satpura–Mahakoshal.</p>' +
       '</div>' +
       '</div>' +
       '<div class="grid-cards">' +
@@ -4483,7 +5275,7 @@
       .join('');
 
     const cityOptsHtml =
-      '<option value="all">सभी शहर / क्षेत्र (All Cities)</option>' +
+      '<option value="all">All Cities &amp; Regions</option>' +
       cities
         .map(function (c) {
           return (
@@ -4492,16 +5284,14 @@
             '" ' +
             (state.educationFilter.city === c.id ? 'selected' : '') +
             '>' +
-            escapeHtml(c.nameHi) +
-            ' (' +
             escapeHtml(c.nameEn) +
-            ')</option>'
+            '</option>'
           );
         })
         .join('') +
       '<option value="other" ' +
       (state.educationFilter.city === 'other' ? 'selected' : '') +
-      '>अन्य / अखिल मध्य प्रदेश</option>';
+      '>Other / Statewide Networks</option>';
 
     const instCardsHtml = filtered.length
       ? filtered
@@ -4509,7 +5299,7 @@
             const favObj = {
               id: inst.id,
               type: 'place',
-              title: inst.nameHi,
+              title: inst.nameEn || inst.nameHi,
               subtitle: inst.cityHi + ' • ' + inst.type,
               route: '#education'
             };
@@ -4528,11 +5318,9 @@
               renderRatingPillHtml(inst) +
               '</div>' +
               '<h3 class="card-title mt-1">' +
-              escapeHtml(inst.nameHi) +
+              escapeHtml(inst.nameEn || inst.nameHi) +
               '</h3>' +
-              '<div class="card-subtitle-en">' +
-              escapeHtml(inst.nameEn) +
-              '</div>' +
+              renderRatingMetaHtml(inst) +
               '</div>' +
               favButtonHtml(favObj) +
               '</div>' +
@@ -4543,16 +5331,16 @@
                 })
                 .join('') +
               '</div>' +
-              '<div><span class="badge badge-verify-pending">⚠️ वेरिफाई करना बाकी है</span> <span style="font-size:0.82rem;color:var(--warn-text);">' +
+              '<div><span class="badge badge-verify-pending">⚠️ Pending verification</span> <span style="font-size:0.82rem;color:var(--warn-text);">' +
               escapeHtml(inst.pendingNote) +
               '</span></div>' +
               '<div class="card-actions">' +
               '<a href="' +
               escapeHtml(inst.officialUrl) +
-              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🌐 आधिकारिक वेबसाइट</a>' +
+              '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🌐 Official Website</a>' +
               '<a href="' +
               escapeHtml(inst.mapUrl) +
-              '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 Google Maps फ़ोटो व मैप</a>' +
+              '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📸 Google Maps Photos &amp; Map</a>' +
               '</div>' +
               '</div>';
             return (
@@ -4565,25 +5353,22 @@
             );
           })
           .join('')
-      : '<div class="empty-state"><h3>कोई संस्थान नहीं मिला</h3><p>कृपया श्रेणी, शहर या खोज शब्द बदलकर प्रयास करें।</p></div>';
+      : '<div class="empty-state"><h3>No Institutions Found</h3><p>Try changing your category, city, or search filters.</p></div>';
 
     const portalsHtml = portals
       .map(function (p) {
         return (
           '<div class="card">' +
           '<h3 class="card-title">' +
-          escapeHtml(p.nameHi) +
+          escapeHtml(p.nameEn || p.nameHi) +
           '</h3>' +
-          '<div class="card-subtitle-en">' +
-          escapeHtml(p.nameEn) +
-          '</div>' +
           '<p style="margin:0;">' +
           escapeHtml(p.desc) +
           '</p>' +
           '<div class="card-actions">' +
           '<a href="' +
           escapeHtml(p.url) +
-          '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">पोर्टल खोलें ↗</a>' +
+          '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Portal ↗</a>' +
           '</div>' +
           '</div>'
         );
@@ -4593,9 +5378,9 @@
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>शिक्षा एवं भाषाएं</span></div>' +
-      '<h1>🎓 मध्य प्रदेश के स्कूल, कॉलेज, विश्वविद्यालय व क्षेत्रीय भाषाएं</h1>' +
-      '<p>राष्ट्रीय संस्थान (IIT/IIM/AIIMS/MANIT), राज्य विश्वविद्यालय, प्रमुख कॉलेज, विद्यालय प्रणालियाँ और ज़िला-वार सभी स्कूल-कॉलेज खोजने के आधिकारिक पोर्टल।</p>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Education &amp; Languages</span></div>' +
+      '<h1>🎓 Schools, Colleges, Universities &amp; MP Languages</h1>' +
+      '<p>National institutes (IIT/IIM/AIIMS/MANIT), state universities, colleges, school networks, and official statewide school/college directories.</p>' +
       '</div>' +
       '</section>' +
 
@@ -4603,28 +5388,28 @@
       '<div class="container">' +
       '<div class="notice-box notice-guide">' +
       '<span>ℹ️</span>' +
-      '<div><strong>पारदर्शिता व पूर्ण सूची मार्गदर्शन:</strong> मध्य प्रदेश में हज़ारों सरकारी/निजी स्कूल व सैकड़ों कॉलेज हैं — यहाँ प्रमुख सत्यापित संस्थान व विद्यालय प्रणालियाँ सूचीबद्ध हैं (किसी को बिना प्रमाण “सर्वश्रेष्ठ” नहीं कहा गया है)। अपने ज़िले या ब्लॉक के प्रत्येक स्थानीय स्कूल व कॉलेज की पूर्ण ताज़ा सूची देखने के लिए नीचे दिए आधिकारिक <strong>UDISE+ Know Your School</strong>, <strong>AISHE</strong>, <strong>MPBSE</strong> व <strong>MP Education Portal</strong> का उपयोग करें।</div>' +
+      '<div><strong>Transparency &amp; Complete Directory Guidance:</strong> Madhya Pradesh has thousands of schools and hundreds of colleges — major verified institutions and school networks are highlighted here without unverified “best” rankings. For complete block-by-block directories, use the official <strong>UDISE+ Know Your School</strong>, <strong>AISHE</strong>, <strong>MPBSE</strong>, and <strong>MP Education Portal</strong> links below.</div>' +
       '</div>' +
 
       '<div class="filter-bar">' +
       '<div class="filter-pills" style="flex:1 1 100%;">' +
       catPillsHtml +
       '</div>' +
-      '<select id="edu-city-select" class="select-control" aria-label="शहर के अनुसार फ़िल्टर करें">' +
+      '<select id="edu-city-select" class="select-control" aria-label="Filter by city">' +
       cityOptsHtml +
       '</select>' +
-      '<select id="edu-sort-select" class="select-control" aria-label="रेटिंग अनुसार क्रमबद्ध करें">' +
-      '<option value="rating_desc" ' + (state.educationFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ उच्चतम रेटिंग पहले</option>' +
-      '<option value="name_asc" ' + (state.educationFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 नाम अनुसार</option>' +
+      '<select id="edu-sort-select" class="select-control" aria-label="Sort institutions">' +
+      '<option value="rating_desc" ' + (state.educationFilter.sort === 'rating_desc' ? 'selected' : '') + '>⭐ Highest Rated First</option>' +
+      '<option value="name_asc" ' + (state.educationFilter.sort === 'name_asc' ? 'selected' : '') + '>🔤 Name (A–Z)</option>' +
       '</select>' +
-      '<input id="edu-search-input" type="search" class="input-control" style="flex:1;" placeholder="संस्थान, विश्वविद्यालय, कॉलेज या स्कूल खोजें (जैसे: IIT, DAVV, Holkar, Scindia, Sainik)..." value="' +
+      '<input id="edu-search-input" type="search" class="input-control" style="flex:1;" placeholder="Search institute, university, college, or school (e.g. IIT, DAVV, Holkar, Scindia)..." value="' +
       escapeHtml(state.educationFilter.query) +
       '" />' +
       '</div>' +
 
-      '<p class="text-muted mb-2"><strong>' +
+      '<p class="text-muted mb-2">Showing <strong>' +
       filtered.length +
-      '</strong> सत्यापित संस्थान/विद्यालय प्रणालियाँ प्रदर्शित की जा रही हैं</p>' +
+      '</strong> verified institutions &amp; school networks</p>' +
       renderGmapsPhotoBarHtml() +
       '<div class="grid-cards grid-listings-wide mt-2">' +
       instCardsHtml +
@@ -4632,8 +5417,8 @@
 
       '<div class="section-head mt-3" style="margin-top:34px;">' +
       '<div>' +
-      '<h2 class="section-title">🏛️ राज्य के सभी स्कूल व कॉलेज खोजने के आधिकारिक पोर्टल</h2>' +
-      '<p class="section-subtitle">सभी 55 ज़िलों के शासकीय व निजी विद्यालयों, बोर्ड परीक्षा और उच्च शिक्षा संस्थानों की आधिकारिक सूचियाँ।</p>' +
+      '<h2 class="section-title">🏛️ Official Statewide School &amp; College Directories</h2>' +
+      '<p class="section-subtitle">Official registries covering all government and private schools, board exams, and colleges across all 55 districts.</p>' +
       '</div>' +
       '</div>' +
       '<div class="grid-2">' +
@@ -4650,23 +5435,24 @@
           { label: 'MP School Education Portal 3.0 (educationportal3.in)', url: 'https://www.educationportal3.in' }
         ],
         LAST_UPDATED_GLOBAL,
-        'संस्थानों की ताज़ा प्रवेश कटऑफ, सीटें, शुल्क और प्रत्येक स्थानीय स्कूल का ताज़ा विवरण आधिकारिक पोर्टल पर वेरिफाई करना बाकी है।'
+        'Admission cutoffs, seat availability, fees, and local school details are pending verification on official institutional portals.'
       ) +
       '</div>' +
-      '</section>'
+      '</section>' +
+      renderEducationHealthcareSystemsSection()
     );
   }
 
   function renderFavoritesPage() {
     const favs = state.favorites;
     const typeLabels = {
-      city: 'शहर व ज़िले (Cities/Districts)',
-      place: 'घूमने की जगहें (Places)',
-      food: 'खाने की जगहें (Food Spots)',
-      hospital: 'अस्पताल (Hospitals)',
-      hotel: 'होटल (Hotels)',
-      restaurant: 'रेस्टोरेंट (Restaurants)',
-      education: 'स्कूल / कॉलेज (Education)'
+      city: 'Cities & Districts',
+      place: 'Places to Visit',
+      food: 'Food Spots',
+      hospital: 'Hospitals',
+      hotel: 'Hotels & Stays',
+      restaurant: 'Restaurants',
+      education: 'Schools & Colleges'
     };
 
     const itemsHtml = favs.length
@@ -4677,7 +5463,7 @@
             '<article class="card">' +
             '<div class="card-header">' +
             '<span class="badge badge-primary">' +
-            escapeHtml(typeLabels[f.type] || 'सेव्ड') +
+            escapeHtml(typeLabels[f.type] || 'Saved') +
             '</span>' +
             favButtonHtml(f) +
             '</div>' +
@@ -4690,7 +5476,7 @@
             '<div class="card-actions">' +
             '<a href="' +
             escapeHtml(f.route || '#home') +
-            '" class="btn btn-primary btn-sm">पेज खोलें →</a>' +
+            '" class="btn btn-primary btn-sm">Open Page →</a>' +
             '</div>' +
             '</article>'
           );
@@ -4698,24 +5484,27 @@
         .join('') +
       '</div>'
       : '<div class="empty-state">' +
-      '<h2>अभी कोई आइटम सेव नहीं है ❤️</h2>' +
-      '<p>शहरों, पर्यटन स्थलों, इंदौर के फूड स्पॉट्स या अस्पतालों के कार्ड पर “♡ सेव करें” दबाकर उन्हें यहाँ जोड़ें।</p>' +
+      '<h2>No Favorites Saved Yet ❤️</h2>' +
+      '<p>Tap “♡ Save” on any city, attraction, food spot, hospital, hotel, or college card to bookmark it here.</p>' +
       '<div class="card-actions" style="justify-content:center;margin-top:16px;">' +
-      '<a href="#indore" class="btn btn-primary">इंदौर गाइड देखें</a>' +
-      '<a href="#places" class="btn btn-secondary">घूमने की जगहें देखें</a>' +
+      '<a href="#indore" class="btn btn-primary">Explore Indore Guide</a>' +
+      '<a href="#places" class="btn btn-secondary">Explore Places</a>' +
       '</div>' +
       '</div>';
 
     return (
       '<section class="page-hero">' +
       '<div class="container">' +
-      '<div class="breadcrumb"><a href="#home">होम</a> / <span>पसंदीदा सूची</span></div>' +
+      '<div class="breadcrumb"><a href="#home">Home</a> / <span>Favorites</span></div>' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">' +
-      '<div><h1>❤️ आपकी पसंदीदा सूची (Favorites)</h1>' +
-      '<p>यह सूची आपके ब्राउज़र में सुरक्षित रहती है ताकि यात्रा या ज़रूरत के समय तुरंत देखी जा सके।</p></div>' +
+      '<div><h1>❤️ Saved Favorites</h1>' +
+      '<p>Saved locally in your browser — and synced automatically to your Supabase account when signed in.</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      (!state.supabaseUser ? '<button type="button" id="fav-signin-cta" class="btn btn-outline btn-sm">👤 Sign In to Sync</button>' : '') +
       (favs.length
-        ? '<button type="button" id="clear-all-favs" class="btn btn-outline btn-sm">सभी हटाएं</button>'
+        ? '<button type="button" id="clear-all-favs" class="btn btn-outline btn-sm">Clear All</button>'
         : '') +
+      '</div>' +
       '</div>' +
       '</div>' +
       '</section>' +
@@ -4766,9 +5555,9 @@
 
         if (!matches.length) {
           searchDropdown.innerHTML =
-            '<div style="padding:14px 16px;color:var(--text-muted);">“' +
+            '<div style="padding:14px 16px;color:var(--text-muted);">No matches found for “' +
             escapeHtml(searchInput.value) +
-            '” के लिए कोई मिलान नहीं मिला — इंदौर, भोपाल, कान्हा, पोहा या अस्पताल लिखकर देखें।</div>';
+            '” — try Indore, Bhopal, Kanha, Poha, or Hospital.</div>';
           searchDropdown.hidden = false;
           return;
         }
@@ -4834,8 +5623,8 @@
         lb.className = 'map-lightbox';
         lb.innerHTML =
           '<div class="map-lightbox-inner">' +
-          '<button type="button" class="map-lightbox-close" aria-label="बंद करें">✕ बंद करें</button>' +
-          '<img src="assets/mp-55-districts-map.svg" alt="मध्य प्रदेश 55 ज़िले मानचित्र" />' +
+          '<button type="button" class="map-lightbox-close" aria-label="Close">✕ Close</button>' +
+          '<img src="assets/mp-55-districts-map.svg" alt="Madhya Pradesh 55 Districts Map" />' +
           '</div>';
         document.body.appendChild(lb);
         lb.addEventListener('click', function (e) {
@@ -4887,17 +5676,17 @@
         const file = roadPhotoInput.files && roadPhotoInput.files[0];
         if (!file) return;
         if (!file.type || !file.type.startsWith('image/')) {
-          showToast('कृपया केवल फ़ोटो फ़ाइल (JPG, PNG आदि) चुनें');
+          showToast('Please select an image file only (JPG, PNG, etc.)');
           return;
         }
         const reader = new FileReader();
         reader.onerror = function () {
-          showToast('फ़ोटो पढ़ने में त्रुटि हुई — पुनः प्रयास करें');
+          showToast('Error reading photo — please try again');
         };
         reader.onload = function (ev) {
           const img = new Image();
           img.onerror = function () {
-            showToast('अमान्य इमेज फ़ाइल — कोई अन्य फ़ोटो चुनें');
+            showToast('Invalid image file — choose another photo');
           };
           img.onload = function () {
             const maxW = 800;
@@ -4909,7 +5698,7 @@
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             state.roadDraft.photoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
             state.roadDraft.photoName = file.name;
-            showToast('फ़ोटो अपलोड हो गई 📷');
+            showToast('Photo uploaded 📷');
             render(true);
           };
           img.src = ev.target.result;
@@ -4975,20 +5764,20 @@
     if (roadGpsBtn) {
       roadGpsBtn.addEventListener('click', function () {
         if (!navigator.geolocation) {
-          showToast('इस ब्राउज़र में GPS उपलब्ध नहीं है');
+          showToast('GPS is not supported in this browser');
           return;
         }
-        showToast('GPS लोकेशन ली जा रही है...');
+        showToast('Fetching GPS location...');
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             state.roadDraft.pinLat = pos.coords.latitude;
             state.roadDraft.pinLng = pos.coords.longitude;
             state.roadDraft.pinPlaced = true;
-            showToast('GPS लोकेशन पिन हो गई 📍');
+            showToast('GPS location pinned 📍');
             render(true);
           },
           function () {
-            showToast('GPS अनुमति नहीं मिली — कृपया पता लिखें या मैप पर पिन करें');
+            showToast('GPS permission denied — please enter the address or pin on the map');
           }
         );
       });
@@ -4998,11 +5787,11 @@
       roadSubmitBtn.addEventListener('click', function () {
         const d = state.roadDraft;
         if (!d.manualAddress.trim() && !d.pinPlaced) {
-          showToast('कृपया सड़क का पता लिखें या नक्शे पर पिन करें 📍');
+          showToast('Please enter the road address or pin it on the map 📍');
           return;
         }
         if (!d.description.trim()) {
-          showToast('कृपया समस्या का संक्षिप्त विवरण लिखें');
+          showToast('Please add a brief description of the issue');
           return;
         }
         const distObj = getAllDistrictsFlat().find(function (x) { return x.slug === d.districtSlug; });
@@ -5010,7 +5799,7 @@
           id: 'road-' + Date.now(),
           photoDataUrl: d.photoDataUrl,
           districtSlug: d.districtSlug,
-          districtName: distObj ? distObj.hi + ' (' + distObj.en + ')' : d.districtSlug,
+          districtName: distObj ? distObj.en + ' District' : d.districtSlug,
           manualAddress: d.manualAddress.trim(),
           pinLat: d.pinLat,
           pinLng: d.pinLng,
@@ -5018,13 +5807,13 @@
           issueType: d.issueType,
           description: d.description.trim(),
           reporterName: d.reporterName.trim(),
-          date: new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
         };
         state.roadReports.unshift(entry);
         saveRoadReports();
         pushRoadReportToSupabase(entry);
         state.roadDraft.step = 'submitted';
-        showToast('सड़क रिपोर्ट दर्ज हो गई! 🛣️');
+        showToast('Road report submitted! 🛣️');
         render(false);
       });
     }
@@ -5040,7 +5829,7 @@
           pinLat: 22.7196,
           pinLng: 75.8577,
           pinPlaced: false,
-          issueType: 'बड़े गड्ढे (Potholes)',
+          issueType: 'Deep Potholes',
           description: '',
           reporterName: '',
           step: 'form'
@@ -5064,7 +5853,7 @@
         ].filter(Boolean).join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function () {
-            showToast('रिपोर्ट विवरण कॉपी हो गया 📋');
+            showToast('Report details copied to clipboard 📋');
           });
         }
       });
@@ -5074,7 +5863,7 @@
       roadClearAll.addEventListener('click', function () {
         state.roadReports = [];
         saveRoadReports();
-        showToast('सड़क रिपोर्ट सूची साफ़ की गई');
+        showToast('Local road reports list cleared');
         render(false);
       });
     }
@@ -5084,7 +5873,7 @@
         if (!Number.isNaN(idx)) {
           state.roadReports.splice(idx, 1);
           saveRoadReports();
-          showToast('रिपोर्ट हटाई गई');
+          showToast('Report removed from local view');
           render(false);
         }
       });
@@ -5095,7 +5884,7 @@
         if (!Number.isNaN(idx)) {
           state.feedbackHistory.splice(idx, 1);
           saveFeedbackHistory();
-          showToast('फ़ीडबैक हटाया गया');
+          showToast('Feedback removed from local view');
           render(false);
         }
       });
@@ -5107,7 +5896,7 @@
         const inp = document.getElementById('supabase-url-input');
         const val = inp ? inp.value.trim().replace(/\/+$/, '') : '';
         if (!val || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(val)) {
-          showToast('कृपया मान्य Supabase URL दर्ज करें (https://xxxx.supabase.co)');
+          showToast('Please enter a valid Supabase URL (https://xxxx.supabase.co)');
           return;
         }
         state.supabaseUrlOverride = val;
@@ -5116,9 +5905,9 @@
         } catch (e) {
           // ignore
         }
-        showToast('Supabase से कनेक्ट हो रहा है...');
+        showToast('Connecting to Supabase...');
         syncFromSupabase().then(function (ok) {
-          if (ok) showToast('Supabase सफलतापूर्वक जुड़ गया ☁️');
+          if (ok) showToast('Connected to Supabase successfully ☁️');
         });
       });
     }
@@ -5255,7 +6044,7 @@
           // ignore
         }
         state.gmapsKeyPanelOpen = false;
-        showToast(val ? 'Google Maps API कुंजी सहेजी गई — फ़ोटो लोड हो रहे हैं...' : 'API कुंजी साफ़ की गई');
+        showToast(val ? 'Google Maps API key saved — loading photos...' : 'API key cleared');
         render(true);
         window.scrollTo({ top: y, behavior: 'auto' });
       });
@@ -5272,7 +6061,7 @@
           // ignore
         }
         state.gmapsKeyPanelOpen = false;
-        showToast('Google Maps API कुंजी हटा दी गई');
+        showToast('Google Maps API key removed');
         render(true);
         window.scrollTo({ top: y, behavior: 'auto' });
       });
@@ -5369,6 +6158,70 @@
       });
     }
 
+    // 55-District Institutional Table Filters & CSV/JSON Downloads
+    const dirDist = document.getElementById('dir-table-dist');
+    if (dirDist) {
+      dirDist.addEventListener('change', function () {
+        state.districtTableFilter.district = dirDist.value;
+        render();
+      });
+    }
+    const dirOwn = document.getElementById('dir-table-own');
+    if (dirOwn) {
+      dirOwn.addEventListener('change', function () {
+        state.districtTableFilter.ownership = dirOwn.value;
+        render();
+      });
+    }
+    const dirType = document.getElementById('dir-table-type');
+    if (dirType) {
+      dirType.addEventListener('change', function () {
+        state.districtTableFilter.institutionType = dirType.value;
+        render();
+      });
+    }
+    const dirSearch = document.getElementById('dir-table-search');
+    if (dirSearch) {
+      dirSearch.addEventListener('input', function () {
+        state.districtTableFilter.query = dirSearch.value;
+        render(true);
+      });
+    }
+    const dirReset = document.getElementById('dir-table-reset');
+    if (dirReset) {
+      dirReset.addEventListener('click', function () {
+        state.districtTableFilter = { district: 'all', ownership: 'all', institutionType: 'all', query: '' };
+        render();
+      });
+    }
+    const dlCsvBtn = document.getElementById('download-dir-csv');
+    if (dlCsvBtn) {
+      dlCsvBtn.addEventListener('click', function () {
+        const rows = getFilteredDistrictTableRows();
+        const headers = ['District', 'Headquarters', 'Division', 'Region', 'Description', 'LocalFoods', 'Attractions', 'Transport', 'Schools_Govt', 'Schools_Private', 'Colleges_Govt', 'Colleges_Private', 'Universities_Govt', 'Universities_Private', 'Engineering_Govt', 'Engineering_Private', 'Medical_Govt', 'Medical_Private', 'Hospitals_Govt', 'Hospitals_Private', 'Sources_And_Definitions', 'Last_Updated'];
+        const csvCell = function (val) {
+          return '"' + String(val || '').replace(/"/g, '""') + '"';
+        };
+        const lines = [headers.join(',')].concat(rows.map(function (r) {
+          return [r.district, r.headquarters, r.division, r.region, r.description, r.localFoods, r.attractions, r.transport, r.schoolsGovt, r.schoolsPrivate, r.collegesGovt, r.collegesPrivate, r.universitiesGovt, r.universitiesPrivate, r.engineeringGovt, r.engineeringPrivate, r.medicalGovt, r.medicalPrivate, r.hospitalsGovt, r.hospitalsPrivate, r.sourcesAndDefinition, LAST_UPDATED_GLOBAL].map(csvCell).join(',');
+        }));
+        triggerDataDownload('mp-55-districts-directory.csv', lines.join('\r\n'), 'text/csv;charset=utf-8;');
+      });
+    }
+    const dlJsonBtn = document.getElementById('download-dir-json');
+    if (dlJsonBtn) {
+      dlJsonBtn.addEventListener('click', function () {
+        const rows = getFilteredDistrictTableRows();
+        const payload = JSON.stringify({
+          state: 'Madhya Pradesh',
+          lastUpdated: LAST_UPDATED_GLOBAL,
+          districtCount: rows.length,
+          districts: rows
+        }, null, 2);
+        triggerDataDownload('mp-55-districts-directory.json', payload, 'application/json;charset=utf-8;');
+      });
+    }
+
     // Home 55 Districts Explorer
     const homeDistSelect = document.getElementById('home-district-select');
     if (homeDistSelect) {
@@ -5454,7 +6307,7 @@
     if (fbReviewBtn) {
       fbReviewBtn.addEventListener('click', function () {
         if (!state.feedbackDraft.rating) {
-          showToast('कृपया पहले 1 से 5 स्टार रेटिंग चुनें ⭐');
+          showToast('Please select a 1 to 5 star rating first ⭐');
           return;
         }
         state.feedbackDraft.step = 'review';
@@ -5478,13 +6331,13 @@
           improve: state.feedbackDraft.improve.slice(),
           comments: state.feedbackDraft.comments.trim(),
           visitorName: state.feedbackDraft.visitorName.trim(),
-          date: new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
         };
         state.feedbackHistory.unshift(entry);
         saveFeedbackHistory();
         pushFeedbackToSupabase(entry);
         state.feedbackDraft.step = 'submitted';
-        showToast('धन्यवाद! आपका फ़ीडबैक सबमिट हो गया ❤️');
+        showToast('Thank you! Your feedback has been submitted ❤️');
         render(false);
       });
     }
@@ -5504,10 +6357,10 @@
         ].filter(Boolean).join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
-            showToast('फ़ीडबैक क्लिपबोर्ड पर कॉपी हो गया 📋');
+            showToast('Feedback copied to clipboard 📋');
           });
         } else {
-          showToast('कॉपी उपलब्ध नहीं है');
+          showToast('Clipboard copy unavailable');
         }
       });
     }
@@ -5531,7 +6384,7 @@
       fbClearBtn.addEventListener('click', function () {
         state.feedbackHistory = [];
         saveFeedbackHistory();
-        showToast('फ़ीडबैक इतिहास साफ़ किया गया');
+        showToast('Local feedback history cleared');
         render(false);
       });
     }
@@ -5565,13 +6418,17 @@
       });
     }
 
-    // Clear all favorites
+    // Clear all favorites & Sign-in CTA
+    const favSigninCta = document.getElementById('fav-signin-cta');
+    if (favSigninCta) {
+      favSigninCta.addEventListener('click', openAuthModal);
+    }
     const clearFavsBtn = document.getElementById('clear-all-favs');
     if (clearFavsBtn) {
       clearFavsBtn.addEventListener('click', function () {
         state.favorites = [];
         saveFavorites();
-        showToast('सभी पसंदीदा आइटम हटा दिए गए');
+        showToast('All saved favorites cleared');
         render();
       });
     }
@@ -5692,7 +6549,7 @@
 
     if (!langs.length) {
       grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1/-1;">कोई भाषा नहीं मिली — अन्य नाम से खोजें (जैसे Spanish, Arabic, 日本語, Marathi, मालवी)।</div>';
+        '<div class="empty-state" style="grid-column:1/-1;">No matching language found — try searching Spanish, Arabic, Hindi, Marathi, or Malwi.</div>';
       return;
     }
 
@@ -5700,14 +6557,14 @@
       .map(function (l) {
         const isActive = l.code === state.lang;
         const badgeText = isActive
-          ? '✓ चयनित'
+          ? '✓ Selected'
           : l.isRegionalMp
-            ? 'म.प्र. क्षेत्रीय भाषा / बोली'
+            ? 'MP Regional Language'
             : l.isWorldLang
-              ? '🌍 विश्व भाषा • पूर्ण अनुवाद'
+              ? '🌍 World Language • Full Translate'
               : l.gtCode
-                ? 'पूर्ण अनुवाद समर्थित'
-                : 'चयन करें (सीमित ऑनलाइन अनुवाद)';
+                ? 'Full Translation Supported'
+                : 'Select (Limited Offline)';
         return (
           '<button type="button" class="lang-option ' +
           (isActive ? 'is-active' : '') +
@@ -5719,8 +6576,6 @@
           '</span>' +
           '<span class="lang-meta">' +
           escapeHtml(l.nameEn) +
-          ' • ' +
-          escapeHtml(l.nameHi) +
           '</span>' +
           '<span class="lang-meta">' +
           escapeHtml(l.region) +
@@ -5748,9 +6603,9 @@
     if (!combo) {
       return false;
     }
-    if (gtCode === 'hi') {
-      const hiVal = Array.from(combo.options).some(function (o) { return o.value === 'hi'; }) ? 'hi' : '';
-      combo.value = hiVal;
+    if (gtCode === 'en') {
+      const enVal = Array.from(combo.options).some(function (o) { return o.value === 'en'; }) ? 'en' : '';
+      combo.value = enVal;
       combo.dispatchEvent(new Event('change'));
       return true;
     }
@@ -5777,10 +6632,10 @@
 
     // Set googtrans cookie as progressive enhancement for page reloads
     try {
-      if (langObj.code === 'hi') {
+      if (langObj.code === 'en') {
         document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       } else if (langObj.gtCode) {
-        document.cookie = 'googtrans=/hi/' + langObj.gtCode + '; path=/';
+        document.cookie = 'googtrans=/en/' + langObj.gtCode + '; path=/';
       }
     } catch (e) {
       // ignore cookie restrictions on file://
@@ -5790,19 +6645,19 @@
     render(false);
     closeLangModal();
 
-    if (langObj.code === 'hi') {
-      triggerGoogleTranslate('hi');
-      showToast('भाषा: हिन्दी (मूल भाषा) चुनी गई');
+    if (langObj.code === 'en') {
+      triggerGoogleTranslate('en');
+      showToast('Language set to English (Default)');
       return;
     }
 
     const translated = langObj.gtCode ? triggerGoogleTranslate(langObj.gtCode, langObj.gtAltCode) : false;
     if (translated) {
-      showToast('भाषा बदली गई: ' + langObj.nativeName + ' (' + langObj.nameEn + ')');
+      showToast('Language changed: ' + langObj.nativeName + ' (' + langObj.nameEn + ')');
     } else if (!langObj.gtCode) {
-      showToast(langObj.nativeName + ' चुनी गई (इस भाषा के लिए पूर्ण ऑनलाइन अनुवाद उपलब्ध नहीं है)');
+      showToast(langObj.nativeName + ' selected (full machine translation unavailable for this dialect)');
     } else {
-      showToast(langObj.nativeName + ' चुनी गई (पूर्ण पृष्ठ अनुवाद हेतु इंटरनेट कनेक्शन आवश्यक है)');
+      showToast(langObj.nativeName + ' selected (internet connection required for full-page translation)');
     }
   }
 
@@ -5870,13 +6725,15 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (backdrop && !backdrop.hidden) closeLangModal();
+        const authBackdrop = document.getElementById('auth-modal-backdrop');
+        if (authBackdrop && !authBackdrop.hidden) closeAuthModal();
         const lb = document.getElementById('map-lightbox');
         if (lb && !lb.hidden) lb.hidden = true;
       }
     });
 
     window.onGoogleTranslateReady = function () {
-      if (state.lang && state.lang !== 'hi') {
+      if (state.lang && state.lang !== 'en') {
         const meta = getLangMeta(state.lang);
         if (meta.gtCode) {
           setTimeout(function () {
@@ -5937,18 +6794,18 @@
     if (shareBtn) {
       shareBtn.addEventListener('click', function () {
         const shareData = {
-          title: 'अपना मध्य प्रदेश (Apna Madhya Pradesh)',
-          text: 'मध्य प्रदेश के 55 ज़िलों, इंदौर के खान-पान, पर्यटन, अस्पतालों व नागरिक सेवाओं की हिंदी गाइड देखें:',
+          title: 'Apna Madhya Pradesh',
+          text: 'Explore all 55 districts of Madhya Pradesh, Indore food culture, attractions, hospitals & civic services:',
           url: window.location.href
         };
         if (navigator.share) {
           navigator.share(shareData).catch(function () {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(window.location.href).then(function () {
-            showToast('पेज लिंक कॉपी हो गया 🔗');
+            showToast('Page link copied 🔗');
           });
         } else {
-          showToast('ब्राउज़र के एड्रेस बार से लिंक कॉपी करें');
+          showToast('Copy the URL from your browser address bar');
         }
       });
     }
@@ -5963,11 +6820,16 @@
     initThemeSwitcher();
     initMobileMenu();
     initLanguageSelector();
+    bindAuthModalUi();
+    updateAuthButtonLabel();
     initUtilities();
     applyHeaderTranslations();
     updateFavBadge();
     render(false);
-    syncFromSupabase();
+    bootstrapBackendConfig().then(function () {
+      initSupabaseAuth();
+      syncFromSupabase();
+    });
   });
 })();
 

@@ -2688,3 +2688,94 @@ body>.skiptranslate,
   line-height: 1.45;
   color: var(--text);
 }
+
+/* ==========================================================
+   State Guide, Institutional Tables & Downloads
+   ========================================================== */
+.guide-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 720px;
+}
+
+.guide-table th,
+.guide-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.45;
+}
+
+.guide-table thead th {
+  background: var(--indigo);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.guide-table tbody tr:nth-child(even) {
+  background: var(--surface-soft);
+}
+
+.guide-table tbody tr:hover {
+  background: #FFF6ED;
+}
+
+.metric-unavail {
+  color: #6B7280;
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+.download-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.rating-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.rating-meta-row a {
+  color: var(--indigo);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.class-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #EEF2FF;
+  color: #3730A3;
+  border: 1px solid #C7D2FE;
+}

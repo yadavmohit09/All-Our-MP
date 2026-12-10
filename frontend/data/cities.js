@@ -3,282 +3,281 @@ window.MP_DATA = window.MP_DATA || {};
 window.MP_DATA.cities = [
   {
     id: 'indore',
-    nameHi: 'इंदौर',
+    nameHi: 'Indore',
     nameEn: 'Indore',
-    tagline: 'वाणिज्यिक राजधानी, स्वच्छता सिरमौर और स्वाद का शहर',
-    region: 'मालवा पठार (पश्चिमी मध्य प्रदेश)',
+    tagline: 'Commercial Capital, Cleanest City & Street Food Hub',
+    region: 'Malwa Plateau (Western Madhya Pradesh)',
     color: 'linear-gradient(135deg, #D95D24, #B54715)',
     icon: '🍲',
     hasSpecialPage: true,
     mapCoords: { x: 165, y: 245 },
-    shortDesc: 'मालवा की संस्कृति, होलकर विरासत, सराफा बाज़ार व छप्पन दुकान के मशहूर स्ट्रीट फूड के लिए प्रसिद्ध।',
-    locationInMp: 'इंदौर मध्य प्रदेश के पश्चिमी भाग में मालवा पठार पर स्थित है। यह राज्य का सबसे बड़ा शहर और व्यावसायिक केंद्र (Commercial Capital) है।',
+    shortDesc: 'Renowned for Malwa heritage, Holkar palaces, Sarafa night market, and Chappan Dukan street food.',
+    locationInMp: 'Indore sits on the Malwa Plateau in western Madhya Pradesh and serves as the state’s largest city and commercial hub.',
     howToReach: {
-      train: 'इंदौर जंक्शन (INDB) प्रमुख रेलवे स्टेशन है, जो दिल्ली, मुंबई, भोपाल, उज्जैन, जयपुर और देश के बड़े शहरों से सीधा जुड़ा है।',
-      busRoad: 'इंदौर आगरा-बॉम्बे राष्ट्रीय राजमार्ग (NH-52 / AB Road) पर स्थित है। भोपाल (~186 किमी), उज्जैन (~55 किमी), देवास (~35–40 किमी) और धार/मांडू से नियमित बसें व टैक्सियाँ चलती हैं। (ताज़ा बस किराया व समय सारणी यात्रा से पहले वेरिफाई करना बाकी है।)',
-      airport: 'देवी अहिल्याबाई होलकर अंतरराष्ट्रीय हवाई अड्डा (IDR) शहर के केंद्र से लगभग 8 किमी दूर है और दिल्ली, मुंबई, बेंगलुरु, हैदराबाद सहित प्रमुख शहरों से जुड़ा है।'
+      train: 'Indore Junction (INDB) connects directly by rail to Delhi, Mumbai, Bhopal, Ujjain, Jaipur, and major Indian cities.',
+      busRoad: 'Located along NH-52 (AB Road), with frequent buses and taxis to Bhopal (~186 km), Ujjain (~55 km), Dewas (~35–40 km), and Dhar/Mandu. Latest bus fares and timetables pending verification.',
+      airport: 'Devi Ahilyabai Holkar International Airport (IDR) is ~8 km from the city centre with direct flights to Delhi, Mumbai, Bengaluru, and Hyderabad.'
     },
     famousPlaces: [
-      'राजवाड़ा पैलेस (Rajwada Palace)',
-      'लाल बाग पैलेस (Lal Bagh Palace)',
-      'सराफा बाज़ार (Sarafa Bazaar)',
-      'छप्पन दुकान (Chappan Dukan)',
-      'कांच मंदिर (Kanch Mandir)',
-      'केंद्रीय संग्रहालय / इंदौर म्यूज़ियम (Central Museum)'
+      'Rajwada Palace',
+      'Lal Bagh Palace',
+      'Sarafa Bazaar',
+      'Chappan Dukan (56 Shops)',
+      'Kanch Mandir (Glass Temple)',
+      'Central Museum, Indore'
     ],
     famousFood: [
-      'पोहा-जलेबी (जीरावन मसाले व सेव के साथ)',
-      'कचौरी (आलू व प्याज़ कचौरी)',
-      'भुट्टे का कीस',
-      'गराडू (सर्दियों का विशेष व्यंजन)',
-      'दाल-बाफला और खोपरा पैटीज़'
+      'Indori Poha-Jalebi (with jeeravan spice & sev)',
+      'Aloo & Onion Kachori',
+      'Bhutte ka Kees',
+      'Garadu (winter fried yam delicacy)',
+      'Dal-Bafla & Khopra Patties'
     ],
-    cultureAndFestivals: 'होलकर राजवंश की समृद्ध परंपरा, मालवी बोली और उत्सवधर्मिता इंदौर की पहचान है। रंग पंचमी की ऐतिहासिक “गेर” (Ger), गणेश चतुर्थी, अहिल्या उत्सव और अनंत चतुर्दशी की झांकियां यहाँ बड़े उत्साह से मनाई जाती हैं।',
-    bestTime: 'अक्टूबर से मार्च (सुहावना मौसम, घूमने और नाइट स्ट्रीट फूड के लिए सबसे उपयुक्त; सर्दियों में गरमागरम गराडू का मज़ा खास होता है)।',
+    cultureAndFestivals: 'Shaped by Holkar dynasty heritage and Malwi warmth. Major celebrations include the historic Rang Panchami Ger procession, Ahilya Utsav, Ganesh Chaturthi, and Anant Chaturdashi floats.',
+    bestTime: 'October to March (pleasant weather ideal for heritage walks and night street food; winter brings crisp Garadu).',
     officialUrl: 'https://indore.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Indore+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'जिला प्रशासन इंदौर (indore.nic.in)', url: 'https://indore.nic.in' },
-      { label: 'मध्य प्रदेश पर्यटन बोर्ड (mptourism.com)', url: 'https://www.mptourism.com' }
+      { label: 'Indore District Administration (indore.nic.in)', url: 'https://indore.nic.in' },
+      { label: 'MP Tourism Board (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'सिटी बस/इंटरसिटी बस किराया और दैनिक फ्लाइट शेड्यूल समय के साथ बदलते हैं — यात्रा से पहले आधिकारिक पोर्टल पर वेरिफाई करना बाकी है।'
+    verifyNotes: 'City/intercity bus fares and daily flight schedules change seasonally — pending verification on official portals before travel.'
   },
   {
     id: 'bhopal',
-    nameHi: 'भोपाल',
+    nameHi: 'Bhopal',
     nameEn: 'Bhopal',
-    tagline: 'झीलों की नगरी और मध्य प्रदेश की राजधानी',
-    region: 'मध्य भाग (विंध्य एवं मालवा के बीच)',
+    tagline: 'City of Lakes & Capital of Madhya Pradesh',
+    region: 'Central Madhya Pradesh (Vindhya–Malwa Transition)',
     color: 'linear-gradient(135deg, #0E7C66, #1B365D)',
     icon: '🏞️',
     mapCoords: { x: 265, y: 215 },
-    shortDesc: 'बड़ा तालाब (भोजताल), ट्राइबल म्यूज़ियम, वन विहार और विरासत व आधुनिकता के सुंदर मेल के लिए मशहूर।',
-    locationInMp: 'भोपाल मध्य प्रदेश के मध्य भाग में स्थित राज्य की राजधानी और प्रमुख प्रशासनिक व शैक्षणिक केंद्र है। इसके पास सांची और भीमबेटका जैसे यूनेस्को विश्व धरोहर स्थल हैं।',
+    shortDesc: 'Celebrated for Upper Lake (Bhojtal), MP Tribal Museum, Van Vihar, and UNESCO-listed Sanchi & Bhimbetka nearby.',
+    locationInMp: 'Located in central Madhya Pradesh, Bhopal is the state capital and an administrative, cultural, and educational hub near Sanchi and Bhimbetka.',
     howToReach: {
-      train: 'भोपाल जंक्शन (BPL) और रानी कमलापति रेलवे स्टेशन (RKMP) प्रमुख रेल केंद्र हैं, जहाँ से देश के लगभग हर हिस्से के लिए सुपरफास्ट ट्रेनें उपलब्ध हैं।',
-      busRoad: 'भोपाल इंदौर (~186 किमी), सागर, होशंगाबाद (नर्मदापुरम), विदिशा और रायसेन से राष्ट्रीय व राज्य राजमार्गों द्वारा जुड़ा है। ISBT व नादरा बस स्टैंड से नियमित बसें चलती हैं। (ताज़ा बस समय वेरिफाई करना बाकी है।)',
-      airport: 'राजा भोज हवाई अड्डा (BHO) शहर से जुड़ा प्रमुख एयरपोर्ट है, जहाँ से दिल्ली, मुंबई, अहमदाबाद, रायपुर आदि के लिए उड़ानें मिलती हैं।'
+      train: 'Bhopal Junction (BPL) and Rani Kamalapati Railway Station (RKMP) connect to major destinations nationwide with Vande Bharat, Shatabdi, and express trains.',
+      busRoad: 'Connected via national and state highways to Indore (~186 km), Sagar, Narmadapuram, Vidisha, and Raisen from ISBT and Nadra bus terminals (live bus timings pending verification).',
+      airport: 'Raja Bhoj Airport (BHO) connects Bhopal with Delhi, Mumbai, Ahmedabad, Raipur, and major domestic hubs.'
     },
     famousPlaces: [
-      'बड़ा तालाब / भोजताल (Upper Lake)',
-      'मध्य प्रदेश जनजातीय संग्रहालय (MP Tribal Museum)',
-      'राज्य संग्रहालय (State Museum, Shyamla Hills)',
-      'वन विहार राष्ट्रीय उद्यान (Van Vihar)',
-      'ताज-उल-मसाजिद व शौकत महल',
-      'भीमबेटका व सांची स्तूप (नज़दीकी धरोहर स्थल)'
+      'Upper Lake / Bhojtal',
+      'Madhya Pradesh Tribal Museum',
+      'State Museum (Shyamla Hills)',
+      'Van Vihar National Park',
+      'Taj-ul-Masajid & Shaukat Mahal',
+      'Bhimbetka & Sanchi Stupa (nearby UNESCO sites)'
     ],
     famousFood: [
-      'भोपाली पोहा-जलेबी और सुलेमानी चाय',
-      'बाफला-दाल और स्थानीय चाट',
-      'भोपाली गोश्त कोरमा, बिरयानी व सीख कबाब (पुराने भोपाल में प्रसिद्ध)'
+      'Bhopali Poha-Jalebi & Sulemani Chai',
+      'Bafla-Dal & Local Chaat',
+      'Bhopali Gosht Korma, Biryani & Seekh Kebabs (Old Bhopal)'
     ],
-    cultureAndFestivals: 'भोपाल में नवाबी तहज़ीब और मध्य भारतीय लोक संस्कृति का अनूठा संगम दिखता है। लोकरंग उत्सव (गणतंत्र दिवस के आसपास), इज्तिमा और सांस्कृतिक नाट्य-कला कार्यक्रम (भारत भवन) यहाँ की खास पहचान हैं।',
-    bestTime: 'अक्टूबर से मार्च (झीलों के किनारे घूमने, वन विहार और सांची-भीमबेटका की यात्रा के लिए श्रेष्ठ समय)।',
+    cultureAndFestivals: 'Blends Nawabi heritage with central Indian folk traditions. Highlights include Lokrang Festival (January), Ijtima, and Bharat Bhavan theatre and arts.',
+    bestTime: 'October to March (comfortable weather for lakeside walks, Van Vihar, and excursions to Sanchi and Bhimbetka).',
     officialUrl: 'https://bhopal.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Bhopal+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'भोपाल ज़िला पोर्टल (bhopal.nic.in)', url: 'https://bhopal.nic.in' },
-      { label: 'मध्य प्रदेश जनजातीय संग्रहालय (mptribalmuseum.com)', url: 'https://mptribalmuseum.com' },
+      { label: 'Bhopal District Portal (bhopal.nic.in)', url: 'https://bhopal.nic.in' },
+      { label: 'MP Tribal Museum (mptribalmuseum.com)', url: 'https://mptribalmuseum.com' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'अंतरराज्यीय बसों के ताज़ा समय व स्थानीय सिटी बस मार्ग यात्रा से पहले वेरिफाई करना बाकी है।'
+    verifyNotes: 'Live intercity bus timings and city bus route updates are pending verification before travel.'
   },
   {
     id: 'gwalior',
-    nameHi: 'ग्वालियर',
+    nameHi: 'Gwalior',
     nameEn: 'Gwalior',
-    tagline: 'शाही किले, संगीत घराने और वीरता की ऐतिहासिक भूमि',
-    region: 'उत्तरी मध्य प्रदेश (ग्वालियर-चंबल क्षेत्र)',
+    tagline: 'Royal Forts, Classical Music Gharana & Historic Heritage',
+    region: 'Northern Madhya Pradesh (Gwalior–Chambal)',
     color: 'linear-gradient(135deg, #1B365D, #3A6096)',
     icon: '🏰',
     mapCoords: { x: 280, y: 80 },
-    shortDesc: 'भव्य ग्वालियर किला, जय विलास पैलेस, गुजरी महल संग्रहालय और विश्व प्रसिद्ध तानसेन संगीत समारोह का शहर।',
-    locationInMp: 'ग्वालियर मध्य प्रदेश के उत्तरी भाग में स्थित है, जो दिल्ली और आगरा से अपेक्षाकृत नज़दीक है।',
+    shortDesc: 'Home to the monumental Gwalior Fort, Jai Vilas Palace, Gujari Mahal Museum, and the Tansen Music Festival.',
+    locationInMp: 'Situated in northern Madhya Pradesh, offering convenient connectivity from Agra and New Delhi.',
     howToReach: {
-      train: 'ग्वालियर जंक्शन (GWL) दिल्ली-भोपाल-मुंबई मुख्य रेल मार्ग पर स्थित है; वंदे भारत, शताब्दी और कई एक्सप्रेस ट्रेनें यहाँ रुकती हैं।',
-      busRoad: 'NH-44 के ज़रिए आगरा, झांसी, शिवपुरी और भिंड-मुरैना से ग्वालियर बेहतरीन सड़क मार्ग से जुड़ा है। (ताज़ा बस किराया व समय वेरिफाई करना बाकी है।)',
-      airport: 'ग्वालियर एयरपोर्ट / राजमाता विजयाराजे सिंधिया टर्मिनल (GWL) शहर के पास स्थित है।'
+      train: 'Gwalior Junction (GWL) sits on the Delhi–Bhopal–Mumbai trunk line with Vande Bharat, Shatabdi, and express rail links.',
+      busRoad: 'Linked via NH-44 to Agra, Jhansi, Shivpuri, Bhind, and Morena (live bus fares and schedules pending verification).',
+      airport: 'Rajmata Vijayaraje Scindia Air Terminal / Gwalior Airport (GWL) lies close to the city.'
     },
     famousPlaces: [
-      'ग्वालियर किला (Gwalior Fort — मान मंदिर, तेली का मंदिर, सास-बहू मंदिर)',
-      'जय विलास पैलेस व सिंधिया संग्रहालय (Jai Vilas Palace)',
-      'गुजरी महल पुरातत्व संग्रहालय (Gujari Mahal Museum)',
-      'तानसेन का मकबरा (Tomb of Tansen)',
-      'सूर्य मंदिर (Sun Temple)'
+      'Gwalior Fort (Man Mandir, Teli ka Mandir, Sas-Bahu Temples)',
+      'Jai Vilas Palace & Scindia Museum',
+      'Gujari Mahal Archaeological Museum',
+      'Tomb of Tansen',
+      'Sun Temple, Morar'
     ],
     famousFood: [
-      'ग्वालियर बेडई-कचौरी और पोहा',
-      'मावा जलेबी व गजक (सर्दियों में)',
-      'भुट्टे का कीस और बोर के लड्डू'
+      'Gwalior Bedai-Kachori & Poha',
+      'Mawa Jalebi & Winter Gajak',
+      'Bhutte ka Kees & Boondi Laddu'
     ],
-    cultureAndFestivals: 'भारतीय शास्त्रीय संगीत का सबसे पुराना “ग्वालियर घराना” यहीं से जुड़ा है। दिसंबर में होने वाला प्रतिष्ठित तानसेन संगीत समारोह (Tansen Music Festival) और जनवरी-फरवरी का ग्वालियर व्यापार मेला (Gwalior Trade Fair) अत्यंत लोकप्रिय हैं।',
-    bestTime: 'अक्टूबर से मार्च (किला देखने और दिसंबर के तानसेन समारोह का आनंद लेने के लिए बेहतरीन मौसम)।',
+    cultureAndFestivals: 'Birthplace of the historic Gwalior Gharana of Hindustani classical music. December’s Tansen Samaroh and January–February’s Gwalior Trade Fair are landmark cultural events.',
+    bestTime: 'October to March (ideal for fort exploration and the December Tansen Music Festival).',
     officialUrl: 'https://gwalior.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Gwalior+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'ग्वालियर ज़िला पोर्टल (gwalior.nic.in)', url: 'https://gwalior.nic.in' },
+      { label: 'Gwalior District Portal (gwalior.nic.in)', url: 'https://gwalior.nic.in' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'ताज़ा फ्लाइट उपलब्धता और किला लाइट एंड साउंड शो का वर्तमान समय यात्रा से पहले वेरिफाई करना बाकी है।'
+    verifyNotes: 'Current flight schedules and Gwalior Fort Light & Sound Show timings are pending verification before travel.'
   },
   {
     id: 'jabalpur',
-    nameHi: 'जबलपुर',
+    nameHi: 'Jabalpur',
     nameEn: 'Jabalpur',
-    tagline: 'संस्कारधानी, संगमरमर की चट्टानें और नर्मदा का पावन तट',
-    region: 'महाकोशल क्षेत्र (मध्य-पूर्वी म.प्र.)',
+    tagline: 'Sanskardhani, Marble Rocks & Sacred Narmada Ghats',
+    region: 'Mahakoshal Region (East-Central MP)',
     color: 'linear-gradient(135deg, #0A6351, #199473)',
     icon: '🌊',
     mapCoords: { x: 400, y: 245 },
-    shortDesc: 'भेड़ाघाट की सफेद संगमरमरी चट्टानें, धुआंधार जलप्रपात, मदन महल किला और कान्हा-बांधवगढ़ का प्रवेश द्वार।',
-    locationInMp: 'जबलपुर मध्य प्रदेश के महाकोशल क्षेत्र में नर्मदा नदी के किनारे स्थित है। यह राज्य का प्रमुख न्यायिक केंद्र (MP High Court) और पर्यटन प्रवेश द्वार है।',
+    shortDesc: 'Known for Bhedaghat Marble Rocks, Dhuandhar Falls, Madan Mahal Fort, and gateway access to Kanha & Bandhavgarh.',
+    locationInMp: 'Set beside the Narmada River in the Mahakoshal region, Jabalpur hosts the MP High Court and serves as the prime wildlife gateway.',
     howToReach: {
-      train: 'जबलपुर जंक्शन (JBP) पश्चिम मध्य रेलवे का मुख्यालय है, जो मुंबई, दिल्ली, कोलकाता, भोपाल और इंदौर से अच्छी तरह जुड़ा है।',
-      busRoad: 'जबलपुर NH-30 व NH-34 से जुड़ा है। भोपाल, नागपुर, रीवा, सागर और कान्हा/बांधवगढ़ के लिए बसें व कैब मिलती हैं। (ताज़ा बस समय वेरिफाई करना बाकी है।)',
-      airport: 'जबलपुर हवाई अड्डा / डुमना एयरपोर्ट (JLR) मुख्य शहर से लगभग 15–20 किमी दूर है और दिल्ली, मुंबई, हैदराबाद आदि से जुड़ा है।'
+      train: 'Jabalpur Junction (JBP), headquarters of West Central Railway, connects well with Mumbai, Delhi, Kolkata, Bhopal, and Indore.',
+      busRoad: 'Linked via NH-30 and NH-34 with buses and cabs to Bhopal, Nagpur, Rewa, Sagar, Kanha, and Bandhavgarh (timings pending verification).',
+      airport: 'Jabalpur Airport / Dumna Airport (JLR) sits ~15–20 km from the city centre with flights to Delhi, Mumbai, and Hyderabad.'
     },
     famousPlaces: [
-      'भेड़ाघाट संगमरमर की चट्टानें (Marble Rocks, Bhedaghat)',
-      'धुआंधार जलप्रपात (Dhuandhar Falls)',
-      'ग्वारीघाट व तिलवारा घाट (नर्मदा आरती)',
-      'मदन महल किला व बैलेंसिंग रॉक',
-      'चौसठ योगिनी मंदिर, भेड़ाघाट'
+      'Bhedaghat Marble Rocks',
+      'Dhuandhar Falls',
+      'Gwarighat & Tilwara Ghat (Narmada Aarti)',
+      'Madan Mahal Fort & Balancing Rock',
+      'Chausath Yogini Temple, Bhedaghat'
     ],
     famousFood: [
-      'खोया रबड़ी और स्थानीय मलाई पेड़ा',
-      'दाल-बाफला व भुट्टे का कीस',
-      'भेड़ाघाट व सदर बाज़ार के स्थानीय चाट-स्नैक्स'
+      'Khoya Rabri & Local Malai Peda',
+      'Dal-Bafla & Bhutte ka Kees',
+      'Sadar Bazaar & Bhedaghat Chaat Snacks'
     ],
-    cultureAndFestivals: 'आचार्य विनोबा भावे द्वारा “संस्कारधानी” कहे जाने वाले जबलपुर में नर्मदा जयंती पर भव्य महाआरती, दशहरा (भव्य दुर्गा पूजा पंडाल व जुलूस) और मकर संक्रांति का विशेष महत्व है।',
-    bestTime: 'अक्टूबर से मार्च (धुआंधार जलप्रपात, बोटिंग और कान्हा/बांधवगढ़ सफारी के लिए सबसे उत्तम समय)।',
+    cultureAndFestivals: 'Called “Sanskardhani” by Acharya Vinoba Bhave, Jabalpur celebrates Narmada Jayanti Maha-Aarti, grand Dussehra pandals, and Makar Sankranti fairs.',
+    bestTime: 'October to March (best season for Dhuandhar Falls, boating at Bhedaghat, and Kanha/Bandhavgarh safaris).',
     officialUrl: 'https://jabalpur.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Jabalpur+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'जबलपुर ज़िला पोर्टल (jabalpur.nic.in)', url: 'https://jabalpur.nic.in' },
+      { label: 'Jabalpur District Portal (jabalpur.nic.in)', url: 'https://jabalpur.nic.in' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'भेड़ाघाट बोटिंग/केबल कार शुल्क और ताज़ा फ्लाइट शेड्यूल यात्रा से पहले वेरिफाई करना बाकी है।'
+    verifyNotes: 'Bhedaghat boat/cable car fees and latest flight schedules are pending verification before travel.'
   },
   {
     id: 'ujjain',
-    nameHi: 'उज्जैन',
+    nameHi: 'Ujjain',
     nameEn: 'Ujjain',
-    tagline: 'महाकाल की नगरी, शिप्रा तट और सप्तपुरियों में से एक',
-    region: 'पश्चिमी मालवा',
+    tagline: 'City of Mahakaleshwar, Shipra Ghats & Sacred Heritage',
+    region: 'Western Malwa',
     color: 'linear-gradient(135deg, #B54715, #8E2A0B)',
     icon: '🛕',
     mapCoords: { x: 170, y: 205 },
-    shortDesc: 'श्री महाकालेश्वर ज्योतिर्लिंग, महाकाल लोक कॉरिडोर, काल भैरव मंदिर और सिंहस्थ कुंभ की पावन धरती।',
-    locationInMp: 'उज्जैन पश्चिमी मध्य प्रदेश में पवित्र शिप्रा नदी के किनारे, इंदौर से मात्र लगभग 55 किमी उत्तर में स्थित है।',
+    shortDesc: 'Sacred home to Shri Mahakaleshwar Jyotirlinga, Mahakal Lok Corridor, Kal Bhairav Temple, and Simhastha Kumbh.',
+    locationInMp: 'Located on the eastern bank of the Shipra River in western MP, ~55 km north of Indore.',
     howToReach: {
-      train: 'उज्जैन जंक्शन (UJN) एक बड़ा रेलवे जंक्शन है, जहाँ से इंदौर, भोपाल, दिल्ली, मुंबई, अहमदाबाद और जयपुर के लिए सीधी ट्रेनें मिलती हैं।',
-      busRoad: 'इंदौर (~55 किमी) और देवास (~35–40 किमी) से चार-लेन हाईवे द्वारा हर कुछ मिनट में बसें और टैक्सियाँ उपलब्ध हैं। (वर्तमान किराया वेरिफाई करना बाकी है।)',
-      airport: 'उज्जैन में स्वयं का वाणिज्यिक हवाई अड्डा नहीं है। सबसे नज़दीकी प्रमुख एयरपोर्ट देवी अहिल्याबाई होलकर एयरपोर्ट, इंदौर (IDR — लगभग 55 किमी) है।'
+      train: 'Ujjain Junction (UJN) is a major rail hub with direct trains to Indore, Bhopal, Delhi, Mumbai, Ahmedabad, and Jaipur.',
+      busRoad: 'Four-lane highways connect Ujjain to Indore (~55 km) and Dewas (~35–40 km) with frequent buses and taxis (fares pending verification).',
+      airport: 'No commercial airport in Ujjain; nearest major airport is Devi Ahilyabai Holkar Airport, Indore (IDR — ~55 km).'
     },
     famousPlaces: [
-      'श्री महाकालेश्वर ज्योतिर्लिंग व महाकाल लोक (Mahakaleshwar & Mahakal Lok)',
-      'राम घाट (शिप्रा नदी आरती)',
-      'काल भैरव मंदिर व हरसिद्धि मंदिर',
-      'सांदीपनि आश्रम व मंगलनाथ मंदिर',
-      'जंतर-मंतर वेधशाला (Vedh Shala)'
+      'Shri Mahakaleshwar Jyotirlinga & Mahakal Lok',
+      'Ram Ghat (Shipra River Aarti)',
+      'Kal Bhairav & Harsiddhi Temples',
+      'Sandipani Ashram & Mangalnath Temple',
+      'Jantar Mantar Observatory (Vedh Shala)'
     ],
     famousFood: [
-      'मालपुआ और बासुंदी / रबड़ी',
-      'पोहा-जलेबी व कचौरी',
-      'मालवी दाल-बाफला'
+      'Malpua & Basundi / Rabri',
+      'Poha-Jalebi & Kachori',
+      'Malwi Dal-Bafla'
     ],
-    cultureAndFestivals: 'उज्जैन आध्यात्मिक और ज्योतिषीय परंपरा का प्रमुख केंद्र है। महाशिवरात्रि, श्रावण मास के सोमवार (महाकाल सवारी), कार्तिक पूर्णिमा और हर 12 वर्ष में लगने वाला सिंहस्थ कुंभ मेला यहाँ की विश्व-प्रसिद्ध पहचान है।',
-    bestTime: 'अक्टूबर से फरवरी (सुहावने मौसम में मंदिर दर्शन और भस्म आरती में शामिल होने के लिए श्रेष्ठ; श्रावण और महाशिवरात्रि में भारी भीड़ रहती है)।',
+    cultureAndFestivals: 'An ancient seat of spirituality and astronomy. Celebrates Mahashivratri, Shravan Monday Sawari processions, Kartik Purnima, and the 12-yearly Simhastha Kumbh Mela.',
+    bestTime: 'October to February (pleasant weather for temple visits and Bhasma Aarti; expect heavy crowds during Shravan and Mahashivratri).',
     officialUrl: 'https://ujjain.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ujjain+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'उज्जैन ज़िला पोर्टल (ujjain.nic.in)', url: 'https://ujjain.nic.in' },
+      { label: 'Ujjain District Portal (ujjain.nic.in)', url: 'https://ujjain.nic.in' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'भस्म आरती ऑनलाइन बुकिंग स्लॉट व मंदिर दर्शन के ताज़ा नियम आधिकारिक मंदिर पोर्टल पर वेरिफाई करना बाकी है।'
+    verifyNotes: 'Bhasma Aarti online registration slots and darshan guidelines are pending verification on the official temple portal.'
   },
   {
     id: 'sagar',
-    nameHi: 'सागर',
+    nameHi: 'Sagar',
     nameEn: 'Sagar',
-    tagline: 'लाखा बंजारा झील, बुंदेलखंडी विरासत और नौरादेही का प्रवेश द्वार',
-    region: 'बुंदेलखंड क्षेत्र (उत्तर-मध्य म.प्र.)',
+    tagline: 'Lakha Banjara Lake, Bundelkhand Heritage & Nauradehi Gateway',
+    region: 'Bundelkhand Region (North-Central MP)',
     color: 'linear-gradient(135deg, #2B5B84, #1B365D)',
     icon: '🦢',
     mapCoords: { x: 335, y: 170 },
-    shortDesc: 'लाख सागर झील, ऐतिहासिक गढ़पहरा किला, गुप्तकालीन एरण स्थल और मध्य प्रदेश के सबसे बड़े नौरादेही अभयारण्य के लिए प्रसिद्ध।',
-    locationInMp: 'सागर मध्य प्रदेश के उत्तर-मध्य भाग (बुंदेलखंड अंचल) में स्थित है। डॉ. हरीसिंह गौर विश्वविद्यालय के कारण यह शिक्षा का भी प्रमुख केंद्र है।',
+    shortDesc: 'Known for Sagar Lake, historic Garhpehra Fort, Gupta-era Eran ruins, and MP’s largest wildlife sanctuary at Nauradehi.',
+    locationInMp: 'Positioned in north-central MP (Bundelkhand), Sagar is also a major university town anchored by Dr. Harisingh Gour University.',
     howToReach: {
-      train: 'सागर रेलवे स्टेशन (SGO — पश्चिम मध्य रेलवे) नई दिल्ली, भोपाल, जबलपुर, ग्वालियर, कानपुर और वाराणसी से रेल मार्ग द्वारा जुड़ा है।',
-      busRoad: 'NH-44 व NH-934 से जुड़ा होने के कारण भोपाल, जबलपुर, झांसी और ग्वालियर से नियमित बसें व टैक्सी सुविधा उपलब्ध है। (ताज़ा बस समय वेरिफाई करना बाकी है।)',
-      airport: 'सागर में वाणिज्यिक हवाई अड्डा नहीं है। निकटतम प्रमुख एयरपोर्ट जबलपुर डुमना एयरपोर्ट (~170–180 किमी) और राजा भोज एयरपोर्ट, भोपाल (~200 किमी) हैं।'
+      train: 'Saugor Railway Station (SGO, West Central Railway) links Sagar to New Delhi, Bhopal, Jabalpur, Gwalior, Kanpur, and Varanasi.',
+      busRoad: 'Connected via NH-44 and NH-934 with regular buses and taxis to Bhopal, Jabalpur, Jhansi, and Gwalior (schedules pending verification).',
+      airport: 'No commercial airport in Sagar; nearest airports are Jabalpur (~170–180 km) and Bhopal (~200 km).'
     },
     famousPlaces: [
-      'लाख सागर / सागर झील (Sagar Lake)',
-      'गढ़पहरा किला (Garhpehra Fort)',
-      'नौरादेही वन्यजीव अभयारण्य (Nauradehi Wildlife Sanctuary)',
-      'एरण पुरातत्व स्थल (Eran — गुप्तकालीन स्तंभ व मंदिर)',
-      'अटल पार्क व जॉगर्स पार्क'
+      'Lakh Sagar / Lakha Banjara Lake',
+      'Garhpehra Fort',
+      'Nauradehi Wildlife Sanctuary',
+      'Eran Archaeological Site (Gupta pillars & temples)',
+      'Atal Park & Joggers Park'
     ],
     famousFood: [
-      'पारंपरिक बुंदेलखंडी भोजन (गेहूं-ज्वार की रोटी, दाल-बाफला)',
-      'स्थानीय पोहा-जलेबी व चाट',
-      'मावा से बनी पारंपरिक मिठाइयाँ'
+      'Traditional Bundelkhandi Meals (Wheat-Jowar Roti, Dal-Bafla)',
+      'Local Poha-Jalebi & Chaat',
+      'Traditional Mawa Sweets'
     ],
-    cultureAndFestivals: 'सागर में बुंदेलखंडी लोक संस्कृति, लोकगीत और पारंपरिक मेले प्रमुख हैं। दीपावली, मकर संक्रांति, होली और दशहरा के साथ मंदिरों व ऐतिहासिक स्थलों पर स्थानीय मेले लगते हैं।',
-    bestTime: 'अक्टूबर से मार्च (झील, गढ़पहरा और नौरादेही सफारी की सैर के लिए आरामदायक मौसम)।',
+    cultureAndFestivals: 'Celebrates Bundelkhandi folk music, seasonal temple fairs, Diwali, Makar Sankranti, Holi, and Dussehra traditions.',
+    bestTime: 'October to March (comfortable conditions for lakes, Garhpehra Fort, and Nauradehi safaris).',
     officialUrl: 'https://sagar.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sagar+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'सागर ज़िला प्रशासन (sagar.nic.in)', url: 'https://sagar.nic.in' },
+      { label: 'Sagar District Administration (sagar.nic.in)', url: 'https://sagar.nic.in' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'नौरादेही अभयारण्य के वर्तमान सफारी शुल्क व प्रवेश समय वन विभाग/आधिकारिक पोर्टल पर वेरिफाई करना बाकी है।'
+    verifyNotes: 'Current Nauradehi Wildlife Sanctuary safari fees and entry timings are pending verification with Forest Department.'
   },
   {
     id: 'rewa',
-    nameHi: 'रीवा',
+    nameHi: 'Rewa',
     nameEn: 'Rewa',
-    tagline: 'सफेद बाघ की जन्मभूमि और विशाल जलप्रपातों की धरती',
-    region: 'बघेलखंड / विंध्य क्षेत्र (उत्तर-पूर्वी म.प्र.)',
+    tagline: 'Land of the White Tiger & Majestic Waterfalls',
+    region: 'Baghelkhand / Vindhya Region (North-Eastern MP)',
     color: 'linear-gradient(135deg, #D99B00, #B54715)',
     icon: '🐅',
     mapCoords: { x: 485, y: 155 },
-    shortDesc: 'मुकुंदपुर व्हाइट टाइगर सफारी, बहुती, केवटी व चचाई जैसे भव्य झरने और देउर कोठार के प्राचीन बौद्ध स्तूप।',
-    locationInMp: 'रीवा मध्य प्रदेश के उत्तर-पूर्वी भाग (बघेलखंड अंचल) में स्थित है। ऐतिहासिक रूप से यह पहले सफेद बाघ “मोहन” की भूमि के रूप में विश्व प्रसिद्ध है।',
+    shortDesc: 'Home to Mukundpur White Tiger Safari, Bahuti, Keoti & Chachai waterfalls, and Mauryan-era Deur Kothar stupas.',
+    locationInMp: 'Located in northeastern MP’s Baghelkhand region, historically famous as the land of the world’s first documented white tiger, “Mohan”.',
     howToReach: {
-      train: 'रीवा रेलवे स्टेशन (REWA) सतना जंक्शन के रास्ते नई दिल्ली, भोपाल, जबलपुर, मुंबई और इंदौर से कई एक्सप्रेस व सुपरफास्ट ट्रेनों द्वारा जुड़ा है।',
-      busRoad: 'NH-30 व NH-135 पर स्थित होने से सतना, प्रयागराज, वाराणसी और जबलपुर से नियमित बसें व टैक्सी चलती हैं। (ताज़ा बस किराया वेरिफाई करना बाकी है।)',
-      airport: 'रीवा एयरपोर्ट (चोरहटा) पर आधारभूत सुविधाएं मौजूद हैं, लेकिन नियमित वाणिज्यिक उड़ानों का शेड्यूल बदलता रहता है (ताज़ा फ्लाइट्स वेरिफाई करना बाकी है)। निकटतम बड़े एयरपोर्ट प्रयागराज (~130 किमी) और खजुराहो (~125–140 किमी) हैं।'
+      train: 'Rewa Railway Station (REWA) connects via Satna Junction to New Delhi, Bhopal, Jabalpur, Mumbai, and Indore.',
+      busRoad: 'Positioned on NH-30 and NH-135 with buses and taxis from Satna, Prayagraj, Varanasi, and Jabalpur (fares pending verification).',
+      airport: 'Rewa (Chorhata) airstrip exists with changing commercial flight operations (pending verification); nearest major airports are Prayagraj (~130 km) and Khajuraho (~125–140 km).'
     },
     famousPlaces: [
-      'मुकुंदपुर व्हाइट टाइगर सफारी व चिड़ियाघर (सतना-रीवा सीमा)',
-      'बहुती जलप्रपात, केवटी, चचाई व पुरवा जलप्रपात',
-      'देउर कोठार बौद्ध स्तूप (मौर्य कालीन स्थल)',
-      'रीवा किला व वेंकट भवन (बघेल राजवंश विरासत)',
-      'भैरव बाबा मंदिर (एक चट्टान से बनी विशाल लेटी हुई प्रतिमा)'
+      'Mukundpur White Tiger Safari & Zoo (Satna–Rewa border)',
+      'Bahuti, Keoti, Chachai & Purwa Waterfalls',
+      'Deur Kothar Buddhist Stupas (Mauryan site)',
+      'Rewa Fort & Venkat Bhawan',
+      'Bhairav Baba Monolithic Statue'
     ],
     famousFood: [
-      'पारंपरिक बघेलखंडी भोजन और दाल-बाटी',
-      'गुड़ आधारित स्थानीय मिठाइयाँ व दूध से बने पकवान',
-      'स्थानीय कचौरी, समोसा व पोहा'
+      'Traditional Baghelkhandi Cuisine & Dal-Bati',
+      'Jaggery Sweets & Milk-based Delicacies',
+      'Local Kachori, Samosa & Poha'
     ],
-    cultureAndFestivals: 'बघेलखंड की लोक परंपरा में “दादरा” और “बिरहा” लोकगीत, लोकरंजन सांस्कृतिक कार्यक्रम और नवरात्रि, दीपावली, महाशिवरात्रि व मकर संक्रांति का भव्य आयोजन शामिल है।',
-    bestTime: 'जुलाई से मार्च (झरनों के पूरे वेग को देखने के लिए मानसून के बाद अगस्त–अक्टूबर और सफारी व भ्रमण के लिए अक्टूबर–मार्च श्रेष्ठ है)।',
+    cultureAndFestivals: 'Celebrates Bagheli Dadra and Birha folk music, Lokranjan cultural programs, Navratri, Diwali, Mahashivratri, and Makar Sankranti.',
+    bestTime: 'July to March (August–October for full waterfall flow; October–March for safaris and sightseeing).',
     officialUrl: 'https://rewa.nic.in',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rewa+Madhya+Pradesh',
-    lastUpdated: '6 दिसंबर 2026',
+    lastUpdated: 'December 6, 2026',
     sources: [
-      { label: 'रीवा ज़िला प्रशासन (rewa.nic.in)', url: 'https://rewa.nic.in' },
+      { label: 'Rewa District Administration (rewa.nic.in)', url: 'https://rewa.nic.in' },
       { label: 'MP Tourism (mptourism.com)', url: 'https://www.mptourism.com' }
     ],
-    verifyNotes: 'रीवा (चोरहटा) एयरपोर्ट की वर्तमान सक्रिय वाणिज्यिक उड़ानें व मुकुंदपुर सफारी की ताज़ा टिकट दरें वेरिफाई करना बाकी है।'
+    verifyNotes: 'Current active commercial flights at Rewa Airport and Mukundpur Safari ticket rates are pending verification.'
   }
 ];
-

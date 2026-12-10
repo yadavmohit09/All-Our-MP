@@ -1,11 +1,13 @@
 {
   "name": "apna-madhya-pradesh",
   "version": "1.0.0",
-  "description": "Apna Madhya Pradesh — 55 districts guide, attractions, stays, dining, education, hospitals, road damage reporting, and Supabase cloud sync.",
+  "description": "Apna Madhya Pradesh — English-first guide to 55 MP districts, attractions, stays, dining, education, hospitals, road reports, and Supabase auth/database.",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "node backend/server.js"
+    "dev": "node backend/server.js",
+    "build:vercel": "node scripts/build-vercel-config.js",
+    "test": "node tests/verify.js"
   },
   "engines": {
     "node": ">=18"
