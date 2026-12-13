@@ -19,9 +19,36 @@ create table if not exists public.road_reports (
   created_at timestamptz not null default now()
 );
 
--- Safely add user_id if migrating from an earlier schema version
+-- Safely add user_id & data integrity constraints if migrating from an earlier schema version
 alter table public.road_reports
   add column if not exists user_id uuid references auth.users(id) on delete set null;
+
+alter table public.road_reports
+  drop constraint if exists road_reports_description_len_chk;
+alter table public.road_reports
+  add constraint road_reports_description_len_chk
+  check (char_length(trim(description)) between 1 and 2000) not valid;
+
+alter table public.road_reports
+  drop constraint if exists road_reports_photo_data_url_chk;
+alter table public.road_reports
+  add constraint road_reports_photo_data_url_chk
+  check (
+    photo_data_url = ''
+    or (
+      char_length(photo_data_url) <= 450000
+      and photo_data_url ~* '^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$'
+    )
+  ) not valid;
+
+alter table public.road_reports
+  drop constraint if exists road_reports_pin_coords_chk;
+alter table public.road_reports
+  add constraint road_reports_pin_coords_chk
+  check (
+    (pin_lat is null or (pin_lat between -90 and 90))
+    and (pin_lng is null or (pin_lng between -180 and 180))
+  ) not valid;
 
 alter table public.road_reports enable row level security;
 
@@ -38,8 +65,17 @@ create policy "Public can submit road reports"
   for insert
   to anon, authenticated
   with check (
-    char_length(trim(description)) > 0
-    and char_length(district_slug) > 0
+    char_length(trim(description)) between 1 and 2000
+    and char_length(district_slug) between 1 and 100
+    and (
+      photo_data_url = ''
+      or (
+        char_length(photo_data_url) <= 450000
+        and photo_data_url ~* '^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$'
+      )
+    )
+    and (pin_lat is null or (pin_lat between -90 and 90))
+    and (pin_lng is null or (pin_lng between -180 and 180))
     and (user_id is null or auth.uid() = user_id)
   );
 
@@ -67,6 +103,12 @@ create table if not exists public.feedback_entries (
 alter table public.feedback_entries
   add column if not exists user_id uuid references auth.users(id) on delete set null;
 
+alter table public.feedback_entries
+  drop constraint if exists feedback_entries_comments_len_chk;
+alter table public.feedback_entries
+  add constraint feedback_entries_comments_len_chk
+  check (char_length(coalesce(comments, '')) <= 2000) not valid;
+
 alter table public.feedback_entries enable row level security;
 
 drop policy if exists "Public can read feedback entries" on public.feedback_entries;
@@ -83,6 +125,7 @@ create policy "Public can submit feedback entries"
   to anon, authenticated
   with check (
     rating between 1 and 5
+    and char_length(coalesce(comments, '')) <= 2000
     and (user_id is null or auth.uid() = user_id)
   );
 
@@ -106,6 +149,12 @@ create table if not exists public.user_favorites (
   unique (user_id, item_id)
 );
 
+alter table public.user_favorites
+  drop constraint if exists user_favorites_route_chk;
+alter table public.user_favorites
+  add constraint user_favorites_route_chk
+  check (route ~ '^#[a-zA-Z0-9/_=?&-]*$') not valid;
+
 alter table public.user_favorites enable row level security;
 
 drop policy if exists "Users can read own favorites" on public.user_favorites;
@@ -120,7 +169,12 @@ create policy "Users can insert own favorites"
   on public.user_favorites
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check (
+    auth.uid() = user_id
+    and char_length(item_id) between 1 and 200
+    and char_length(title) between 1 and 300
+    and route ~ '^#[a-zA-Z0-9/_=?&-]*$'
+  );
 
 drop policy if exists "Users can delete own favorites" on public.user_favorites;
 create policy "Users can delete own favorites"

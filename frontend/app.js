@@ -151,7 +151,8 @@
   function loadRoadReports() {
     try {
       const raw = localStorage.getItem(ROAD_REPORTS_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.map(normalizeRoadReport) : [];
     } catch (e) {
       return [];
     }
@@ -278,20 +279,20 @@
         const roadRows = results[0] || [];
         const fbRows = results[1] || [];
         state.roadReports = roadRows.map(function (row) {
-          return {
+          return normalizeRoadReport({
             id: row.id,
-            photoDataUrl: row.photo_data_url || '',
+            photoDataUrl: row.photo_data_url,
             districtSlug: row.district_slug,
             districtName: row.district_name,
-            manualAddress: row.manual_address || '',
-            pinLat: typeof row.pin_lat === 'number' ? row.pin_lat : 22.7196,
-            pinLng: typeof row.pin_lng === 'number' ? row.pin_lng : 75.8577,
-            pinPlaced: Boolean(row.pin_placed),
+            manualAddress: row.manual_address,
+            pinLat: row.pin_lat,
+            pinLng: row.pin_lng,
+            pinPlaced: row.pin_placed,
             issueType: row.issue_type,
             description: row.description,
-            reporterName: row.reporter_name || '',
-            date: row.date_label || ''
-          };
+            reporterName: row.reporter_name,
+            date: row.date_label
+          });
         });
         saveRoadReports();
         state.feedbackHistory = fbRows.map(function (row) {
@@ -378,13 +379,17 @@
     };
     const client = getSupabaseClient();
     const req = client
-      ? client.from('feedback_entries').insert([row]).then(function (r) {
+      ? client.from('feedback_entries').insert([row]).select('id').then(function (r) {
           if (r.error) throw r.error;
           return r.data;
         })
       : sbRestFetch('feedback_entries', 'POST', row);
     return req
-      .then(function () {
+      .then(function (data) {
+        if (Array.isArray(data) && data[0] && data[0].id != null) {
+          entry.id = data[0].id;
+          saveFeedbackHistory();
+        }
         state.supabaseStatus = 'connected';
         showToast('Feedback synced to Supabase cloud');
         return true;
@@ -426,7 +431,7 @@
             type: row.item_type,
             title: row.title,
             subtitle: row.subtitle || '',
-            route: row.route || '#home'
+            route: safeHashRoute(row.route)
           };
         });
         state.favorites = Object.keys(mergedMap).map(function (k) { return mergedMap[k]; });
@@ -782,7 +787,11 @@
   function loadFavorites() {
     try {
       const raw = localStorage.getItem(FAV_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(function (item) {
+        return Object.assign({}, item, { route: safeHashRoute(item && item.route) });
+      });
     } catch (e) {
       return [];
     }
@@ -852,6 +861,109 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function safeExternalUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+      return '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function safeHashRoute(route) {
+    if (typeof route !== 'string') return '#home';
+    const trimmed = route.trim();
+    return /^#[a-zA-Z0-9/_=?&-]*$/.test(trimmed) ? trimmed : '#home';
+  }
+
+  function safeImageDataUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    return /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed) ? trimmed : '';
+  }
+
+  function safeCoord(value, fallback, minVal, maxVal) {
+    const num = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    if (typeof minVal === 'number' && num < minVal) return fallback;
+    if (typeof maxVal === 'number' && num > maxVal) return fallback;
+    return num;
+  }
+
+  function normalizeRoadReport(row) {
+    const item = row && typeof row === 'object' ? row : {};
+    return {
+      id: String(item.id || generateUniqueId('road')),
+      photoDataUrl: safeImageDataUrl(item.photoDataUrl),
+      districtSlug: String(item.districtSlug || 'indore'),
+      districtName: String(item.districtName || 'Indore District'),
+      manualAddress: String(item.manualAddress || ''),
+      pinLat: safeCoord(item.pinLat, 22.7196, -90, 90),
+      pinLng: safeCoord(item.pinLng, 75.8577, -180, 180),
+      pinPlaced: Boolean(item.pinPlaced),
+      issueType: String(item.issueType || 'Road Issue'),
+      description: String(item.description || ''),
+      reporterName: String(item.reporterName || ''),
+      date: String(item.date || '')
+    };
+  }
+
+  function findByDataAttr(root, attrName, value) {
+    const scope = root || document;
+    if (!scope || typeof scope.querySelectorAll !== 'function') return null;
+    const expected = String(value);
+    const list = scope.querySelectorAll('[' + attrName + ']');
+    for (let i = 0; i < list.length; i += 1) {
+      if (list[i].getAttribute(attrName) === expected) return list[i];
+    }
+    return null;
+  }
+
+  function generateUniqueId(prefix) {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return prefix + '-' + crypto.randomUUID();
+    }
+    return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function deleteOwnedRowFromSupabase(table, rowId) {
+    const client = getSupabaseClient();
+    if (!client || !state.supabaseUser || rowId == null || rowId === '') return Promise.resolve(false);
+    return client
+      .from(table)
+      .delete()
+      .eq('id', rowId)
+      .eq('user_id', state.supabaseUser.id)
+      .then(function (r) {
+        return !(r && r.error);
+      })
+      .catch(function () {
+        return false;
+      });
+  }
+
+  function clearOwnedFavoritesFromSupabase() {
+    const client = getSupabaseClient();
+    if (!client || !state.supabaseUser) return Promise.resolve(false);
+    return client
+      .from('user_favorites')
+      .delete()
+      .eq('user_id', state.supabaseUser.id)
+      .then(function (r) {
+        return !(r && r.error);
+      })
+      .catch(function () {
+        return false;
+      });
   }
 
   function showToast(msg) {
@@ -1688,7 +1800,7 @@
         })
         .then(function (data) {
           const place = data && data.places && data.places[0];
-          const ratingEl = document.querySelector('[data-gmaps-rating-id="' + it.id + '"]');
+          const ratingEl = findByDataAttr(document, 'data-gmaps-rating-id', it.id);
           if (ratingEl) {
             if (place && typeof place.rating === 'number') {
               ratingEl.classList.remove('is-unrated');
@@ -1700,7 +1812,7 @@
           const photo = place && place.photos && place.photos[0];
           if (!photo || !photo.name) {
             state.gmapsPhotoRequested[it.id] = false;
-            const placeholder = document.querySelector('[data-photo-placeholder="' + it.id + '"]');
+            const placeholder = findByDataAttr(document, 'data-photo-placeholder', it.id);
             if (placeholder) placeholder.textContent = 'No Google Maps photo available';
             return;
           }
@@ -1709,24 +1821,25 @@
             photo.name +
             '/media?maxWidthPx=700&key=' +
             encodeURIComponent(apiKey);
-          const img = document.querySelector('[data-gmaps-photo-id="' + it.id + '"]');
-          const cap = document.querySelector('[data-gmaps-cap-id="' + it.id + '"]');
-          const attribution = document.querySelector('[data-gmaps-attr-id="' + it.id + '"]');
+          const img = findByDataAttr(document, 'data-gmaps-photo-id', it.id);
+          const cap = findByDataAttr(document, 'data-gmaps-cap-id', it.id);
+          const attribution = findByDataAttr(document, 'data-gmaps-attr-id', it.id);
           if (img) img.src = mediaUrl;
           if (cap) cap.textContent = 'Google Maps photo';
           if (attribution) {
             attribution.textContent = '';
+            const safeFallbackMapsUrl = safeExternalUrl(photo.googleMapsUri || place.googleMapsUri || it.mapUrl) || '#';
             (photo.authorAttributions || []).forEach(function (author, index) {
               if (index) attribution.appendChild(document.createTextNode(' · '));
               const link = document.createElement('a');
-              link.href = author.uri || photo.googleMapsUri || place.googleMapsUri || it.mapUrl || '#';
+              link.href = safeExternalUrl(author && author.uri) || safeFallbackMapsUrl;
               link.target = '_blank';
               link.rel = 'noopener noreferrer';
-              link.textContent = author.displayName || 'Photo contributor';
+              link.textContent = (author && author.displayName) || 'Photo contributor';
               attribution.appendChild(link);
             });
             const sourceLink = document.createElement('a');
-            sourceLink.href = photo.googleMapsUri || place.googleMapsUri || it.mapUrl || '#';
+            sourceLink.href = safeFallbackMapsUrl;
             sourceLink.target = '_blank';
             sourceLink.rel = 'noopener noreferrer';
             sourceLink.textContent = attribution.childNodes.length ? ' · View photo on Google Maps' : 'View photo on Google Maps';
@@ -1735,7 +1848,7 @@
         })
         .catch(function () {
           state.gmapsPhotoRequested[it.id] = false;
-          const placeholder = document.querySelector('[data-photo-placeholder="' + it.id + '"]');
+          const placeholder = findByDataAttr(document, 'data-photo-placeholder', it.id);
           if (placeholder) placeholder.textContent = 'Google Maps lookup unavailable';
         });
     });
@@ -2735,53 +2848,86 @@
     const sourceLink = document.getElementById('district-folder-data-link');
     if (!select || !search || !ownership || !status || !results || !download || !mapsLink || !sourceLink) return;
     let currentRecords = [];
+    let currentMatched = [];
     let currentCategory = '';
     let displayed = 50;
+    let loadToken = 0;
     const names = { schools: 'schools', colleges: 'colleges and universities', medicalColleges: 'MBBS medical colleges', hospitals: 'hospitals', hotels: 'hotels and stays', restaurants: 'restaurants', attractions: 'food and attractions' };
-    const showRecords = function () {
-      const query = (search.value || '').trim().toLocaleLowerCase();
-      const matched = currentRecords.filter(function (record) {
-        const ownerMatch = ownership.value === 'all' || record.ownership === ownership.value;
-        return ownerMatch && (!query || [record.name, record.localName, record.address, record.ownership, record.udiseCode, record.pinCode, record.contact].join(' ').toLocaleLowerCase().includes(query));
-      });
-      status.textContent = matched.length + ' matching ' + names[currentCategory] + ' • ' + currentRecords.length + ' indexed in this district folder.';
-      const slice = matched.slice(0, displayed);
-      results.innerHTML = slice.length ? slice.map(function (record) {
-        const mapUrl = record.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(record.name + ', ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh'));
-        const id = 'directory-' + String(record.id || record.udiseCode || record.name).replace(/[^a-zA-Z0-9_-]/g, '-');
-        const details = [record.udiseCode ? 'UDISE: ' + record.udiseCode : '', record.gradeFrom ? 'Grades ' + record.gradeFrom + '–' + record.gradeTo : '', record.ownership || '', record.address || '', record.pinCode ? 'PIN ' + record.pinCode : '', record.contact || ''].filter(Boolean).join(' · ');
-        const photo = '<div class="district-list-photo"><img data-gmaps-photo-id="' + escapeHtml(id) + '" alt="Photo of ' + escapeHtml(record.name) + '" loading="lazy" hidden><span data-photo-placeholder="' + escapeHtml(id) + '">📍</span><span class="card-photo-caption" data-gmaps-cap-id="' + escapeHtml(id) + '">Photo not loaded</span><span class="card-photo-attribution" data-gmaps-attr-id="' + escapeHtml(id) + '"></span></div>';
-        return '<article class="district-directory-record" data-directory-record="' + escapeHtml(id) + '">' + photo + '<div class="district-directory-record-body"><h3>' + escapeHtml(record.name) + '</h3><span class="rating-pill is-unrated" data-gmaps-rating-id="' + escapeHtml(id) + '">Live Google Maps rating not loaded</span><p>' + escapeHtml(details || 'Details not included in source record.') + '</p>' +
-          (record.sourceNote ? '<small class="text-muted">Source note: ' + escapeHtml(record.sourceNote) + '</small>' : '') +
-          '<div class="card-actions"><a class="btn btn-outline btn-sm" href="' + escapeHtml(mapUrl) + '" target="_blank" rel="noopener noreferrer">Open on Google Maps ↗</a>' +
-          (record.officialUrl ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(record.officialUrl) + '" target="_blank" rel="noopener noreferrer">Official website ↗</a>' : '') +
-          (state.gmapsApiKey ? '<button type="button" class="btn btn-outline btn-sm" data-load-directory-photo="' + escapeHtml(id) + '">Load Google Maps photo</button>' : '') + '</div></div></article>';
-      }).join('') : '<div class="empty-state"><p>No matching records are indexed in this category yet. Use the Google Maps search or official register links to see current external listings.</p></div>';
-      if (matched.length > slice.length) results.insertAdjacentHTML('beforeend', '<div class="card-actions"><button type="button" id="district-folder-show-more" class="btn btn-secondary">Show next 50</button></div>');
-      results.querySelectorAll('[data-load-directory-photo]').forEach(function (button) {
+    const buildRecordCardHtml = function (record) {
+      const mapUrl = safeExternalUrl(record.mapUrl) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(record.name + ', ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh'));
+      const officialUrl = safeExternalUrl(record.officialUrl);
+      const id = 'directory-' + String(record.id || record.udiseCode || record.name).replace(/[^a-zA-Z0-9_-]/g, '-');
+      const details = [record.udiseCode ? 'UDISE: ' + record.udiseCode : '', record.gradeFrom ? 'Grades ' + record.gradeFrom + '–' + record.gradeTo : '', record.ownership || '', record.address || '', record.pinCode ? 'PIN ' + record.pinCode : '', record.contact || ''].filter(Boolean).join(' · ');
+      const photo = '<div class="district-list-photo"><img data-gmaps-photo-id="' + escapeHtml(id) + '" alt="Photo of ' + escapeHtml(record.name) + '" loading="lazy" hidden><span data-photo-placeholder="' + escapeHtml(id) + '">📍</span><span class="card-photo-caption" data-gmaps-cap-id="' + escapeHtml(id) + '">Photo not loaded</span><span class="card-photo-attribution" data-gmaps-attr-id="' + escapeHtml(id) + '"></span></div>';
+      return '<article class="district-directory-record" data-directory-record="' + escapeHtml(id) + '">' + photo + '<div class="district-directory-record-body"><h3>' + escapeHtml(record.name) + '</h3><span class="rating-pill is-unrated" data-gmaps-rating-id="' + escapeHtml(id) + '">Live Google Maps rating not loaded</span><p>' + escapeHtml(details || 'Details not included in source record.') + '</p>' +
+        (record.sourceNote ? '<small class="text-muted">Source note: ' + escapeHtml(record.sourceNote) + '</small>' : '') +
+        '<div class="card-actions"><a class="btn btn-outline btn-sm" href="' + escapeHtml(mapUrl) + '" target="_blank" rel="noopener noreferrer">Open on Google Maps ↗</a>' +
+        (officialUrl ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(officialUrl) + '" target="_blank" rel="noopener noreferrer">Official website ↗</a>' : '') +
+        (state.gmapsApiKey ? '<button type="button" class="btn btn-outline btn-sm" data-load-directory-photo="' + escapeHtml(id) + '">Load Google Maps photo</button>' : '') + '</div></div></article>';
+    };
+    const bindDirectoryPhotoButtons = function (scope) {
+      scope.querySelectorAll('[data-load-directory-photo]').forEach(function (button) {
+        if (button.dataset.bound === '1') return;
+        button.dataset.bound = '1';
         button.addEventListener('click', function () {
-          const record = currentRecords.find(function (item) { return 'directory-' + String(item.id || item.udiseCode || item.name).replace(/[^a-zA-Z0-9_-]/g, '-') === button.getAttribute('data-load-directory-photo'); });
+          const targetId = button.getAttribute('data-load-directory-photo');
+          const record = currentRecords.find(function (item) { return 'directory-' + String(item.id || item.udiseCode || item.name).replace(/[^a-zA-Z0-9_-]/g, '-') === targetId; });
           if (!record) return;
-          const queryItem = Object.assign({}, record, { id: button.getAttribute('data-load-directory-photo'), nameEn: record.name, cityHi: slug.replace(/-/g, ' '), category: currentCategory, kind: currentCategory === 'hotels' ? 'hotels' : currentCategory === 'restaurants' ? 'restaurants' : currentCategory === 'attractions' ? 'places' : 'education' });
+          const queryItem = Object.assign({}, record, { id: targetId, nameEn: record.name, cityHi: slug.replace(/-/g, ' '), category: currentCategory, kind: currentCategory === 'hotels' ? 'hotels' : currentCategory === 'restaurants' ? 'restaurants' : currentCategory === 'attractions' ? 'places' : 'education' });
           fetchGoogleMapsPhotosForItems([queryItem]);
-          const placeholder = results.querySelector('[data-photo-placeholder="' + queryItem.id + '"]');
+          const placeholder = findByDataAttr(results, 'data-photo-placeholder', queryItem.id);
           if (placeholder) placeholder.textContent = 'Loading…';
-          const image = results.querySelector('[data-gmaps-photo-id="' + queryItem.id + '"]');
+          const image = findByDataAttr(results, 'data-gmaps-photo-id', queryItem.id);
           if (image) image.addEventListener('load', function () { image.hidden = false; if (placeholder) placeholder.hidden = true; }, { once: true });
         });
       });
-      const more = document.getElementById('district-folder-show-more');
-      if (more) more.addEventListener('click', function () { displayed += 50; showRecords(); });
+    };
+    const syncShowMoreButton = function () {
+      const existing = document.getElementById('district-folder-show-more-wrap');
+      if (existing) existing.remove();
+      const renderedCount = results.querySelectorAll('article.district-directory-record').length;
+      if (currentMatched.length > renderedCount) {
+        results.insertAdjacentHTML('beforeend', '<div class="card-actions" id="district-folder-show-more-wrap"><button type="button" id="district-folder-show-more" class="btn btn-secondary">Show next 50</button></div>');
+        const more = document.getElementById('district-folder-show-more');
+        if (more) {
+          more.addEventListener('click', function () {
+            const startIdx = results.querySelectorAll('article.district-directory-record').length;
+            displayed = startIdx + 50;
+            const nextSlice = currentMatched.slice(startIdx, displayed);
+            const wrap = document.getElementById('district-folder-show-more-wrap');
+            if (wrap) wrap.remove();
+            if (nextSlice.length) {
+              results.insertAdjacentHTML('beforeend', nextSlice.map(buildRecordCardHtml).join(''));
+              bindDirectoryPhotoButtons(results);
+            }
+            syncShowMoreButton();
+          });
+        }
+      }
+    };
+    const showRecords = function () {
+      const query = (search.value || '').trim().toLocaleLowerCase();
+      currentMatched = currentRecords.filter(function (record) {
+        const ownerMatch = ownership.value === 'all' || record.ownership === ownership.value;
+        return ownerMatch && (!query || [record.name, record.localName, record.address, record.ownership, record.udiseCode, record.pinCode, record.contact].join(' ').toLocaleLowerCase().includes(query));
+      });
+      status.textContent = currentMatched.length + ' matching ' + names[currentCategory] + ' • ' + currentRecords.length + ' indexed in this district folder.';
+      const slice = currentMatched.slice(0, displayed);
+      results.innerHTML = slice.length ? slice.map(buildRecordCardHtml).join('') : '<div class="empty-state"><p>No matching records are indexed in this category yet. Use the Google Maps search or official register links to see current external listings.</p></div>';
+      bindDirectoryPhotoButtons(results);
+      syncShowMoreButton();
     };
     const loadCategory = function () {
+      const token = ++loadToken;
       currentCategory = select.value || 'schools';
       displayed = 50;
       const base = 'data/districts/' + encodeURIComponent(slug) + '/' + encodeURIComponent(currentCategory) + '/index.json';
       status.textContent = 'Loading ' + names[currentCategory] + '…';
       results.innerHTML = '';
-        sourceLink.href = currentCategory === 'schools' ? 'https://github.com/learnram/ads-schools-data/releases/tag/schools-v10' : currentCategory === 'colleges' ? 'https://aishe.gov.in/' : currentCategory === 'medicalColleges' ? 'https://nmc.org.in/whats-new/download/1870' : currentCategory === 'hospitals' ? 'https://ayushmanbharat.mp.gov.in/' : currentCategory === 'attractions' ? 'https://www.mptourism.com/' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(names[currentCategory] + ' in ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh');
+      sourceLink.href = currentCategory === 'schools' ? 'https://github.com/learnram/ads-schools-data/releases/tag/schools-v10' : currentCategory === 'colleges' ? 'https://aishe.gov.in/' : currentCategory === 'medicalColleges' ? 'https://nmc.org.in/whats-new/download/1870' : currentCategory === 'hospitals' ? 'https://ayushmanbharat.mp.gov.in/' : currentCategory === 'attractions' ? 'https://www.mptourism.com/' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(names[currentCategory] + ' in ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh');
       mapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(names[currentCategory] + ' in ' + slug.replace(/-/g, ' ') + ', Madhya Pradesh');
       fetch(base).then(function (response) { if (!response.ok) throw new Error('Directory file not found'); return response.json(); }).then(function (payload) {
+        if (token !== loadToken) return;
         currentRecords = payload && Array.isArray(payload.records) ? payload.records : [];
         const totalCount = payload && typeof payload.recordCount === 'number' ? payload.recordCount : currentRecords.length;
         if (currentCategory === 'schools') status.textContent = totalCount.toLocaleString() + ' schools indexed in this UDISE+ snapshot. Ownership is not in the source extract; see source notes.';
@@ -2792,7 +2938,13 @@
           const trigger = results.querySelector('[data-load-directory-photo]');
           if (trigger) trigger.title = 'Photos are requested from Google Places when you choose a listing.';
         }
-      }).catch(function () { status.textContent = 'No indexed records are available for this category in this district. Use the source and Google Maps links to search current listings.'; results.innerHTML = ''; });
+      }).catch(function () {
+        if (token !== loadToken) return;
+        currentRecords = [];
+        currentMatched = [];
+        status.textContent = 'No indexed records are available for this category in this district. Use the source and Google Maps links to search current listings.';
+        results.innerHTML = '';
+      });
     };
     fetch('data/districts/' + encodeURIComponent(slug) + '/index.json')
       .then(function (response) { return response.ok ? response.json() : null; })
@@ -2807,7 +2959,8 @@
     search.addEventListener('input', function () { displayed = 50; showRecords(); });
     ownership.addEventListener('change', function () { displayed = 50; showRecords(); });
     download.addEventListener('click', function () {
-      triggerDataDownload(slug + '-' + currentCategory + '-directory.csv', districtDirectoryCsv(currentRecords), 'text/csv;charset=utf-8;');
+      const exportRows = currentMatched.length || (search.value || '').trim() || ownership.value !== 'all' ? currentMatched : currentRecords;
+      triggerDataDownload(slug + '-' + currentCategory + '-directory.csv', districtDirectoryCsv(exportRows), 'text/csv;charset=utf-8;');
     });
   }
 
@@ -5061,29 +5214,36 @@
         '<h2 class="card-title mt-1">Report Saved</h2>' +
         '<p>Your report is saved locally and queued for Supabase cloud sync when connected. You can also copy the details below and forward them to <strong>CM Helpline 181</strong> or your local municipal corporation / PWD.</p>' +
         (latest
-          ? '<div class="road-report-item">' +
-            (latest.photoDataUrl ? '<img src="' + escapeHtml(latest.photoDataUrl) + '" alt="Damaged road photo" class="road-thumb" />' : '') +
-            '<div><strong>District:</strong> ' +
-            escapeHtml(latest.districtName) +
-            '</div>' +
-            (latest.manualAddress ? '<div><strong>Location / Address:</strong> ' + escapeHtml(latest.manualAddress) + '</div>' : '') +
-            (latest.pinPlaced
-              ? '<div><strong>Map Pin:</strong> ' +
-                latest.pinLat.toFixed(5) +
-                ', ' +
-                latest.pinLng.toFixed(5) +
-                ' (<a href="https://www.google.com/maps?q=' +
-                latest.pinLat.toFixed(5) +
-                ',' +
-                latest.pinLng.toFixed(5) +
-                '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>)</div>'
-              : '') +
-            '<div><strong>Issue:</strong> ' +
-            escapeHtml(latest.issueType) +
-            ' — ' +
-            escapeHtml(latest.description) +
-            '</div>' +
-            '</div>'
+          ? (function () {
+              const safePhoto = safeImageDataUrl(latest.photoDataUrl);
+              const latStr = safeCoord(latest.pinLat, 22.7196, -90, 90).toFixed(5);
+              const lngStr = safeCoord(latest.pinLng, 75.8577, -180, 180).toFixed(5);
+              return (
+                '<div class="road-report-item">' +
+                (safePhoto ? '<img src="' + escapeHtml(safePhoto) + '" alt="Damaged road photo" class="road-thumb" />' : '') +
+                '<div><strong>District:</strong> ' +
+                escapeHtml(latest.districtName) +
+                '</div>' +
+                (latest.manualAddress ? '<div><strong>Location / Address:</strong> ' + escapeHtml(latest.manualAddress) + '</div>' : '') +
+                (latest.pinPlaced
+                  ? '<div><strong>Map Pin:</strong> ' +
+                    latStr +
+                    ', ' +
+                    lngStr +
+                    ' (<a href="https://www.google.com/maps?q=' +
+                    latStr +
+                    ',' +
+                    lngStr +
+                    '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>)</div>'
+                  : '') +
+                '<div><strong>Issue:</strong> ' +
+                escapeHtml(latest.issueType) +
+                ' — ' +
+                escapeHtml(latest.description) +
+                '</div>' +
+                '</div>'
+              );
+            })()
           : '') +
         '<div class="card-actions">' +
         '<button type="button" id="road-copy-latest" class="btn btn-secondary btn-sm">📋 Copy Report Details</button>' +
@@ -5099,10 +5259,10 @@
 
         '<div class="feedback-form-group mt-2">' +
         '<label for="road-photo-input" class="feedback-label">1. Upload Road Photo or Capture from Camera</label>' +
-        (draft.photoDataUrl
+        (safeImageDataUrl(draft.photoDataUrl)
           ? '<div class="photo-preview-box">' +
             '<img src="' +
-            escapeHtml(draft.photoDataUrl) +
+            escapeHtml(safeImageDataUrl(draft.photoDataUrl)) +
             '" alt="Uploaded damaged road photo" />' +
             '</div>' +
             '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">' +
@@ -5193,9 +5353,12 @@
       ? state.roadReports
           .slice(0, 6)
           .map(function (rep, idx) {
+            const safePhoto = safeImageDataUrl(rep.photoDataUrl);
+            const latStr = safeCoord(rep.pinLat, 22.7196, -90, 90).toFixed(5);
+            const lngStr = safeCoord(rep.pinLng, 75.8577, -180, 180).toFixed(5);
             return (
               '<div class="road-report-item">' +
-              (rep.photoDataUrl ? '<img src="' + escapeHtml(rep.photoDataUrl) + '" alt="Road report photo" class="road-thumb" />' : '') +
+              (safePhoto ? '<img src="' + escapeHtml(safePhoto) + '" alt="Road report photo" class="road-thumb" />' : '') +
               '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">' +
               '<span class="badge badge-primary">' +
               escapeHtml(rep.districtName) +
@@ -5218,9 +5381,9 @@
               '</p>' +
               (rep.pinPlaced
                 ? '<a href="https://www.google.com/maps?q=' +
-                  rep.pinLat.toFixed(5) +
+                  latStr +
                   ',' +
-                  rep.pinLng.toFixed(5) +
+                  lngStr +
                   '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🗺️ View Pinned Location</a>'
                 : '') +
               '</div>'
@@ -5915,7 +6078,7 @@
             '</p>' +
             '<div class="card-actions">' +
             '<a href="' +
-            escapeHtml(f.route || '#home') +
+            escapeHtml(safeHashRoute(f.route)) +
             '" class="btn btn-primary btn-sm">Open Page →</a>' +
             '</div>' +
             '</article>'
@@ -6236,13 +6399,13 @@
         }
         const distObj = getAllDistrictsFlat().find(function (x) { return x.slug === d.districtSlug; });
         const entry = {
-          id: 'road-' + Date.now(),
-          photoDataUrl: d.photoDataUrl,
+          id: generateUniqueId('road'),
+          photoDataUrl: safeImageDataUrl(d.photoDataUrl),
           districtSlug: d.districtSlug,
           districtName: distObj ? distObj.en + ' District' : d.districtSlug,
           manualAddress: d.manualAddress.trim(),
-          pinLat: d.pinLat,
-          pinLng: d.pinLng,
+          pinLat: safeCoord(d.pinLat, 22.7196, -90, 90),
+          pinLng: safeCoord(d.pinLng, 75.8577, -180, 180),
           pinPlaced: d.pinPlaced,
           issueType: d.issueType,
           description: d.description.trim(),
@@ -6282,11 +6445,13 @@
       roadCopyLatest.addEventListener('click', function () {
         const latest = state.roadReports[0];
         if (!latest) return;
+        const latStr = safeCoord(latest.pinLat, 22.7196, -90, 90).toFixed(5);
+        const lngStr = safeCoord(latest.pinLng, 75.8577, -180, 180).toFixed(5);
         const txt = [
           'Damaged Road Report - Apna Madhya Pradesh',
           'District: ' + latest.districtName,
           latest.manualAddress ? 'Location: ' + latest.manualAddress : '',
-          latest.pinPlaced ? 'Map Pin: https://www.google.com/maps?q=' + latest.pinLat.toFixed(5) + ',' + latest.pinLng.toFixed(5) : '',
+          latest.pinPlaced ? 'Map Pin: https://www.google.com/maps?q=' + latStr + ',' + lngStr : '',
           'Issue: ' + latest.issueType,
           'Description: ' + latest.description,
           latest.reporterName ? 'Reported by: ' + latest.reporterName : ''
@@ -6310,10 +6475,11 @@
     document.querySelectorAll('[data-road-delete]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-road-delete'));
-        if (!Number.isNaN(idx)) {
-          state.roadReports.splice(idx, 1);
+        if (!Number.isNaN(idx) && state.roadReports[idx]) {
+          const removed = state.roadReports.splice(idx, 1)[0];
           saveRoadReports();
-          showToast('Report removed from local view');
+          if (removed && removed.id) deleteOwnedRowFromSupabase('road_reports', removed.id);
+          showToast(state.supabaseUser ? 'Report removed' : 'Report removed from local view');
           render(false);
         }
       });
@@ -6321,10 +6487,11 @@
     document.querySelectorAll('[data-fb-delete]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-fb-delete'));
-        if (!Number.isNaN(idx)) {
-          state.feedbackHistory.splice(idx, 1);
+        if (!Number.isNaN(idx) && state.feedbackHistory[idx]) {
+          const removed = state.feedbackHistory.splice(idx, 1)[0];
           saveFeedbackHistory();
-          showToast('Feedback removed from local view');
+          if (removed && removed.id != null) deleteOwnedRowFromSupabase('feedback_entries', removed.id);
+          showToast(state.supabaseUser ? 'Feedback removed' : 'Feedback removed from local view');
           render(false);
         }
       });
@@ -6962,6 +7129,7 @@
       clearFavsBtn.addEventListener('click', function () {
         state.favorites = [];
         saveFavorites();
+        clearOwnedFavoritesFromSupabase();
         showToast('All saved favorites cleared');
         render();
       });

@@ -47,14 +47,32 @@ const MIME_TYPES = {
 function isOriginMatch(requestOrigin, allowedPattern) {
   if (!requestOrigin || !allowedPattern) return false;
   if (allowedPattern === '*') return true;
-  const normalizedReq = requestOrigin.trim().replace(/\/+$/, '');
+  let parsedReq;
+  try {
+    parsedReq = new URL(requestOrigin);
+  } catch (e) {
+    return false;
+  }
+  const normalizedReq = parsedReq.origin;
   if (normalizedReq === allowedPattern) return true;
   if (allowedPattern.includes('*.')) {
     const parts = allowedPattern.split('*.');
     if (parts.length === 2 && parts[0] && parts[1]) {
-      const prefix = parts[0];
-      const suffix = '.' + parts[1];
-      if (normalizedReq.startsWith(prefix) && normalizedReq.endsWith(suffix) && normalizedReq.length > prefix.length + suffix.length) {
+      let patternBase;
+      try {
+        patternBase = new URL(parts[0] + 'placeholder.' + parts[1]);
+      } catch (e) {
+        return false;
+      }
+      const expectedProto = patternBase.protocol;
+      const expectedPort = patternBase.port;
+      const suffix = '.' + parts[1].replace(/:\d+$/, '');
+      if (
+        parsedReq.protocol === expectedProto &&
+        parsedReq.port === expectedPort &&
+        parsedReq.hostname.endsWith(suffix) &&
+        parsedReq.hostname.length > suffix.length
+      ) {
         return true;
       }
     }
@@ -65,36 +83,73 @@ function isOriginMatch(requestOrigin, allowedPattern) {
 function getCorsHeaders(req) {
   const reqOrigin = req && req.headers ? req.headers.origin : '';
   const base = {
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Accept-Language, Authorization'
   };
   if (ALLOWED_ORIGINS.includes('*')) {
     base['Access-Control-Allow-Origin'] = '*';
     return base;
   }
-  const matched = reqOrigin && ALLOWED_ORIGINS.some((pattern) => isOriginMatch(reqOrigin, pattern));
-  if (matched) {
+  base.Vary = 'Origin';
+  if (reqOrigin && ALLOWED_ORIGINS.some((pattern) => isOriginMatch(reqOrigin, pattern))) {
     base['Access-Control-Allow-Origin'] = reqOrigin;
-    base.Vary = 'Origin';
-  } else if (ALLOWED_ORIGINS.length > 0 && !ALLOWED_ORIGINS[0].includes('*')) {
-    base['Access-Control-Allow-Origin'] = ALLOWED_ORIGINS[0];
-    base.Vary = 'Origin';
   }
   return base;
+}
+
+function getSecurityHeaders(isHtml) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)'
+  };
+  if (isHtml) {
+    headers['Content-Security-Policy'] = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://*.gstatic.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://translate.googleapis.com https://*.gstatic.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://air-quality-api.open-meteo.com https://places.googleapis.com https://translate.googleapis.com https://*.onrender.com",
+      "frame-src 'self' https://maps.google.com https://www.google.com https://translate.google.com"
+    ].join('; ');
+  }
+  return headers;
 }
 
 function sendJson(req, res, statusCode, payload, extraHeaders) {
   res.writeHead(statusCode, Object.assign({
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Language': DEFAULT_LANGUAGE
-  }, getCorsHeaders(req), extraHeaders || {}));
+  }, getSecurityHeaders(false), getCorsHeaders(req), extraHeaders || {}));
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
   res.end(JSON.stringify(payload));
+}
+
+function hasDotSegment(relPath) {
+  return relPath.split(/[\\/]+/).some((seg) => seg.startsWith('.'));
 }
 
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, getCorsHeaders(req));
+    res.writeHead(204, Object.assign({}, getSecurityHeaders(false), getCorsHeaders(req)));
     res.end();
+    return;
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    sendJson(req, res, 405, {
+      error: 'Method Not Allowed',
+      message: 'Only GET, HEAD, and OPTIONS requests are supported.',
+      language: DEFAULT_LANGUAGE
+    }, { Allow: 'GET, HEAD, OPTIONS' });
     return;
   }
 
@@ -167,8 +222,16 @@ const server = http.createServer((req, res) => {
   }
 
   const relativePath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-  const filePath = path.resolve(FRONTEND_DIR, relativePath);
+  if (hasDotSegment(relativePath)) {
+    sendJson(req, res, 403, {
+      error: 'Forbidden',
+      message: 'Access to hidden files is not permitted.',
+      language: DEFAULT_LANGUAGE
+    });
+    return;
+  }
 
+  const filePath = path.resolve(FRONTEND_DIR, relativePath);
   if (filePath !== FRONTEND_DIR && !filePath.startsWith(FRONTEND_DIR + path.sep)) {
     sendJson(req, res, 403, {
       error: 'Forbidden',
@@ -181,24 +244,37 @@ const server = http.createServer((req, res) => {
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
       if (urlPath === '/favicon.ico') {
-        res.writeHead(204, getCorsHeaders(req));
+        res.writeHead(204, Object.assign({}, getSecurityHeaders(false), getCorsHeaders(req)));
         res.end();
         return;
       }
       res.writeHead(404, Object.assign({
         'Content-Type': 'text/plain; charset=utf-8',
         'Content-Language': DEFAULT_LANGUAGE
-      }, getCorsHeaders(req)));
-      res.end('Not Found');
+      }, getSecurityHeaders(false), getCorsHeaders(req)));
+      res.end(req.method === 'HEAD' ? '' : 'Not Found');
       return;
     }
 
     const ext = path.extname(filePath).toLowerCase();
+    const isHtml = ext === '.html';
     res.writeHead(200, Object.assign({
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Content-Language': DEFAULT_LANGUAGE
-    }, getCorsHeaders(req)));
-    fs.createReadStream(filePath).pipe(res);
+    }, getSecurityHeaders(isHtml), getCorsHeaders(req)));
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => {
+      if (!res.headersSent) {
+        sendJson(req, res, 500, { error: 'Internal Server Error', message: 'Unable to read requested file.', language: DEFAULT_LANGUAGE });
+      } else {
+        res.destroy();
+      }
+    });
+    stream.pipe(res);
   });
 });
 

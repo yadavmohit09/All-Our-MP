@@ -321,13 +321,39 @@ function checkFrontendRoutesInSimulatedDom() {
   };
 
   const listeners = {};
-  const store = {};
+  const store = {
+    apna_mp_road_reports_v1: JSON.stringify([
+      {
+        id: 'road-poisoned-test',
+        photoDataUrl: 'https://tracker.invalid/px.png',
+        districtSlug: 'indore',
+        districtName: 'Indore District',
+        manualAddress: 'Test Street',
+        pinLat: 'bad-lat',
+        pinLng: 999,
+        pinPlaced: true,
+        issueType: 'Deep Potholes',
+        description: 'Sanitization check entry',
+        date: '10 Dec 2026'
+      }
+    ]),
+    apna_mp_favorites_v1: JSON.stringify([
+      {
+        id: 'fav-poisoned-test',
+        type: 'place',
+        title: 'Sanitized Favorite',
+        subtitle: 'Indore',
+        route: 'javascript:alert(1)'
+      }
+    ])
+  };
   const context = {
     console,
     setTimeout: () => 0,
     clearTimeout: () => {},
     encodeURIComponent,
     decodeURIComponent,
+    URL,
     URLSearchParams,
     Number,
     String,
@@ -515,6 +541,18 @@ function checkFrontendRoutesInSimulatedDom() {
   listeners.win_hashchange.forEach((fn) => fn());
   assert(getEl('main-content').innerHTML.includes('id="education-health-systems"'), 'Education page must include Education & Healthcare Systems summary');
 
+  context.window.location.hash = '#road-report';
+  listeners.win_hashchange.forEach((fn) => fn());
+  const roadHtml = getEl('main-content').innerHTML;
+  assert(!roadHtml.includes('tracker.invalid/px.png'), 'Road report renderer must strip non-data:image URLs from photoDataUrl');
+  assert(roadHtml.includes('22.71960,75.85770'), 'Road report renderer must sanitize invalid/out-of-range coordinates safely');
+
+  context.window.location.hash = '#favorites';
+  listeners.win_hashchange.forEach((fn) => fn());
+  const favHtml = getEl('main-content').innerHTML;
+  assert(!favHtml.includes('javascript:alert(1)'), 'Favorites page must reject javascript: routes');
+  assert(favHtml.includes('href="#home"'), 'Invalid favorite routes must fall back cleanly to #home');
+
   const cssCode = fs.readFileSync(path.join(ROOT, 'frontend', 'styles.css'), 'utf8');
   assert(cssCode.includes('[data-theme="vindhya"]') && cssCode.includes('[data-theme="midnight"]') && cssCode.includes('.scroll-progress-fill'), 'styles.css must define Vindhya Peacock, Midnight dark mode, and scroll progress styles');
 
@@ -566,10 +604,20 @@ async function runHttpChecks(D) {
     const r1 = await fetchUrl('http://127.0.0.1:3456/');
     assert.strictEqual(r1.status, 200, 'index.html should return 200');
     assert.strictEqual(r1.headers['content-language'], 'en', 'Root document should serve Content-Language: en');
+    assert.strictEqual(r1.headers['x-content-type-options'], 'nosniff', 'Root document must send X-Content-Type-Options: nosniff');
+    assert.strictEqual(r1.headers['x-frame-options'], 'SAMEORIGIN', 'Root document must send X-Frame-Options: SAMEORIGIN');
+    assert.strictEqual(r1.headers['referrer-policy'], 'strict-origin-when-cross-origin', 'Root document must send Referrer-Policy');
+    assert(r1.headers['content-security-policy'] && r1.headers['content-security-policy'].includes("default-src 'self'"), 'Root document must send Content-Security-Policy');
     assert(r1.body.includes('<html lang="en">'), 'index.html should declare lang="en"');
+    assert(r1.body.includes('integrity="sha384-'), 'External CDN assets in index.html must include SRI hashes');
+    assert(r1.body.includes('@supabase/supabase-js@2.49.4/dist/umd/supabase.js'), 'Supabase CDN script must be version-pinned');
     assert(r1.body.includes('Apna Madhya Pradesh'), 'index.html should contain English title');
     assert(r1.body.includes('lang-picker-btn') && r1.body.includes('auth-open-btn') && r1.body.includes('auth-modal-backdrop'), 'index.html should contain language picker and auth modal');
     assert(!r1.body.includes('Indore Special'), 'index.html should use Indore instead of Indore Special');
+
+    const headRoot = await fetchUrl('http://127.0.0.1:3456/', 'HEAD');
+    assert.strictEqual(headRoot.status, 200, 'HEAD / should return 200');
+    assert.strictEqual(headRoot.body, '', 'HEAD / must not send a response body');
 
     const r2 = await fetchUrl('http://127.0.0.1:3456/styles.css');
     assert.strictEqual(r2.status, 200, 'styles.css should return 200');
@@ -581,6 +629,16 @@ async function runHttpChecks(D) {
     const health = await fetchUrl('http://127.0.0.1:3456/api/health', 'GET', { Origin: 'https://preview-branch.vercel.app' });
     assert.strictEqual(health.status, 200, '/api/health should return 200');
     assert.strictEqual(health.headers['access-control-allow-origin'], 'https://preview-branch.vercel.app', '/api/health should match wildcard Vercel preview CORS origin');
+
+    const badOriginHealth = await fetchUrl('http://127.0.0.1:3456/api/health', 'GET', { Origin: 'https://evil.example' });
+    assert.strictEqual(badOriginHealth.status, 200, '/api/health still answers GET');
+    assert.strictEqual(badOriginHealth.headers['access-control-allow-origin'], undefined, 'Disallowed CORS origin must NOT receive Access-Control-Allow-Origin');
+
+    const badMethod = await fetchUrl('http://127.0.0.1:3456/api/health', 'POST');
+    assert.strictEqual(badMethod.status, 405, 'Unsupported HTTP methods must return 405');
+
+    const dotfileProbe = await fetchUrl('http://127.0.0.1:3456/.env.example');
+    assert.strictEqual(dotfileProbe.status, 403, 'Dotfile paths must return 403 Forbidden');
     const healthJson = JSON.parse(health.body);
     assert.strictEqual(healthJson.status, 'ok', '/api/health should return status ok');
     assert.strictEqual(healthJson.defaultLanguage, 'en', '/api/health should confirm defaultLanguage: en');
